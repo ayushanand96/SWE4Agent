@@ -1,0 +1,577 @@
+        -:    0:Source:../honda_modules/include/honda/oem/modules/HondaModuleBase.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_int_light_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_int_light_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaModuleBase.h — shared base of every Honda domain module
+        -:    5: * (HONDA-DOMAIN-MODULES-LLD §3.1). Derives Panasonic's
+        -:    6: * OemVehicleHalCommon and factors the machinery every domain needs, so
+        -:    7: * each Honda<Domain>Module is just data (kManagedIds / kConfigs /
+        -:    8: * kBindings) plus its rule bodies (judge_* / pre-post write hooks).
+        -:    9: *
+        -:   10: * The modules own NO threads and pack NO bits:
+        -:   11: *   - setPropertyFromVehicle runs on Panasonic's rx_canDaemonThread
+        -:   12: *   - get/set run on the PendingRequestHandler worker
+        -:   13: *   - R03/R11 timers run on Panasonic's RecurrentTimer
+        -:   14: *   - CAN geometry lives in signalconf_honda.xml (DataParser)
+        -:   15: */
+        -:   16:#pragma once
+        -:   17:
+        -:   18:#include <honda/oem/modules/HondaPasaBridge.h>  // Panasonic vehicle_m base types
+        -:   19:
+        -:   20:#include <honda/oem/modules/HondaBinding.h>
+        -:   21:#include <honda/oem/modules/HondaOneShotTimer.h>
+        -:   22:#include <honda/oem/modules/HondaRuleRegistry.h>
+        -:   23:#include <honda/oem/modules/HondaWriteSignals.h>
+        -:   24:
+        -:   25:#include <atomic>
+        -:   26:#include <cstdint>
+        -:   27:#include <functional>
+        -:   28:#include <memory>
+        -:   29:#include <mutex>
+        -:   30:#include <string>
+        -:   31:#include <unordered_map>
+        -:   32:#include <vector>
+        -:   33:
+        -:   34:namespace honda {
+        -:   35:namespace oem {
+        -:   36:namespace modules {
+        -:   37:
+        -:   38:class IHondaMeterSink;
+        -:   39:class IHondaPersistentStore;
+        -:   40:
+        -:   41:class HondaModuleBase : public ::honda::oem::OemVehicleHalCommon {
+        -:   42:public:
+        -:   43:    // A PropStatus as the VehiclePropValue.status field states it.
+        -:   44:    static VehiclePropertyStatus statusFor(PropStatus s);
+        -:   45:
+        -:   46:    // Which component answers for a property on the WRITE and READ
+        -:   47:    // paths. OemVehicleHal dispatches setValue() and getValue() on
+        -:   48:    // isOwnedProperty() ALONE; only setPropertyFromVehicle() falls back
+        -:   49:    // to isManagedProperty().
+        -:   50:    //
+        -:   51:    // A property no component claims is served by OemVehicleHalBase,
+        -:   52:    // which claims everything and whose set() stores the value, fires
+        -:   53:    // doHalEvent and returns OK without going near CAN. So a module that
+        -:   54:    // answers isManagedProperty() has to answer this too, or nothing it
+        -:   55:    // manages can ever be written to the bus.
+        -:   56:    //
+        -:   57:    // handleGet() answers reads the way OemVehicleHalBase::get() does, so
+        -:   58:    // claiming a property costs its readers nothing.
+        -:   59:    //
+        -:   60:    // A read signal decoded under an id of its own (prop= in
+        -:   61:    // signalconf.xml) belongs to the module that manages that property,
+        -:   62:    // so that module claims it and handleInbound() merges it in.
+function _ZN5honda3oem7modules15HondaModuleBase15isOwnedPropertyEi called 0 returned 0% blocks executed 0%
+    #####:   63:    bool isOwnedProperty(int32_t propId) override {
+    #####:   64:        return isManagedProperty(propId) || ownsReadSignal(propId);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+        -:   65:    }
+        -:   66:
+        -:   67:    // The property and element a decoded signal fills, as signalconf.xml
+        -:   68:    // states them with prop= and index=. False for a signal that carries
+        -:   69:    // the property its id names and nothing more.
+        -:   70:    struct SignalTarget {
+        -:   71:        int32_t propId;
+        -:   72:        int32_t element;
+        -:   73:    };
+        -:   74:    virtual bool signalTarget(int32_t signalId, SignalTarget* out);
+        -:   75:    bool ownsReadSignal(int32_t signalId);
+        -:   76:
+        -:   77:    // ---- multi-signal writes ------------------------------------------
+        -:   78:    // A property that drives several fields of one frame. signal_data is
+        -:   79:    // keyed by signal id within a frame, so each field is addressed by
+        -:   80:    // its own id and carries its own value; kHondaWriteSignals says which
+        -:   81:    // id carries what.
+        -:   82:    struct HondaWriteField {
+        -:   83:        int32_t signalId;
+        -:   84:        int32_t raw;
+        -:   85:    };
+        -:   86:    struct HondaWritePlan {
+        -:   87:        int32_t frameId = 0;
+        -:   88:        // Zero the frame before the fields are written, which is what
+        -:   89:        // "the previous CAN transmission data is cleared to 0" asks for.
+        -:   90:        bool clearFrame = false;
+        -:   91:        std::vector<HondaWriteField> fields;
+        -:   92:    };
+        -:   93:
+        -:   94:    static bool isMultiSignalWrite(int32_t propId);
+        -:   95:
+        -:   96:    // The fields one set() puts on the wire. False = nothing may be
+        -:   97:    // transmitted: an element the value does not carry, or a selector
+        -:   98:    // the sheet does not list. An empty field list with clearFrame is a
+        -:   99:    // valid plan — it releases every field of the frame.
+        -:  100:    static bool planMultiWrite(int32_t propId,
+        -:  101:                               const std::vector<int32_t>& elements,
+        -:  102:                               HondaWritePlan* out);
+        -:  103:
+        -:  104:    // How long after a write the property's fields go back to 0, or 0
+        -:  105:    // for a property that holds its value (kHondaWriteReverts).
+        -:  106:    static int32_t revertAfterMs(int32_t propId);
+        -:  107:    // The plan that puts the property's fields back to 0: a cleared frame
+        -:  108:    // for a property that clears, otherwise each of its signals at raw 0.
+        -:  109:    // False = the property drives no write signals.
+        -:  110:    static bool planRevert(int32_t propId, HondaWritePlan* out);
+        -:  111:
+        -:  112:    // Put one field's raw into the member the encoder reads for that
+        -:  113:    // signal's type. False = the raw does not fit the member.
+        -:  114:    static bool encoderValueFor(int32_t signalId, int32_t raw,
+        -:  115:                                VehiclePropValue* v);
+        -:  116:
+        -:  117:    // ctor/dtor register/unregister with HondaPowerDispatcher so a
+        -:  118:    // platform power transition fans out to every module (defined in the
+        -:  119:    // .cpp to avoid a header cycle with the dispatcher).
+        -:  120:    // Real tree: the FunctionStore hands every module the shared
+        -:  121:    // VehiclePropertyStore + IVehicleHardware, exactly as Panasonic's
+        -:  122:    // own modules receive them (e.g. OemVehicleHalCAN's ctor).
+        -:  123:    HondaModuleBase(::honda::oem::VehiclePropertyStore* propStore,
+        -:  124:                    ::honda::oem::IVehicleHardware* vehicleHal);
+        -:  125:
+        -:  126:    ~HondaModuleBase() override;
+        -:  127:
+        -:  128:    // Still abstract — each domain module supplies:
+        -:  129:    //   getName()              → "honda_<domain>"
+        -:  130:    //   isManagedProperty()    → binary search over its kManagedIds slice
+        -:  131:    //   onCreate()             → initStaticConfig(kConfigs) + seedBindings(kBindings)
+        -:  132:    //   get / set / setPropertyFromVehicle → the domain rule bodies
+        -:  133:
+        -:  134:    // Power / reset reactions shared by all domains. Called by the ipc
+        -:  135:    // module's dispatch at integration (VHAL-FULL-LLD §A8, §C7/C8).
+        -:  136:    virtual void onPowerStateChanged(bool fullPower);
+        -:  137:    virtual void resetAllProperties();  // R04 — SysCmm reset re-seed
+        -:  138:
+        -:  139:    // ---- the METER unit, for Transport::IPC_METER properties ----------
+        -:  140:    // The sink every module sends its IPC_METER writes to. nullptr
+        -:  141:    // detaches. Not owned here.
+        -:  142:    static void setMeterSink(IHondaMeterSink* sink);
+        -:  143:    static IHondaMeterSink* meterSink();
+        -:  144:    // A value the Meter sent: taken in as a decoded inbound value by the
+        -:  145:    // module that manages the property. False = no module binds it as
+        -:  146:    // IPC_METER, or the module refused it.
+        -:  147:    static bool deliverFromMeter(const VehiclePropValue& value);
+        -:  148:    // Where a CAN frame the Meter forwards goes, to be decoded with the
+        -:  149:    // frames received from the bus. Empty detaches.
+        -:  150:    using MeterFrameSink =
+        -:  151:            std::function<bool(uint32_t canId, const std::vector<uint8_t>& data)>;
+        -:  152:    static void setMeterFrameSink(MeterFrameSink sink);
+        -:  153:    // False = no sink, an empty payload or one longer than a CAN FD frame,
+        -:  154:    // or the sink refused it.
+        -:  155:    static bool deliverFrameFromMeter(uint32_t canId, const std::vector<uint8_t>& data);
+        -:  156:    // Where persisted bindings are kept across +B off. nullptr = nothing
+        -:  157:    // is kept. Not owned here.
+        -:  158:    static void setPersistentStore(IHondaPersistentStore* store);
+        -:  159:    static IHondaPersistentStore* persistentStore();
+        -:  160:    // The Meter link is up: each persisted IPC_METER property goes to the
+        -:  161:    // Meter again with the value the store holds.
+        -:  162:    void resendPersistedToMeter();
+        -:  163:
+        -:  164:    // ---- IG1 (HAPPI Common "IG1 judgment processing") ------------------
+        -:  165:    // IG1 as last reported by the Meter (kHondaIg1MeterPropId). Until the
+        -:  166:    // first report it is unknown and nothing is gated; after it, a report
+        -:  167:    // missing for the loss time is IG1 OFF. Each change is dispatched to
+        -:  168:    // every module's onIg1Changed().
+        -:  169:    static void reportIg1(bool on);
+        -:  170:    static bool ig1Off();
+        -:  171:    // The loss time; kHondaIg1LossMs unless set otherwise.
+        -:  172:    static void setIg1LossMs(int32_t ms);
+        -:  173:    // Back to unknown, with no loss timer armed.
+        -:  174:    static void forgetIg1();
+        -:  175:    // IG1 OFF: every ig1Gated property returns to its initial value and
+        -:  176:    // cold-start status, with its interruption judgment stopped.
+        -:  177:    virtual void onIg1Changed(bool on);
+        -:  178:
+        -:  179:protected:
+        -:  180:    // Shared value cache owned by Panasonic's OemVehicleHal; the base
+        -:  181:    // keeps its copy private, so (like OemVehicleHalCAN) we hold our own.
+        -:  182:    ::honda::oem::VehiclePropertyStore* mPropStore = nullptr;
+        -:  183:
+        -:  184:    // ---- per-property state -------------------------------------------
+        -:  185:    // Seeded once in onCreate(); read-only afterwards (lock-free).
+        -:  186:    std::unordered_map<int32_t, HondaBinding> mBindings;
+        -:  187:    // The former mPropStatus_<ident> atomics, keyed (propId << 32) | areaId.
+        -:  188:    std::unordered_map<int64_t, std::atomic<PropStatus>> mStatus;
+        -:  189:
+        -:  190:    // On-change state of the spec log rows, keyed statusKey(propId, areaId).
+        -:  191:    // Both vectors are parallel to the binding's logOutputs table:
+        -:  192:    // `seen` marks rows observed at least once (so the FIRST observation
+        -:  193:    // always logs, including a first value of 0), `last` holds the value
+        -:  194:    // that was logged. Touched from both the RX thread and the request
+        -:  195:    // worker, hence mLogMutex.
+        -:  196:    struct LogRowState {
+        -:  197:        std::vector<int32_t> last;
+        -:  198:        std::vector<int32_t> status;  // status logged, for withStatus rows
+        -:  199:        std::vector<char> seen;
+        -:  200:    };
+        -:  201:    mutable std::mutex mLogMutex;
+        -:  202:    std::unordered_map<int64_t, LogRowState> mLogState;
+        -:  203:    std::string mLogTag;
+        -:  204:
+        -:  205:    void seedBindings(const HondaBinding* table, std::size_t count);
+        -:  206:    // Publishes what the persistent store keeps for each persisted binding
+        -:  207:    // (and sends an IPC_METER one to the Meter). Called from onCreate()
+        -:  208:    // once the configs are registered. A kept value of the wrong size or
+        -:  209:    // outside the binding's write checks is not used: the initial value
+        -:  210:    // stands.
+        -:  211:    void restorePersisted();
+        -:  212:    const HondaBinding* binding(int32_t propId) const;
+        -:  213:
+        -:  214:    // ---- generic pipelines --------------------------------------------
+        -:  215:    // Default read / write / inbound flows driven purely by the binding
+        -:  216:    // table. Generated modules delegate here; domain-specific rule
+        -:  217:    // bodies (judge_* specials, R03 confirmation cookies) override the
+        -:  218:    // module methods and call these for the common path.
+        -:  219:    VehiclePropValuePtr handleGet(const VehiclePropValue& request,
+        -:  220:                                  StatusCode* outStatus);
+        -:  221:    StatusCode handleSet(const VehiclePropValue& value);
+        -:  222:    // The multi-signal branch of handleSet.
+        -:  223:    StatusCode setMultiSignal(const HondaBinding& b, const VehiclePropValue& value);
+        -:  224:    bool handleInbound(const VehiclePropValue& value);
+        -:  225:    // handleInbound() for a value on the property's own signal id.
+        -:  226:    bool receiveOwn(const VehiclePropValue& value);
+        -:  227:
+        -:  228:    // ---- semantics helpers (former daemon handler machinery) ----------
+        -:  229:    // raw (wire enumerant) → meaning (VHAL enumerant). False = raw not in table.
+        -:  230:    bool applyValueTable(const HondaBinding& b, int32_t raw, int32_t* meaning) const;
+        -:  231:    // meaning → raw, for the outbound (set) direction.
+        -:  232:    bool rawFromMeaning(const HondaBinding& b, int32_t meaning, int32_t* raw) const;
+        -:  233:    // Gate on another property's current value. True = write allowed.
+        -:  234:    bool checkDependency(const HondaBinding& b) const;
+        -:  235:    // R08 variant-aware clamp. Returns true if value was clamped.
+        -:  236:    bool clampToRange(const HondaBinding& b, int32_t* value) const;
+        -:  237:    // Fill `value.value` with the binding's initial value in the
+        -:  238:    // property's own shape: the whole BYTES payload, the whole INT32_VEC
+        -:  239:    // vector, or the scalar. Clears the other containers first so a
+        -:  240:    // copied VehiclePropValue cannot carry another type's data.
+        -:  241:    static void applyInitialValue(const HondaBinding& b, VehiclePropValue& value);
+        -:  242:
+        -:  243:    // ---- Panasonic platform seams (virtual: the bodies bind to the
+        -:  244:    // vehicle_m base) ----------------------------------------------------
+        -:  245:    // Encode the typed (raw-wire) value to a CAN frame and transmit it —
+        -:  246:    // delegates to OemVehicleHalCommon::set (ConvertVehiclePropValueToCanFrame
+        -:  247:    // → write_CanData → store → doHalEvent). The module never packs bits.
+        -:  248:    // Used only for Transport::CAN_SIGNAL properties.
+        -:  249:    virtual StatusCode transmit(const VehiclePropValue& rawValue);
+        -:  250:    // Encode every field of a multi-signal write into ONE frame and
+        -:  251:    // transmit it once. Each field is encoded on its own and handed back
+        -:  252:    // to the DataParser's held frame, which is how the fields accumulate.
+        -:  253:    virtual StatusCode transmitMulti(const HondaWritePlan& plan);
+        -:  254:    // Transmit a frame whose payload the caller builds whole: the bytes
+        -:  255:    // replace the DataParser's held frame (its id and length) and it is sent.
+        -:  256:    virtual StatusCode transmitFrameBytes(int32_t frameId, const std::vector<uint8_t>& data);
+        -:  257:    // Transport::SETTING_GCC — write a vehicle setting as a GccWriteReq
+        -:  258:    // item {Item Number, value} over category 0x70.
+        -:  259:    virtual StatusCode transmitGcc(const VehiclePropValue& value);
+        -:  260:    // Transport::IPC_OTHER and IPC_SOMEIP — publish the value to the store
+        -:  261:    // and raise the change event. The peer reads it through CarService:
+        -:  262:    // HondaVehicleHalIpc for the power and boot/shutdown messages it sends
+        -:  263:    // over the Domain Manager, VehicleCore for the SOME/IP relay.
+        -:  264:    virtual StatusCode routeViaIpc(const VehiclePropValue& value);
+        -:  265:    // Transport::IPC_METER — the same publish, then the value goes to the
+        -:  266:    // Meter sink, because the METER unit is in another VM and cannot
+        -:  267:    // subscribe here.
+        -:  268:    virtual StatusCode routeToMeter(const VehiclePropValue& value);
+        -:  269:    // Write a decoded inbound value into VehiclePropertyStore and raise
+        -:  270:    // the value-change event (store → DefaultVehicleHal → subscribers).
+        -:  271:    virtual StatusCode writeAndNotify(const VehiclePropValue& value);
+        -:  272:    // The store write of writeAndNotify() without the event.
+        -:  273:    virtual StatusCode storeOnly(const VehiclePropValue& value);
+        -:  274:    // CLOCK_BOOTTIME in milliseconds.
+        -:  275:    virtual int64_t nowMs() const;
+        -:  276:    // Read a property's current value from the store (get + dependency gate).
+        -:  277:    virtual bool readPeer(int32_t propId, int32_t areaId, int32_t* outValue) const;
+        -:  278:    // The property's stored int32 vector; false when the store holds none.
+        -:  279:    virtual bool readStoredInt32(int32_t propId, int32_t areaId,
+        -:  280:                                 std::vector<int32_t>* out) const;
+        -:  281:    // One decoded read signal → its element of the property's vector,
+        -:  282:    // merged into what the store holds so the other elements keep the
+        -:  283:    // values their own signals last carried. The value table and the
+        -:  284:    // out-of-range action apply to element 0, which is what they
+        -:  285:    // describe; other elements are stored as decoded.
+        -:  286:    bool mergeReadSignal(const SignalTarget& rs, const VehiclePropValue& value);
+        -:  287:    // True for a raw the binding's ignoredRaws list names.
+        -:  288:    static bool ignoresRaw(const HondaBinding& b, int32_t raw);
+        -:  289:    // The linear conversion of the binding (scale, offset) applied to a
+        -:  290:    // received value after its value table.
+        -:  291:    static int32_t convertInbound(const HondaBinding& b, int32_t meaning);
+        -:  292:    // A write with mirrorPropId: store it and publish it as the mirror.
+        -:  293:    StatusCode mirrorWrite(const HondaBinding& b, const VehiclePropValue& value);
+        -:  294:    // A read signal of an elementFrame property: its frame's loss timer
+        -:  295:    // restarts and its bit clears, then the signal merges as usual with
+        -:  296:    // element 0 carrying the error bits.
+        -:  297:    bool mergeFramedSignal(const HondaBinding& b, const SignalTarget& rs,
+        -:  298:                           const VehiclePropValue& value);
+        -:  299:    void errorFrameLost(int32_t propId, int32_t bit, uint32_t gen);
+        -:  300:    // The error bits of the property from its frames' loss state. The
+        -:  301:    // caller holds mRequestMutex.
+        -:  302:    int32_t errorBitsLocked(const HondaBinding& b) const;
+        -:  303:    static int64_t frameKey(int32_t propId, int32_t bit);
+        -:  304:    // A read signal of an areaRoutes property → the area its route names
+        -:  305:    // for the steering side, stored there as a scalar.
+        -:  306:    bool mergeAreaSignal(const HondaBinding& b, const SignalTarget& rs,
+        -:  307:                         const VehiclePropValue& value);
+        -:  308:    // The area a route names: leftHandArea when the driver sits on the
+        -:  309:    // left, rightHandArea otherwise, including when the side is unknown.
+        -:  310:    int32_t routeArea(const HondaAreaRoute& route) const;
+        -:  311:    // Per-property availability from the platform power state (R12).
+        -:  312:    virtual bool gateByPower(const HondaBinding& b) const;
+        -:  313:    // Arm an R03 write-confirmation timer on Panasonic's RecurrentTimer.
+        -:  314:    virtual void armConfirmationTimer(int32_t propId, int32_t areaId,
+        -:  315:                                      int64_t timeoutMs,
+        -:  316:                                      std::function<void()> onTimeout);
+        -:  317:    // Run fn once afterMs have passed with no further call for the same
+        -:  318:    // property; a call inside the window replaces the pending one. The
+        -:  319:    // pulse-shaped writes (kHondaWriteReverts) transmit their zero plan
+        -:  320:    // through this. Runs on the module's own timer thread.
+        -:  321:    virtual void scheduleRevert(int32_t propId, int32_t afterMs,
+        -:  322:                                std::function<void()> fn);
+        -:  323:    // Created on the first scheduleRevert; destroyed before the module,
+        -:  324:    // so a pending callback never outlives it.
+        -:  325:    std::unique_ptr<HondaOneShotTimer> mRevertTimer;
+        -:  326:    // A frame is written from the request worker and from the timer
+        -:  327:    // thread; transmitMulti is several parser calls, so the two must not
+        -:  328:    // interleave on one frame. Held across the write, the generation
+        -:  329:    // bump and the arm, so two presses cannot arm out of order.
+        -:  330:    std::mutex mTxMutex;
+        -:  331:    // Per property, bumped on every pulse write. A revert carries the
+        -:  332:    // generation it was armed with and does nothing if the property has
+        -:  333:    // been written since — the timer pops an entry before it runs it,
+        -:  334:    // and a press can land in that gap. Keyed by property, not frame:
+        -:  335:    // two properties pulsing one frame each zero their own fields.
+        -:  336:    std::unordered_map<int32_t, uint32_t> mPulseGen;
+        -:  337:    // CONTINUOUS / PULSE: the value of the pulse in progress, by property;
+        -:  338:    // absent when none is. Under mTxMutex.
+        -:  339:    std::unordered_map<int32_t, std::vector<int32_t>> mPulseValue;
+        -:  340:
+        -:  341:    // ---- request sequences (HondaBinding::request) ---------------------
+        -:  342:    // The rest of handleSet() once the gates have passed: the value goes
+        -:  343:    // out as the binding's transport carries it. Start values go out
+        -:  344:    // through it too, so a module that carries a property its own way
+        -:  345:    // overrides this rather than set().
+        -:  346:    virtual StatusCode sendValue(const HondaBinding& b, const VehiclePropValue& value);
+        -:  347:    // SETTING / PUSH: operable signal, send, then wait for the response
+        -:  348:    // property or the timeout.
+        -:  349:    StatusCode startRequest(const HondaBinding& b, const VehiclePropValue& value);
+        -:  350:    // TIMED_RETURN: send, then no operation after requestTimeoutMs.
+        -:  351:    StatusCode startTimedReturn(const HondaBinding& b, const VehiclePropValue& value);
+        -:  352:    // LR_SELECT: operable signal and send; operable drops requestTimeoutMs
+        -:  353:    // later, or at once on an interruption.
+        -:  354:    StatusCode startLrSelect(const HondaBinding& b, const VehiclePropValue& value);
+        -:  355:    // HOLD_REPEAT: send, and while held resend to the Meter.
+        -:  356:    StatusCode startHoldRepeat(const HondaBinding& b, const VehiclePropValue& value);
+        -:  357:    void repeatHeld(int32_t propId, uint32_t gen);
+        -:  358:    // A non-STRING value as the transport takes it: element 0 clamped and
+        -:  359:    // mapped to its raw, in the member the property's type names.
+        -:  360:    bool scalarOutbound(const HondaBinding& b, const VehiclePropValue& value,
+        -:  361:                        VehiclePropValue* out, int32_t* raw);
+        -:  362:    // The Meter half of routeToMeter(), without the store publish.
+        -:  363:    void sendToMeter(const VehiclePropValue& value);
+        -:  364:    void requestTimedOut(int32_t propId, uint32_t gen);
+        -:  365:    // Cold start: an LR_SELECT property sends the steering side, retried
+        -:  366:    // until the bus takes it or the property is written. The send waits
+        -:  367:    // for the module's first received frame, which shows the vehicle
+        -:  368:    // link is up; a frame written before that is held by the platform.
+        -:  369:    void sendStartValue(int32_t propId, uint32_t gen, bool logged);
+        -:  370:    void sendStartValues();
+        -:  371:    // INFO_DRIVER_SEAT as an LR select value: 1 left, 2 right.
+        -:  372:    bool steeringSide(int32_t* side) const;
+        -:  373:    // A received element against the binding's readRanges: true with *raw
+        -:  374:    // to apply (limited to the range when it clamps), false when the
+        -:  375:    // element keeps its last value. Out of range is logged as an error.
+        -:  376:    bool takeReadRange(const HondaBinding& b, std::size_t element, int32_t* raw) const;
+        -:  377:    // A write against the binding's writeChecks, each failure logged.
+        -:  378:    bool passesWriteChecks(const HondaBinding& b, const VehiclePropValue& value);
+        -:  379:    // A read property's reception restarts its interruption timer
+        -:  380:    // (commLossMs, or the monitorTimeoutMs of a write that watches it);
+        -:  381:    // receptionLost() runs when nothing arrived in time.
+        -:  382:    void restartReception(int32_t propId);
+        -:  383:    void receptionLost(int32_t propId, uint32_t gen);
+        -:  384:    // The same per area of an areaRoutes property, keyed by the signal
+        -:  385:    // that feeds the area: status ERROR, the value onCommunicationError
+        -:  386:    // names, and onPropertySetError for that area.
+        -:  387:    void restartAreaReception(const HondaBinding& b, int32_t signalId, int32_t areaId);
+        -:  388:    void areaReceptionLost(int32_t propId, int32_t areaId, int32_t signalId, uint32_t gen);
+        -:  389:    // The writes answered by an interrupted property: a request in flight
+        -:  390:    // ends, and an interruptionDefault property sends its initial value.
+        -:  391:    void endRequestsOn(int32_t responsePropId);
+        -:  392:    // onPropertySetError for a property, through the platform's
+        -:  393:    // set-error callback.
+        -:  394:    virtual void notifyPropertyError(int32_t propId, int32_t areaId, StatusCode code);
+        -:  395:    // Ends a running pulse now: its zero plan, then the operable signal.
+        -:  396:    // Caller holds mTxMutex.
+        -:  397:    void endPulse(const HondaBinding& b);
+        -:  398:    // The property's no-operation value: its initial value, or every
+        -:  399:    // field at 0 for a multi-signal write.
+        -:  400:    StatusCode sendNoOperation(const HondaBinding& b, const VehiclePropValue& like);
+        -:  401:    // Every decoded inbound value is published through this. A value of a
+        -:  402:    // property that answers a request in flight is held or completes it;
+        -:  403:    // one that answers an idle SETTING property is also sent back on the
+        -:  404:    // request signal.
+        -:  405:    StatusCode publishInbound(const VehiclePropValue& value);
+        -:  406:    // Holders of a CID operable status signal: 1 goes out with the first,
+        -:  407:    // 0 when the last lets go. txHeld: the caller already holds mTxMutex.
+        -:  408:    void holdOperable(int32_t signalId, bool txHeld);
+        -:  409:    void releaseOperable(int32_t signalId, bool txHeld);
+        -:  410:    // Both operable signals of a binding, the first raised first.
+        -:  411:    void holdOperables(const HondaBinding& b, bool txHeld);
+        -:  412:    void releaseOperables(const HondaBinding& b, bool txHeld);
+        -:  413:    void sendOperable(int32_t signalId, int32_t raw);
+        -:  414:    // The frame a signal id is defined in.
+        -:  415:    virtual bool frameOfSignal(int32_t signalId, int32_t* frameId);
+        -:  416:    // Run fn once afterMs have passed, unless the property is armed again
+        -:  417:    // first. Request timeouts use it; runs on the module's timer thread.
+        -:  418:    virtual void scheduleRequest(int32_t propId, int32_t afterMs,
+        -:  419:                                 std::function<void()> fn);
+        -:  420:    // The same with a key that is not a property id (a frame of an
+        -:  421:    // elementFrame property).
+        -:  422:    virtual void scheduleKeyed(int64_t key, int32_t afterMs, std::function<void()> fn);
+        -:  423:
+        -:  424:    struct RequestState {
+        -:  425:        bool pending = false;
+        -:  426:        int32_t requested = 0;
+        -:  427:        // PUSH: the response's value before the request; a change ends it.
+        -:  428:        bool haveBaseline = false;
+        -:  429:        int32_t baseline = 0;
+        -:  430:        // SETTING: the last response held back while the request runs.
+        -:  431:        bool haveResponse = false;
+        -:  432:        VehiclePropValue response{};
+        -:  433:        // The value last sent, so an idle echo goes out only on a change.
+        -:  434:        bool haveSent = false;
+        -:  435:        int32_t sent = 0;
+        -:  436:        // HOLD_REPEAT: the value written while held.
+        -:  437:        VehiclePropValue held{};
+        -:  438:        uint32_t gen = 0;
+        -:  439:    };
+        -:  440:    // Lock order: mRequestMutex, then mTxMutex, then mOperableMutex.
+        -:  441:    std::mutex mRequestMutex;
+        -:  442:    std::unordered_map<int32_t, RequestState> mRequests;              // write propId
+        -:  443:    std::unordered_map<int32_t, std::vector<int32_t>> mResponseOf;    // response -> writes
+        -:  444:    std::unordered_map<int32_t, std::vector<int32_t>> mMonitorOf;     // monitored -> writes
+        -:  445:    std::unordered_map<int32_t, uint32_t> mReceptionGen;              // read propId or signal
+        -:  446:    // Per (property, frame bit): the loss timer generation, whether the
+        -:  447:    // frame has ever arrived and whether it is lost now.
+        -:  448:    struct FrameState {
+        -:  449:        uint32_t gen = 0;
+        -:  450:        bool received = false;
+        -:  451:        bool lost = false;
+        -:  452:    };
+        -:  453:    std::unordered_map<int64_t, FrameState> mFrames;
+        -:  454:    // Refresh limit (HondaBinding::refreshMs), by property.
+        -:  455:    struct RefreshState {
+        -:  456:        int64_t lastMs = -1;  // last event; -1 = none yet
+        -:  457:        bool pending = false;
+        -:  458:        VehiclePropValue latest;
+        -:  459:        uint32_t gen = 0;
+        -:  460:    };
+        -:  461:    std::mutex mRefreshMutex;
+        -:  462:    std::unordered_map<int32_t, RefreshState> mRefresh;
+        -:  463:    // HondaBinding::altSignalId: takes signalId as the property's source if
+        -:  464:    // it has none yet; false for a value on the other source. mSource holds
+        -:  465:    // the source of each property.
+        -:  466:    bool takeSource(const HondaBinding& b, int32_t signalId);
+        -:  467:    std::mutex mSourceMutex;
+        -:  468:    std::unordered_map<int32_t, int32_t> mSource;
+        -:  469:    // A signal of a BYTES property: one byte, placed at the signal's index
+        -:  470:    // in the bytes received so far (mBytes), which a communication loss
+        -:  471:    // clears.
+        -:  472:    bool mergeByteSignal(const HondaBinding& b, const SignalTarget& rs,
+        -:  473:                         const VehiclePropValue& value);
+        -:  474:    // HondaBinding::anyOfSignals. mAnyOf holds each signal's last value,
+        -:  475:    // -1 while it is not received or is interrupted. mByteMutex is never
+        -:  476:    // held while mRequestMutex is taken.
+        -:  477:    bool mergeAnyOf(const HondaBinding& b, const SignalTarget& rs,
+        -:  478:                    const VehiclePropValue& value);
+        -:  479:    void anyOfLost(int32_t propId, int32_t index, uint32_t gen);
+        -:  480:    void publishAnyOf(const HondaBinding& b, bool lost);
+        -:  481:    struct AnyOfSignal {
+        -:  482:        int32_t raw = -1;
+        -:  483:        uint32_t gen = 0;
+        -:  484:    };
+        -:  485:    std::mutex mByteMutex;
+        -:  486:    std::unordered_map<int32_t, std::vector<uint8_t>> mBytes;
+        -:  487:    std::unordered_map<int32_t, std::vector<AnyOfSignal>> mAnyOf;
+        -:  488:    StatusCode publishRefreshed(const VehiclePropValue& value);
+        -:  489:    void flushRefresh(int32_t propId, uint32_t gen);
+        -:  490:    // Drops a waiting event, before a publish that must win over it.
+        -:  491:    void dropRefresh(int32_t propId);
+        -:  492:    static int64_t refreshKey(int32_t propId);
+        -:  493:    std::mutex mOperableMutex;
+        -:  494:    std::unordered_map<int32_t, int32_t> mOperableHolds;
+        -:  495:    // LR_SELECT properties whose start value waits for the first frame.
+        -:  496:    std::vector<int32_t> mStartPending;
+        -:  497:    std::atomic<bool> mStartHeld{false};
+        -:  498:    // Last, so it is destroyed before the state its callbacks use.
+        -:  499:    std::unique_ptr<HondaOneShotTimer> mRequestTimer;
+        -:  500:
+        -:  501:    // ---- status bookkeeping -------------------------------------------
+        -:  502:    void setStatus(int32_t propId, int32_t areaId, PropStatus status);
+        -:  503:    PropStatus getStatus(int32_t propId, int32_t areaId) const;
+        -:  504:
+        -:  505:    // ---- HAPPI "Expected Log Output" ----------------------------------
+        -:  506:    // Emits this property's spec-declared log lines (b.logOutputs) with
+        -:  507:    // the RAW wire values in `raw`, at Info priority through liblog
+        -:  508:    // (__android_log_print), tagged with the module's getName().
+        -:  509:    //
+        -:  510:    // HAPPI Common, sheet "Log output":
+        -:  511:    //   r12 — Info is the level for the logs the API specifications
+        -:  512:    //         define, which is what these rows are.
+        -:  513:    //   r14 — "duplicate log information must not be output".
+        -:  514:    //   r26 — "suppress log output when a log with the same character
+        -:  515:    //         string is output from the same TID", using TLS.
+        -:  516:    // and the sheets' own "Frequency of refresh = only on Change".
+        -:  517:    //
+        -:  518:    // So the emission is gated twice: a per-(propId, areaId, row) last
+        -:  519:    // raw value (the on-change rule — the first observation always
+        -:  520:    // logs, an unchanged repeat never does), and a thread-local
+        -:  521:    // last-message check that drops a byte-identical line repeated on
+        -:  522:    // the same thread (r26). A received value passes both. An accepted
+        -:  523:    // write passes only r26 (logWrittenOutputs()) and records its value
+        -:  524:    // in the first, so the vehicle echoing it back does not log it again.
+        -:  525:    // `onlyRow` restricts the output to the row whose valueIndex it is,
+        -:  526:    // for a property whose rows each describe a different signal.
+        -:  527:    // `status` is what a withStatus row prints (VehiclePropertyStatus);
+        -:  528:    // kCurrentStatus prints the property's status as stored. A status
+        -:  529:    // row also logs when only its status changed.
+        -:  530:    static constexpr int32_t kCurrentStatus = -1;
+        -:  531:    void logSpecOutputs(const HondaBinding& b, int32_t areaId,
+        -:  532:                        const std::vector<int32_t>& raw, int32_t onlyRow = -1,
+        -:  533:                        int32_t status = kCurrentStatus);
+        -:  534:    // The rows of an accepted write, logged on every write.
+        -:  535:    void logWrittenOutputs(const HondaBinding& b, int32_t areaId,
+        -:  536:                           const std::vector<int32_t>& raw);
+        -:  537:    // The withStatus rows alone, for a status change that carries no new
+        -:  538:    // wire value (communication interrupted).
+        -:  539:    void logStatusRows(const HondaBinding& b, int32_t areaId,
+        -:  540:                       const std::vector<int32_t>& values, int32_t status);
+        -:  541:    // The status a received raw value is published with: AVAILABLE when
+        -:  542:    // the value table takes it (or the binding falls back to the initial
+        -:  543:    // value), ERROR when the binding rejects it, and the stored status
+        -:  544:    // when the value is ignored or the last good value stands.
+        -:  545:    int32_t receivedStatus(const HondaBinding& b, int32_t areaId, int32_t raw) const;
+        -:  546:    // Writes one spec log line (Info, logTag()).
+        -:  547:    virtual void emitSpecLog(const char* message);
+        -:  548:    void logRows(const HondaBinding& b, int32_t areaId, const std::vector<int32_t>& raw,
+        -:  549:                 int32_t onlyRow, int32_t status, bool statusRowsOnly, bool written = false);
+        -:  550:    // Log tag for this module — getName() ("honda_<domain>"), cached at
+        -:  551:    // seedBindings() time so the RX path never allocates. Also what a
+        -:  552:    // `setprop log.tag.honda_<domain> <LEVEL>` would filter on.
+        -:  553:    const char* logTag() const;
+        -:  554:
+        -:  555:    // ---- rule kill switches -------------------------------------------
+        -:  556:    HondaRuleRegistry& rules() const { return HondaRuleRegistry::instance(); }
+        -:  557:
+        -:  558:    static int64_t statusKey(int32_t propId, int32_t areaId) {
+        -:  559:        return (static_cast<int64_t>(propId) << 32) |
+        -:  560:               static_cast<uint32_t>(areaId);
+        -:  561:    }
+        -:  562:};
+        -:  563:
+        -:  564:}  // namespace modules
+        -:  565:}  // namespace oem
+        -:  566:}  // namespace honda

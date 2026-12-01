@@ -1,0 +1,34 @@
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_splnavilib_defaults",
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-splnavilib-lib",
+    vendor: true,
+    defaults: [
+        // Essential for referencing base classes, etc.
+        "vendor_vhal_v1_0_impl_common_defaults",
+
+        // Specify the cc_defaults defined in the previous section.
+        "vendor_vhal_v1_0_impl_splnavilib_defaults",
+    ],
+    srcs: [
+        "OemVehicleHalSplnavilib.cpp",
+    ],
+    //****************** new change *****************
+    // Explicitly define the V1 headers needed for compilation
+    //header_libs: [
+    //    "android.hardware.automotive.vehicle-V3-ndk",
+    //    "vendor.panasonic.hardware.automotive.vehicle_m-V1-ndk",
+    //    "android.hardware.automotive.vehicle-V3-ndk",
+    //],
+    // Explicitly define the V1 libraries to link against
+   // shared_libs: [
+   //     "libbinder_ndk",
+   //     "vendor.panasonic.hardware.automotive.vehicle_m-V1-ndk",
+   // ],
+   // static_libs: [
+  //      "android.hardware.automotive.vehicle-V3X_STATE_ADU_HMI_INFORMATION_8-ndk",
+  //  ],
+    //**************** end new change ****************
+}

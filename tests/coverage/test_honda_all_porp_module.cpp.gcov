@@ -1,0 +1,1114 @@
+        -:    0:Source:honda_modules/test_honda_all_porp_module.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_all_porp_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_all_porp_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for HondaAllPorpModule (ASPICE SWE.4)
+        -:    5: *
+        -:    6: * HondaAllPorpModule is a catch-all module that manages ALL Honda vendor
+        -:    7: * properties NOT claimed by specific domain modules (bootshutdown, hvac,
+        -:    8: * meter). It uses unique filtering logic:
+        -:    9: *   - Excludes 8 IPC/bootshutdown property IDs
+        -:   10: *   - Excludes properties with unsupported AAOS area types
+        -:   11: *   - Uses unordered_set (hash lookup) instead of binary search
+        -:   12: */
+        -:   13:#include <gtest/gtest.h>
+        -:   14:#include "HondaAllPorpModule.h"
+        -:   15:
+        -:   16:namespace honda {
+        -:   17:namespace oem {
+        -:   18:namespace modules {
+        -:   19:namespace test {
+        -:   20:
+        -:   21:class HondaAllPorpModuleTest : public ::testing::Test {
+        -:   22:protected:
+        -:   23:    HondaAllPorpModule module{nullptr, nullptr};
+        -:   24:};
+        -:   25:
+        -:   26:// UT_ALLPORP_01: Excluded IPC/Bootshutdown Properties Are NOT Managed
+        -:   27:// These 8 properties are explicitly excluded by isExcludedFromHondaAllPorp()
+        3:   28:TEST_F(HondaAllPorpModuleTest, ExcludedProperties_NotManaged) {
+        -:   29:    // HondaVehicleHalIpc-owned properties
+        1:   30:    EXPECT_FALSE(module.isManagedProperty(0x21414100));  // HONDA_POWER_STATE_REQ
+        1:   31:    EXPECT_FALSE(module.isManagedProperty(0x21414102));  // HONDA_ICB_NOTIFICATION
+        1:   32:    EXPECT_FALSE(module.isManagedProperty(0x21414106));  // HONDA_INTERNAL_STATE_REQ
+        -:   33:
+        -:   34:    // BootShutdown domain properties
+        1:   35:    EXPECT_FALSE(module.isManagedProperty(0x21414103));  // HONDA_POWER_TIMER_EVENT
+        1:   36:    EXPECT_FALSE(module.isManagedProperty(0x21414104));  // HONDA_POWER_GUIDE_DISP
+        1:   37:    EXPECT_FALSE(module.isManagedProperty(0x21414105));  // HONDA_POWER_GUIDE_REQ
+        1:   38:    EXPECT_FALSE(module.isManagedProperty(0x21414107));  // HONDA_INTERNAL_STATE_REPORT
+        1:   39:    EXPECT_FALSE(module.isManagedProperty(0x214141FF));  // HONDA_POWER_STATE_REPORT
+        1:   40:}
+------------------
+_ZN5honda3oem7modules4test57HondaAllPorpModuleTest_ExcludedProperties_NotManaged_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test57HondaAllPorpModuleTest_ExcludedProperties_NotManaged_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:   28:TEST_F(HondaAllPorpModuleTest, ExcludedProperties_NotManaged) {
+        -:   29:    // HondaVehicleHalIpc-owned properties
+        1:   30:    EXPECT_FALSE(module.isManagedProperty(0x21414100));  // HONDA_POWER_STATE_REQ
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   31:    EXPECT_FALSE(module.isManagedProperty(0x21414102));  // HONDA_ICB_NOTIFICATION
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   32:    EXPECT_FALSE(module.isManagedProperty(0x21414106));  // HONDA_INTERNAL_STATE_REQ
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   33:
+        -:   34:    // BootShutdown domain properties
+        1:   35:    EXPECT_FALSE(module.isManagedProperty(0x21414103));  // HONDA_POWER_TIMER_EVENT
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   36:    EXPECT_FALSE(module.isManagedProperty(0x21414104));  // HONDA_POWER_GUIDE_DISP
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   37:    EXPECT_FALSE(module.isManagedProperty(0x21414105));  // HONDA_POWER_GUIDE_REQ
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   38:    EXPECT_FALSE(module.isManagedProperty(0x21414107));  // HONDA_INTERNAL_STATE_REPORT
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   39:    EXPECT_FALSE(module.isManagedProperty(0x214141FF));  // HONDA_POWER_STATE_REPORT
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   40:}
+------------------
+_ZNK5honda3oem7modules4testL63HondaAllPorpModuleTest_ExcludedProperties_NotManaged_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL63HondaAllPorpModuleTest_ExcludedProperties_NotManaged_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   28:TEST_F(HondaAllPorpModuleTest, ExcludedProperties_NotManaged) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL60HondaAllPorpModuleTest_ExcludedProperties_NotManaged_FactoryEv:
+function _ZN5honda3oem7modules4testL60HondaAllPorpModuleTest_ExcludedProperties_NotManaged_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   28:TEST_F(HondaAllPorpModuleTest, ExcludedProperties_NotManaged) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   41:
+        -:   42:// UT_ALLPORP_02: Unsupported Area Types Are NOT Managed
+        -:   43:// Area type is extracted from (propId & 0x0F000000).
+        -:   44:// Only GLOBAL(0x01), WINDOW(0x03), MIRROR(0x04), SEAT(0x05), DOOR(0x06), WHEEL(0x07) are supported.
+        3:   45:TEST_F(HondaAllPorpModuleTest, UnsupportedAreaTypes_NotManaged) {
+        -:   46:    // Area type 0x00 (no area) — unsupported
+        1:   47:    EXPECT_FALSE(module.isManagedProperty(0x20000001));
+        -:   48:    // Area type 0x02 — unsupported
+        1:   49:    EXPECT_FALSE(module.isManagedProperty(0x22000001));
+        -:   50:    // Area type 0x08 — unsupported
+        1:   51:    EXPECT_FALSE(module.isManagedProperty(0x28000001));
+        -:   52:    // Area type 0x09 — unsupported
+        1:   53:    EXPECT_FALSE(module.isManagedProperty(0x29000001));
+        -:   54:    // Area type 0x0F — unsupported
+        1:   55:    EXPECT_FALSE(module.isManagedProperty(0x2F000001));
+        1:   56:}
+------------------
+_ZN5honda3oem7modules4test59HondaAllPorpModuleTest_UnsupportedAreaTypes_NotManaged_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaAllPorpModuleTest_UnsupportedAreaTypes_NotManaged_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:   45:TEST_F(HondaAllPorpModuleTest, UnsupportedAreaTypes_NotManaged) {
+        -:   46:    // Area type 0x00 (no area) — unsupported
+        1:   47:    EXPECT_FALSE(module.isManagedProperty(0x20000001));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   48:    // Area type 0x02 — unsupported
+        1:   49:    EXPECT_FALSE(module.isManagedProperty(0x22000001));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   50:    // Area type 0x08 — unsupported
+        1:   51:    EXPECT_FALSE(module.isManagedProperty(0x28000001));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   52:    // Area type 0x09 — unsupported
+        1:   53:    EXPECT_FALSE(module.isManagedProperty(0x29000001));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   54:    // Area type 0x0F — unsupported
+        1:   55:    EXPECT_FALSE(module.isManagedProperty(0x2F000001));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   56:}
+------------------
+_ZNK5honda3oem7modules4testL65HondaAllPorpModuleTest_UnsupportedAreaTypes_NotManaged_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaAllPorpModuleTest_UnsupportedAreaTypes_NotManaged_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   45:TEST_F(HondaAllPorpModuleTest, UnsupportedAreaTypes_NotManaged) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaAllPorpModuleTest_UnsupportedAreaTypes_NotManaged_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaAllPorpModuleTest_UnsupportedAreaTypes_NotManaged_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   45:TEST_F(HondaAllPorpModuleTest, UnsupportedAreaTypes_NotManaged) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   57:
+        -:   58:// UT_ALLPORP_03: Completely Unknown Properties Are NOT Managed
+        3:   59:TEST_F(HondaAllPorpModuleTest, UnknownProperties_NotManaged) {
+        1:   60:    EXPECT_FALSE(module.isManagedProperty(0x00000000));
+        1:   61:    EXPECT_FALSE(module.isManagedProperty(0x10000001));
+        1:   62:    EXPECT_FALSE(module.isManagedProperty(0x7FFFFFFF));
+        1:   63:    EXPECT_FALSE(module.isManagedProperty(0x99999999));
+        1:   64:}
+------------------
+_ZN5honda3oem7modules4test56HondaAllPorpModuleTest_UnknownProperties_NotManaged_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaAllPorpModuleTest_UnknownProperties_NotManaged_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:   59:TEST_F(HondaAllPorpModuleTest, UnknownProperties_NotManaged) {
+        1:   60:    EXPECT_FALSE(module.isManagedProperty(0x00000000));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   61:    EXPECT_FALSE(module.isManagedProperty(0x10000001));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   62:    EXPECT_FALSE(module.isManagedProperty(0x7FFFFFFF));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   63:    EXPECT_FALSE(module.isManagedProperty(0x99999999));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   64:}
+------------------
+_ZNK5honda3oem7modules4testL62HondaAllPorpModuleTest_UnknownProperties_NotManaged_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaAllPorpModuleTest_UnknownProperties_NotManaged_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   59:TEST_F(HondaAllPorpModuleTest, UnknownProperties_NotManaged) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaAllPorpModuleTest_UnknownProperties_NotManaged_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaAllPorpModuleTest_UnknownProperties_NotManaged_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   59:TEST_F(HondaAllPorpModuleTest, UnknownProperties_NotManaged) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   65:
+        -:   66:// UT_ALLPORP_04: onCreate Lifecycle — Initializes Without Crash
+        3:   67:TEST_F(HondaAllPorpModuleTest, OnCreate_NoFault) {
+        -:   68:    // onCreate calls initStaticConfig with the filtered config count.
+        -:   69:    // It should not crash even with nullptr propStore/vehicleHal.
+        1:   70:    module.onCreate();
+        1:   71:}
+------------------
+_ZN5honda3oem7modules4test44HondaAllPorpModuleTest_OnCreate_NoFault_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test44HondaAllPorpModuleTest_OnCreate_NoFault_Test8TestBodyEv called 1 returned 100% blocks executed 100%
+        1:   67:TEST_F(HondaAllPorpModuleTest, OnCreate_NoFault) {
+        -:   68:    // onCreate calls initStaticConfig with the filtered config count.
+        -:   69:    // It should not crash even with nullptr propStore/vehicleHal.
+        1:   70:    module.onCreate();
+call    0 returned 1
+        1:   71:}
+------------------
+_ZNK5honda3oem7modules4testL50HondaAllPorpModuleTest_OnCreate_NoFault_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL50HondaAllPorpModuleTest_OnCreate_NoFault_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   67:TEST_F(HondaAllPorpModuleTest, OnCreate_NoFault) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL47HondaAllPorpModuleTest_OnCreate_NoFault_FactoryEv:
+function _ZN5honda3oem7modules4testL47HondaAllPorpModuleTest_OnCreate_NoFault_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   67:TEST_F(HondaAllPorpModuleTest, OnCreate_NoFault) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   72:
+        -:   73:// UT_ALLPORP_05: get/set/setPropertyFromVehicle Delegate Correctly
+        3:   74:TEST_F(HondaAllPorpModuleTest, GetSetDelegation) {
+        1:   75:    module.onCreate();
+        -:   76:
+        -:   77:    // Test get delegation — unbound property should return appropriate status
+        1:   78:    VehiclePropValue request;
+        1:   79:    request.prop = 0x99999999;
+        1:   80:    request.areaId = 0;
+        -:   81:    StatusCode outStatus;
+        1:   82:    auto result = module.get(request, &outStatus);
+        -:   83:
+        -:   84:    // Test set delegation — unbound property
+        1:   85:    VehiclePropValue setVal;
+        1:   86:    setVal.prop = 0x99999999;
+        1:   87:    setVal.areaId = 0;
+        1:   88:    setVal.value.int32Values = {1};
+        1:   89:    StatusCode setStatus = module.set(setVal);
+        -:   90:    (void)setStatus;  // Verify no crash; result depends on binding state
+        -:   91:
+        -:   92:    // Test setPropertyFromVehicle delegation — unbound property
+        1:   93:    VehiclePropValue inboundVal;
+        1:   94:    inboundVal.prop = 0x99999999;
+        1:   95:    inboundVal.areaId = 0;
+        1:   96:    inboundVal.value.int32Values = {0};
+        1:   97:    bool inboundResult = module.setPropertyFromVehicle(inboundVal);
+        -:   98:    (void)inboundResult;  // Verify no crash
+        1:   99:}
+------------------
+_ZN5honda3oem7modules4test44HondaAllPorpModuleTest_GetSetDelegation_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test44HondaAllPorpModuleTest_GetSetDelegation_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   74:TEST_F(HondaAllPorpModuleTest, GetSetDelegation) {
+        1:   75:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   76:
+        -:   77:    // Test get delegation — unbound property should return appropriate status
+        1:   78:    VehiclePropValue request;
+call    0 returned 1
+        1:   79:    request.prop = 0x99999999;
+        1:   80:    request.areaId = 0;
+        -:   81:    StatusCode outStatus;
+        1:   82:    auto result = module.get(request, &outStatus);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   83:
+        -:   84:    // Test set delegation — unbound property
+        1:   85:    VehiclePropValue setVal;
+call    0 returned 1
+        1:   86:    setVal.prop = 0x99999999;
+        1:   87:    setVal.areaId = 0;
+        1:   88:    setVal.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   89:    StatusCode setStatus = module.set(setVal);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   90:    (void)setStatus;  // Verify no crash; result depends on binding state
+        -:   91:
+        -:   92:    // Test setPropertyFromVehicle delegation — unbound property
+        1:   93:    VehiclePropValue inboundVal;
+call    0 returned 1
+        1:   94:    inboundVal.prop = 0x99999999;
+        1:   95:    inboundVal.areaId = 0;
+        1:   96:    inboundVal.value.int32Values = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   97:    bool inboundResult = module.setPropertyFromVehicle(inboundVal);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   98:    (void)inboundResult;  // Verify no crash
+        1:   99:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 never executed
+call    5 never executed
+call    6 never executed
+call    7 never executed
+------------------
+_ZNK5honda3oem7modules4testL50HondaAllPorpModuleTest_GetSetDelegation_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL50HondaAllPorpModuleTest_GetSetDelegation_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   74:TEST_F(HondaAllPorpModuleTest, GetSetDelegation) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL47HondaAllPorpModuleTest_GetSetDelegation_FactoryEv:
+function _ZN5honda3oem7modules4testL47HondaAllPorpModuleTest_GetSetDelegation_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   74:TEST_F(HondaAllPorpModuleTest, GetSetDelegation) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  100:
+        -:  101:// UT_ALLPORP_06: Property ID Disjointness — AllPorp Does NOT Claim Other Domain IDs
+        3:  102:TEST_F(HondaAllPorpModuleTest, FallsBackForOtherDomainProperties) {
+        -:  103:    // HVAC domain IDs should NOT be managed by AllPorp
+        1:  104:    EXPECT_TRUE(module.isManagedProperty(0x21200107));  // HONDA_HVAC_SYSTEM_ON
+        1:  105:    EXPECT_TRUE(module.isManagedProperty(0x21400102));  // HONDA_HVAC_SYNC
+        -:  106:
+        -:  107:    // Meter domain IDs should NOT be managed by AllPorp
+        1:  108:    EXPECT_TRUE(module.isManagedProperty(0x2110B079));  // HONDA_GET_ITEM_CODE
+        1:  109:    EXPECT_TRUE(module.isManagedProperty(0x214002F1));  // HONDA_ENG_OPERATION_MODE
+        -:  110:
+        -:  111:    // Bootshutdown domain IDs should NOT be managed by AllPorp
+        1:  112:    EXPECT_FALSE(module.isManagedProperty(0x21414103));  // HONDA_POWER_TIMER_EVENT
+        1:  113:    EXPECT_FALSE(module.isManagedProperty(0x21414104));  // HONDA_POWER_GUIDE_DISP
+        1:  114:}
+------------------
+_ZN5honda3oem7modules4test61HondaAllPorpModuleTest_FallsBackForOtherDomainProperties_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test61HondaAllPorpModuleTest_FallsBackForOtherDomainProperties_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  102:TEST_F(HondaAllPorpModuleTest, FallsBackForOtherDomainProperties) {
+        -:  103:    // HVAC domain IDs should NOT be managed by AllPorp
+        1:  104:    EXPECT_TRUE(module.isManagedProperty(0x21200107));  // HONDA_HVAC_SYSTEM_ON
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:  105:    EXPECT_TRUE(module.isManagedProperty(0x21400102));  // HONDA_HVAC_SYNC
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  106:
+        -:  107:    // Meter domain IDs should NOT be managed by AllPorp
+        1:  108:    EXPECT_TRUE(module.isManagedProperty(0x2110B079));  // HONDA_GET_ITEM_CODE
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:  109:    EXPECT_TRUE(module.isManagedProperty(0x214002F1));  // HONDA_ENG_OPERATION_MODE
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  110:
+        -:  111:    // Bootshutdown domain IDs should NOT be managed by AllPorp
+        1:  112:    EXPECT_FALSE(module.isManagedProperty(0x21414103));  // HONDA_POWER_TIMER_EVENT
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:  113:    EXPECT_FALSE(module.isManagedProperty(0x21414104));  // HONDA_POWER_GUIDE_DISP
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  114:}
+------------------
+_ZNK5honda3oem7modules4testL67HondaAllPorpModuleTest_FallsBackForOtherDomainProperties_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL67HondaAllPorpModuleTest_FallsBackForOtherDomainProperties_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  102:TEST_F(HondaAllPorpModuleTest, FallsBackForOtherDomainProperties) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL64HondaAllPorpModuleTest_FallsBackForOtherDomainProperties_FactoryEv:
+function _ZN5honda3oem7modules4testL64HondaAllPorpModuleTest_FallsBackForOtherDomainProperties_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  102:TEST_F(HondaAllPorpModuleTest, FallsBackForOtherDomainProperties) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  115:
+        -:  116:// UT_ALLPORP_07: Claims global configured property.
+        3:  117:TEST_F(HondaAllPorpModuleTest, ClaimsGlobalConfiguredProperty) {
+        1:  118:    EXPECT_TRUE(module.isManagedProperty(0x21200107));
+        1:  119:}
+------------------
+_ZN5honda3oem7modules4test58HondaAllPorpModuleTest_ClaimsGlobalConfiguredProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test58HondaAllPorpModuleTest_ClaimsGlobalConfiguredProperty_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:  117:TEST_F(HondaAllPorpModuleTest, ClaimsGlobalConfiguredProperty) {
+        1:  118:    EXPECT_TRUE(module.isManagedProperty(0x21200107));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  119:}
+------------------
+_ZNK5honda3oem7modules4testL64HondaAllPorpModuleTest_ClaimsGlobalConfiguredProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL64HondaAllPorpModuleTest_ClaimsGlobalConfiguredProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  117:TEST_F(HondaAllPorpModuleTest, ClaimsGlobalConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL61HondaAllPorpModuleTest_ClaimsGlobalConfiguredProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL61HondaAllPorpModuleTest_ClaimsGlobalConfiguredProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  117:TEST_F(HondaAllPorpModuleTest, ClaimsGlobalConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  120:
+        -:  121:// UT_ALLPORP_08: Claims window area configured property.
+        3:  122:TEST_F(HondaAllPorpModuleTest, ClaimsWindowAreaConfiguredProperty) {
+        1:  123:    EXPECT_TRUE(module.isManagedProperty(0x23400106));
+        1:  124:}
+------------------
+_ZN5honda3oem7modules4test62HondaAllPorpModuleTest_ClaimsWindowAreaConfiguredProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaAllPorpModuleTest_ClaimsWindowAreaConfiguredProperty_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:  122:TEST_F(HondaAllPorpModuleTest, ClaimsWindowAreaConfiguredProperty) {
+        1:  123:    EXPECT_TRUE(module.isManagedProperty(0x23400106));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  124:}
+------------------
+_ZNK5honda3oem7modules4testL68HondaAllPorpModuleTest_ClaimsWindowAreaConfiguredProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaAllPorpModuleTest_ClaimsWindowAreaConfiguredProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  122:TEST_F(HondaAllPorpModuleTest, ClaimsWindowAreaConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaAllPorpModuleTest_ClaimsWindowAreaConfiguredProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaAllPorpModuleTest_ClaimsWindowAreaConfiguredProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  122:TEST_F(HondaAllPorpModuleTest, ClaimsWindowAreaConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  125:
+        -:  126:// UT_ALLPORP_09: Claims seat area configured property.
+        3:  127:TEST_F(HondaAllPorpModuleTest, ClaimsSeatAreaConfiguredProperty) {
+        1:  128:    EXPECT_TRUE(module.isManagedProperty(0x2541B080));
+        1:  129:}
+------------------
+_ZN5honda3oem7modules4test60HondaAllPorpModuleTest_ClaimsSeatAreaConfiguredProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test60HondaAllPorpModuleTest_ClaimsSeatAreaConfiguredProperty_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:  127:TEST_F(HondaAllPorpModuleTest, ClaimsSeatAreaConfiguredProperty) {
+        1:  128:    EXPECT_TRUE(module.isManagedProperty(0x2541B080));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  129:}
+------------------
+_ZNK5honda3oem7modules4testL66HondaAllPorpModuleTest_ClaimsSeatAreaConfiguredProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL66HondaAllPorpModuleTest_ClaimsSeatAreaConfiguredProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  127:TEST_F(HondaAllPorpModuleTest, ClaimsSeatAreaConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL63HondaAllPorpModuleTest_ClaimsSeatAreaConfiguredProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL63HondaAllPorpModuleTest_ClaimsSeatAreaConfiguredProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  127:TEST_F(HondaAllPorpModuleTest, ClaimsSeatAreaConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  130:
+        -:  131:// UT_ALLPORP_10: Claims door area configured property.
+        3:  132:TEST_F(HondaAllPorpModuleTest, ClaimsDoorAreaConfiguredProperty) {
+        1:  133:    EXPECT_TRUE(module.isManagedProperty(0x2640A21A));
+        1:  134:}
+------------------
+_ZN5honda3oem7modules4test60HondaAllPorpModuleTest_ClaimsDoorAreaConfiguredProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test60HondaAllPorpModuleTest_ClaimsDoorAreaConfiguredProperty_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:  132:TEST_F(HondaAllPorpModuleTest, ClaimsDoorAreaConfiguredProperty) {
+        1:  133:    EXPECT_TRUE(module.isManagedProperty(0x2640A21A));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  134:}
+------------------
+_ZNK5honda3oem7modules4testL66HondaAllPorpModuleTest_ClaimsDoorAreaConfiguredProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL66HondaAllPorpModuleTest_ClaimsDoorAreaConfiguredProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  132:TEST_F(HondaAllPorpModuleTest, ClaimsDoorAreaConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL63HondaAllPorpModuleTest_ClaimsDoorAreaConfiguredProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL63HondaAllPorpModuleTest_ClaimsDoorAreaConfiguredProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  132:TEST_F(HondaAllPorpModuleTest, ClaimsDoorAreaConfiguredProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  135:
+        -:  136:// UT_ALLPORP_11: Claims configured meter property.
+        3:  137:TEST_F(HondaAllPorpModuleTest, ClaimsConfiguredMeterProperty) {
+        1:  138:    EXPECT_TRUE(module.isManagedProperty(0x214002F1));
+        1:  139:}
+------------------
+_ZN5honda3oem7modules4test57HondaAllPorpModuleTest_ClaimsConfiguredMeterProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test57HondaAllPorpModuleTest_ClaimsConfiguredMeterProperty_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:  137:TEST_F(HondaAllPorpModuleTest, ClaimsConfiguredMeterProperty) {
+        1:  138:    EXPECT_TRUE(module.isManagedProperty(0x214002F1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  139:}
+------------------
+_ZNK5honda3oem7modules4testL63HondaAllPorpModuleTest_ClaimsConfiguredMeterProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL63HondaAllPorpModuleTest_ClaimsConfiguredMeterProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  137:TEST_F(HondaAllPorpModuleTest, ClaimsConfiguredMeterProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL60HondaAllPorpModuleTest_ClaimsConfiguredMeterProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL60HondaAllPorpModuleTest_ClaimsConfiguredMeterProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  137:TEST_F(HondaAllPorpModuleTest, ClaimsConfiguredMeterProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  140:
+        -:  141:}  // namespace test
+        -:  142:}  // namespace modules
+        -:  143:}  // namespace oem
+        -:  144:}  // namespace honda

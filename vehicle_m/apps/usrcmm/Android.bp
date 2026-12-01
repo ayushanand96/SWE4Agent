@@ -1,0 +1,336 @@
+/*
+ * Android.bp
+ *
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024
+ *
+ * Kenji Masuda <masuda.kenji@kk.jp.panasonic.com>
+ *
+ */
+
+/* --------------------------------- */
+/* libsyscmmd                        */
+/* --------------------------------- */
+cc_library_shared
+{
+    name: "libsyscmmd",
+    proprietary: true,
+//    compile_multilib: "32",
+    srcs:
+    [
+        "lib/so_main.c",
+        "lib/debug.c",
+        "lib/queue_api.c",
+        "lib/list.c",
+        "lib/connect_app_queue.c",
+        "lib/response_wait_queue.c",
+        "lib/request_queue.c",
+        "lib/file_api.c",
+        "lib/calc_api.c",
+        "lib/settings_api.c",
+        //"lib/cfglib_for_syscmmd_api.c",
+    ],
+
+    local_include_dirs:
+    [
+        "dummy/collectlog",
+    ],
+
+    shared_libs:
+    [
+        "libcutils",
+        // "libcfg",
+        // "libsyslogh",
+        "liblog",
+    ],
+}
+
+/* --------------------------------- */
+/* libadbpc                          */
+/* --------------------------------- */
+cc_library_static
+{
+    name: "libadbpc",
+    proprietary: true,
+    srcs:
+    [
+        "etc_src/adb_port_ctrl_dummy.c",
+    ],
+}
+
+/* --------------------------------- */
+/* libdate64                         */
+/* --------------------------------- */
+cc_library_static
+{
+    name: "libdate64",
+    proprietary: true,
+    compile_multilib: "64",
+    srcs:
+    [
+        "etc_src/date64lib_simple.c",
+    ],
+}
+
+/* --------------------------------- */
+/* usrcmmd                           */
+/* --------------------------------- */
+cc_binary
+{
+    name: "usrcmmd",
+    proprietary: true,
+//    compile_multilib: "32",
+    srcs:
+    [
+        "src/syscmm_daemon.c",
+        "src/syscmm_thread_keepalive.c",
+        "src/syscmm_thread_send.c",
+        "src/syscmm_thread_recv.c",
+        "src/syscmm_thread_recv_th.c",
+        "src/syscmm_threads_ctrl.c",
+        "src/syscmm_sys_communication.c",
+        "src/syscmm_app_communication.c",
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+/* -+-+-+- */ /* Replace with dummy. */
+        "dummy/syscmm_accc_communication.c",
+/* -+-+-+- */
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+/* -+-+-+- */ /* Replace with dummy. */
+        "dummy/syscmm_can_communication.c",
+/* -+-+-+- */
+        "src/syscmm_analyze.c",
+        "src/syscmm_state_machine.c",
+        "src/syscmm_wait.c",
+        "src/syscmm_wait_ack.c",
+        "src/syscmm_listener.cpp",
+        "dummy/syscmm_time.c",
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+//        "src/syscmm_misc.c",
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+/* -+-+-+- */ /* Replace with dummy. */
+        "dummy/syscmm_SYSuCOM_log.c",
+        "dummy/syscmm_SYSuCOM_log_dump.c",
+        "dummy/syscmm_input.c",
+/* -+-+-+- */
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+//        "src/syscmm_wakelock.c",
+        "src/emulate_SYSuCOM.c", /* Source file of SYSuCOM emulator. */
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+//        "src/emulate_accc.c", /* Source file of ACCC emulator. */
+        "src/handle_pseudo_data_frame.c", /* Source file of handling pseudo data frame for SYSuCOM emulator. */
+        "src/CommVIP_log.c", /* Source file of logging CommVIP. */
+        "src/VIP_RTC.c", /* Source file of VIP-RTC converter. */
+        "src/PVM_time_sync.c", /* Source file of Time Synchronization with PVM. */
+        "platform_ipc/commvip_if.cpp" /* Platform Implementation of IPC communication for CommVIP Interface */
+        //"platform_ipc/ipc_simulator/commvip_if.cpp" /* (TESTING ONLY) Starts UDP server and handles IPC messages from ipc-simulator test application */
+    ],
+
+    local_include_dirs:
+    [
+        "lib",
+        "etc_src",
+        "KERNEL_OBJ",
+        "dummy/sensorbuffer",
+        "dummy/collectlog",
+        "dummy/adsp",
+        "dummy/cancontrol",
+        "platform_ipc" /* Platform Implementation of IPC communication for CommVIP Interface
+//        "dummy/canlib",
+//        "dummy/CommVIP", /* Add include paths for source file of handling pseudo data frame. */
+    ],
+    
+    header_libs:
+    [
+        "libandroid_sensor_headers",
+        "usrcmm_headers",
+        "canlib_headers",
+    ],
+
+    shared_libs:
+    [
+        "libcutils",
+        "libsysutils",
+        "libsyscmmd",
+        "liblog",
+        "libcanlib"
+//        "libsyslogh",
+//        "libadspdaemon",
+//        "libsensorbuffer",
+//        "libcancontrol",
+//        "libcommvip",
+    ],
+
+    static_libs:
+    [
+        "libdate64",
+        "IpcClientLib"
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+//        "libadbpc",
+/* # Note : In the case of Trinity, Do not build unused code to avoid it being analyzed by Coverity. */
+//        "libsys_diag_codes",
+//        "libbelog_settings-static",
+    ],
+
+    init_rc:
+    [
+        "rc/usrcmmd.rc",
+    ],
+
+    cflags: [
+        "-Wno-macro-redefined",
+        "-Wno-parentheses-equality",
+        "-Wno-incompatible-pointer-types",
+    ],
+}
+
+/* --------------------------------- */
+/* sdc                               */
+/* --------------------------------- */
+cc_binary
+{
+    name: "sdc",
+    proprietary: true,
+    compile_multilib: "32",
+    srcs:
+    [
+        "src/syscmm_listener_client.c",
+        "src/sdc.c",
+    ],
+
+    shared_libs:
+    [
+        "libcutils",
+        "liblog",
+    ],
+
+    symlinks:
+    [
+/* # Note : In the case of Trinity, SYSuCOM log dump is not supported.
+            Therefore, Do not generate sdcld.
+*/
+//        "sdcld",
+        "sdcm",
+    ],
+    cflags: ["-Wno-parentheses-equality"],
+}
+
+/* --------------------------------- */
+/* accc                              */
+/* --------------------------------- */
+cc_binary
+{
+    name: "accc",
+    proprietary: true,
+    compile_multilib: "32",
+    srcs:
+    [
+        "src/accc.c",
+    ],
+
+    local_include_dirs:
+    [
+        "KERNEL_OBJ",
+    ],
+
+    shared_libs:
+    [
+        "liblog",
+    ],
+}
+
+/* --------------------------------- */
+/* crash                             */
+/* --------------------------------- */
+cc_binary
+{
+    name: "crash",
+    proprietary: true,
+    compile_multilib: "32",
+    srcs:
+    [
+        "src/crash.c",
+    ],
+
+    shared_libs:
+    [
+        "libcutils",
+        "liblog",
+    ],
+}
+
+/* --------------------------------- */
+/* sham_reboot                       */
+/* --------------------------------- */
+cc_binary
+{
+    name: "sham_reboot",
+    proprietary: true,
+    compile_multilib: "32",
+    srcs:
+    [
+        "etc_src/sham_reboot.c",
+    ],
+
+    local_include_dirs:
+    [
+//        "dummy/collectlog",
+    ],
+
+    shared_libs:
+    [
+        "libcutils",
+        "libsyslogh",
+        "liblog",
+    ],
+
+    init_rc:
+    [
+        "rc/sham_reboot.rc",
+    ],
+}
+
+/* --------------------------------- */
+/* date64impl                        */
+/* --------------------------------- */
+cc_binary
+{
+    name: "date64impl",
+    proprietary: true,
+    srcs:
+    [
+        "etc_src/date64impl.c",
+    ],
+
+    shared_libs:
+    [
+        "liblog",
+    ],
+}
+
+/* --------------------------------- */
+/* libsdc-static                     */
+/* --------------------------------- */
+cc_library_static
+{
+    name: "libsdc-static",
+    vendor_available: true,
+    srcs:
+    [
+        "src/syscmm_listener_client.c",
+    ],
+    cflags: ["-Wno-parentheses-equality"],
+
+    shared_libs:
+    [
+/* Please also link to these in the link destination. */
+        "libcutils",
+    ],
+
+    export_include_dirs:
+    [
+        "include_export/libsdc",
+    ],
+}
+
+/**
+ * END OF FILE
+ */

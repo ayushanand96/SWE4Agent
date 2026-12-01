@@ -1,0 +1,1700 @@
+        -:    0:Source:honda_modules/test_honda_meter_module.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_meter_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_meter_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for HondaMeterModule (ASPICE SWE.4)
+        -:    5: */
+        -:    6:#include <gtest/gtest.h>
+        -:    7:#include "test_binding_helpers.h"
+        -:    8://#include "HondaMeterModule.h"
+        -:    9:#include "../meter/HondaMeterModule.h"
+        -:   10:
+        -:   11:namespace honda {
+        -:   12:namespace oem {
+        -:   13:namespace modules {
+        -:   14:namespace test {
+        -:   15:
+        -:   16:// Expose protected methods for direct unit testing
+        -:   17:class TestableHondaMeterModule : public HondaMeterModule {
+        -:   18:public:
+function _ZN5honda3oem7modules4test24TestableHondaMeterModuleC2Ev called 11 returned 100% blocks executed 100%
+       11:   19:    TestableHondaMeterModule() : HondaMeterModule(nullptr, nullptr) {}
+call    0 returned 11
+      11*:   20:    ~TestableHondaMeterModule() override = default;
+------------------
+_ZN5honda3oem7modules4test24TestableHondaMeterModuleD0Ev:
+function _ZN5honda3oem7modules4test24TestableHondaMeterModuleD0Ev called 0 returned 0% blocks executed 0%
+    #####:   20:    ~TestableHondaMeterModule() override = default;
+call    0 never executed
+call    1 never executed
+------------------
+_ZN5honda3oem7modules4test24TestableHondaMeterModuleD2Ev:
+function _ZN5honda3oem7modules4test24TestableHondaMeterModuleD2Ev called 11 returned 100% blocks executed 100%
+       11:   20:    ~TestableHondaMeterModule() override = default;
+call    0 returned 11
+------------------
+        -:   21:
+        -:   22:    using HondaModuleBase::seedBindings;
+        -:   23:    using HondaModuleBase::binding;
+        -:   24:    using HondaModuleBase::setStatus;
+        -:   25:    using HondaModuleBase::getStatus;
+        -:   26:    using HondaModuleBase::handleGet;
+        -:   27:    using HondaModuleBase::handleSet;
+        -:   28:    using HondaModuleBase::handleInbound;
+        -:   29:    using HondaModuleBase::applyValueTable;
+        -:   30:    using HondaModuleBase::rawFromMeaning;
+        -:   31:    using HondaModuleBase::clampToRange;
+        -:   32:};
+        -:   33:
+        -:   34:class HondaMeterModuleTest : public ::testing::Test {
+        -:   35:protected:
+        -:   36:    TestableHondaMeterModule module;
+        -:   37:};
+        -:   38:
+        -:   39:// UT_METER_01: Module Name Verification
+        3:   40:TEST_F(HondaMeterModuleTest, ModuleName) {
+        1:   41:    EXPECT_EQ(module.getName(), "honda_meter");
+        1:   42:}
+------------------
+_ZN5honda3oem7modules4test36HondaMeterModuleTest_ModuleName_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test36HondaMeterModuleTest_ModuleName_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:   40:TEST_F(HondaMeterModuleTest, ModuleName) {
+        1:   41:    EXPECT_EQ(module.getName(), "honda_meter");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   42:}
+------------------
+_ZNK5honda3oem7modules4testL42HondaMeterModuleTest_ModuleName_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL42HondaMeterModuleTest_ModuleName_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   40:TEST_F(HondaMeterModuleTest, ModuleName) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL39HondaMeterModuleTest_ModuleName_FactoryEv:
+function _ZN5honda3oem7modules4testL39HondaMeterModuleTest_ModuleName_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   40:TEST_F(HondaMeterModuleTest, ModuleName) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   43:
+        -:   44:// UT_METER_02: Managed Property Binary Search — Boundary Value Analysis
+        -:   45:// kManagedIds is sorted and includes standard Android meter properties.
+        3:   46:TEST_F(HondaMeterModuleTest, ManagedProperties_BoundaryValues) {
+        -:   47:    // First element in kManagedIds
+        1:   48:    EXPECT_TRUE(module.isManagedProperty(0x2110B079));  // PERF_ODOMETER (lowest)
+        -:   49:    // Last element in kManagedIds
+        1:   50:    EXPECT_TRUE(module.isManagedProperty(0x2640A21A));  // HONDA_DOOR_POS (highest)
+        -:   51:
+        -:   52:    // Intermediate managed IDs
+        1:   53:    EXPECT_TRUE(module.isManagedProperty(0x21200308));  // HONDA_HUD_INFO
+        1:   54:    EXPECT_TRUE(module.isManagedProperty(0x21200401));  // HONDA_IDS_RES_ANSBACK_SET
+        1:   55:    EXPECT_TRUE(module.isManagedProperty(0x214002F1));  // HONDA_ENG_OPERATION_MODE
+        1:   56:    EXPECT_TRUE(module.isManagedProperty(0x21400702));  // HONDA_ILLUMI_AID_ENABLE
+        1:   57:    EXPECT_TRUE(module.isManagedProperty(0x21409003));  // HONDA_ENGINE_ATMOSPHERIC_PRESSURE
+        1:   58:    EXPECT_TRUE(module.isManagedProperty(0x214002F2));  // HONDA_ENG_DISP_SOC_SEG
+        -:   59:
+        -:   60:    // Boundary — one below lowest and one above highest
+        1:   61:    EXPECT_FALSE(module.isManagedProperty(0x2110B078));
+        1:   62:    EXPECT_FALSE(module.isManagedProperty(0x2640A21B));
+        -:   63:
+        -:   64:    // IDs from other domains — must NOT be managed by meter
+        1:   65:    EXPECT_FALSE(module.isManagedProperty(0x00000000));  // zero
+        1:   66:    EXPECT_FALSE(module.isManagedProperty(0x21200107));  // HVAC domain
+        1:   67:    EXPECT_FALSE(module.isManagedProperty(0x21414103));  // bootshutdown domain
+        1:   68:    EXPECT_FALSE(module.isManagedProperty(0x7FFFFFFF));  // out of range
+        1:   69:}
+------------------
+_ZN5honda3oem7modules4test58HondaMeterModuleTest_ManagedProperties_BoundaryValues_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test58HondaMeterModuleTest_ManagedProperties_BoundaryValues_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:   46:TEST_F(HondaMeterModuleTest, ManagedProperties_BoundaryValues) {
+        -:   47:    // First element in kManagedIds
+        1:   48:    EXPECT_TRUE(module.isManagedProperty(0x2110B079));  // PERF_ODOMETER (lowest)
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   49:    // Last element in kManagedIds
+        1:   50:    EXPECT_TRUE(module.isManagedProperty(0x2640A21A));  // HONDA_DOOR_POS (highest)
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   51:
+        -:   52:    // Intermediate managed IDs
+        1:   53:    EXPECT_TRUE(module.isManagedProperty(0x21200308));  // HONDA_HUD_INFO
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   54:    EXPECT_TRUE(module.isManagedProperty(0x21200401));  // HONDA_IDS_RES_ANSBACK_SET
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   55:    EXPECT_TRUE(module.isManagedProperty(0x214002F1));  // HONDA_ENG_OPERATION_MODE
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   56:    EXPECT_TRUE(module.isManagedProperty(0x21400702));  // HONDA_ILLUMI_AID_ENABLE
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   57:    EXPECT_TRUE(module.isManagedProperty(0x21409003));  // HONDA_ENGINE_ATMOSPHERIC_PRESSURE
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   58:    EXPECT_TRUE(module.isManagedProperty(0x214002F2));  // HONDA_ENG_DISP_SOC_SEG
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   59:
+        -:   60:    // Boundary — one below lowest and one above highest
+        1:   61:    EXPECT_FALSE(module.isManagedProperty(0x2110B078));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   62:    EXPECT_FALSE(module.isManagedProperty(0x2640A21B));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   63:
+        -:   64:    // IDs from other domains — must NOT be managed by meter
+        1:   65:    EXPECT_FALSE(module.isManagedProperty(0x00000000));  // zero
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   66:    EXPECT_FALSE(module.isManagedProperty(0x21200107));  // HVAC domain
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   67:    EXPECT_FALSE(module.isManagedProperty(0x21414103));  // bootshutdown domain
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   68:    EXPECT_FALSE(module.isManagedProperty(0x7FFFFFFF));  // out of range
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   69:}
+------------------
+_ZNK5honda3oem7modules4testL64HondaMeterModuleTest_ManagedProperties_BoundaryValues_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL64HondaMeterModuleTest_ManagedProperties_BoundaryValues_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   46:TEST_F(HondaMeterModuleTest, ManagedProperties_BoundaryValues) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL61HondaMeterModuleTest_ManagedProperties_BoundaryValues_FactoryEv:
+function _ZN5honda3oem7modules4testL61HondaMeterModuleTest_ManagedProperties_BoundaryValues_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   46:TEST_F(HondaMeterModuleTest, ManagedProperties_BoundaryValues) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   70:
+        -:   71:// UT_METER_03: onCreate Lifecycle — Bindings Seeded
+        3:   72:TEST_F(HondaMeterModuleTest, OnCreate_BindingsSeeded) {
+        -:   73:    // Before onCreate, bindings should not exist
+        1:   74:    EXPECT_EQ(module.binding(0x2110B079), nullptr);
+        1:   75:    EXPECT_EQ(module.binding(0x214002F1), nullptr);
+        -:   76:
+        1:   77:    module.onCreate();
+        -:   78:
+        -:   79:    // After onCreate, bindings should be seeded for meter properties
+        1:   80:    const HondaBinding* b1 = module.binding(0x2110B079);  // HONDA_GET_ITEM_CODE
+        1:   81:    ASSERT_NE(b1, nullptr);
+        1:   82:    EXPECT_EQ(b1->propId, 0x2110B079);
+        -:   83:
+        1:   84:    const HondaBinding* b2 = module.binding(0x214002F1);  // HONDA_ENG_OPERATION_MODE
+        1:   85:    ASSERT_NE(b2, nullptr);
+        1:   86:    EXPECT_EQ(b2->propId, 0x214002F1);
+        -:   87:    // This property has a value table (kVt_HONDA_ENG_OPERATION_MODE)
+        1:   88:    EXPECT_NE(b2->valueTable, nullptr);
+        1:   89:    EXPECT_GT(b2->valueTableCount, 0u);
+        -:   90:
+        -:   91:    // Unknown property still returns nullptr
+        1:   92:    EXPECT_EQ(module.binding(0x99999999), nullptr);
+        1:   93:}
+------------------
+_ZN5honda3oem7modules4test49HondaMeterModuleTest_OnCreate_BindingsSeeded_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test49HondaMeterModuleTest_OnCreate_BindingsSeeded_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   72:TEST_F(HondaMeterModuleTest, OnCreate_BindingsSeeded) {
+        -:   73:    // Before onCreate, bindings should not exist
+        1:   74:    EXPECT_EQ(module.binding(0x2110B079), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   75:    EXPECT_EQ(module.binding(0x214002F1), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   76:
+        1:   77:    module.onCreate();
+call    0 returned 1
+        -:   78:
+        -:   79:    // After onCreate, bindings should be seeded for meter properties
+        1:   80:    const HondaBinding* b1 = module.binding(0x2110B079);  // HONDA_GET_ITEM_CODE
+call    0 returned 1
+        1:   81:    ASSERT_NE(b1, nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+call   12 never executed
+        1:   82:    EXPECT_EQ(b1->propId, 0x2110B079);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+call   12 never executed
+        -:   83:
+        1:   84:    const HondaBinding* b2 = module.binding(0x214002F1);  // HONDA_ENG_OPERATION_MODE
+call    0 returned 1
+        1:   85:    ASSERT_NE(b2, nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+call   12 never executed
+        1:   86:    EXPECT_EQ(b2->propId, 0x214002F1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+call   12 never executed
+        -:   87:    // This property has a value table (kVt_HONDA_ENG_OPERATION_MODE)
+        1:   88:    EXPECT_NE(b2->valueTable, nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+call   12 never executed
+        1:   89:    EXPECT_GT(b2->valueTableCount, 0u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+call   12 never executed
+        -:   90:
+        -:   91:    // Unknown property still returns nullptr
+        1:   92:    EXPECT_EQ(module.binding(0x99999999), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   93:}
+------------------
+_ZNK5honda3oem7modules4testL55HondaMeterModuleTest_OnCreate_BindingsSeeded_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL55HondaMeterModuleTest_OnCreate_BindingsSeeded_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   72:TEST_F(HondaMeterModuleTest, OnCreate_BindingsSeeded) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL52HondaMeterModuleTest_OnCreate_BindingsSeeded_FactoryEv:
+function _ZN5honda3oem7modules4testL52HondaMeterModuleTest_OnCreate_BindingsSeeded_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   72:TEST_F(HondaMeterModuleTest, OnCreate_BindingsSeeded) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   94:
+        -:   95:// UT_METER_04: Status Management — State Transitions
+        3:   96:TEST_F(HondaMeterModuleTest, StatusManagement) {
+        1:   97:    int32_t propId = 0x214002F1;  // HONDA_ENG_OPERATION_MODE
+        1:   98:    int32_t areaId = 0;
+        -:   99:
+        -:  100:    // Default status is NOT_INITIALIZED
+        1:  101:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::NOT_INITIALIZED);
+        -:  102:
+        -:  103:    // Transition to AVAILABLE
+        1:  104:    module.setStatus(propId, areaId, PropStatus::AVAILABLE);
+        1:  105:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::AVAILABLE);
+        -:  106:
+        -:  107:    // Transition to UNAVAILABLE
+        1:  108:    module.setStatus(propId, areaId, PropStatus::UNAVAILABLE);
+        1:  109:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::UNAVAILABLE);
+        -:  110:
+        -:  111:    // Transition to ERROR_COMM
+        1:  112:    module.setStatus(propId, areaId, PropStatus::ERROR_COMM);
+        1:  113:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::ERROR_COMM);
+        -:  114:
+        -:  115:    // Transition to ERROR_DEVICE
+        1:  116:    module.setStatus(propId, areaId, PropStatus::ERROR_DEVICE);
+        1:  117:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::ERROR_DEVICE);
+        1:  118:}
+------------------
+_ZN5honda3oem7modules4test42HondaMeterModuleTest_StatusManagement_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test42HondaMeterModuleTest_StatusManagement_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:   96:TEST_F(HondaMeterModuleTest, StatusManagement) {
+        1:   97:    int32_t propId = 0x214002F1;  // HONDA_ENG_OPERATION_MODE
+        1:   98:    int32_t areaId = 0;
+        -:   99:
+        -:  100:    // Default status is NOT_INITIALIZED
+        1:  101:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::NOT_INITIALIZED);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  102:
+        -:  103:    // Transition to AVAILABLE
+        1:  104:    module.setStatus(propId, areaId, PropStatus::AVAILABLE);
+call    0 returned 1
+        1:  105:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  106:
+        -:  107:    // Transition to UNAVAILABLE
+        1:  108:    module.setStatus(propId, areaId, PropStatus::UNAVAILABLE);
+call    0 returned 1
+        1:  109:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::UNAVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  110:
+        -:  111:    // Transition to ERROR_COMM
+        1:  112:    module.setStatus(propId, areaId, PropStatus::ERROR_COMM);
+call    0 returned 1
+        1:  113:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::ERROR_COMM);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  114:
+        -:  115:    // Transition to ERROR_DEVICE
+        1:  116:    module.setStatus(propId, areaId, PropStatus::ERROR_DEVICE);
+call    0 returned 1
+        1:  117:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::ERROR_DEVICE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  118:}
+------------------
+_ZNK5honda3oem7modules4testL48HondaMeterModuleTest_StatusManagement_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL48HondaMeterModuleTest_StatusManagement_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   96:TEST_F(HondaMeterModuleTest, StatusManagement) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL45HondaMeterModuleTest_StatusManagement_FactoryEv:
+function _ZN5honda3oem7modules4testL45HondaMeterModuleTest_StatusManagement_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   96:TEST_F(HondaMeterModuleTest, StatusManagement) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  119:
+        -:  120:// UT_METER_05: handleGet — Status Gating
+        3:  121:TEST_F(HondaMeterModuleTest, HandleGet_StatusGating) {
+        1:  122:    module.onCreate();
+        -:  123:
+        1:  124:    VehiclePropValue request;
+        1:  125:    request.prop = 0x21200308;  // HONDA_HUD_INFO (READ property)
+        1:  126:    request.areaId = 0;
+        -:  127:    StatusCode outStatus;
+        -:  128:
+        -:  129:    // Status is NOT_INITIALIZED → should return NOT_AVAILABLE
+        1:  130:    auto result = module.handleGet(request, &outStatus);
+        1:  131:    EXPECT_EQ(outStatus, StatusCode::NOT_AVAILABLE);
+        -:  132:
+        -:  133:    // No VehiclePropertyStore is supplied by this isolated test fixture, so
+        -:  134:    // the cache lookup remains unavailable even after the status gate opens.
+        1:  135:    module.setStatus(0x21200308, 0, PropStatus::AVAILABLE);
+        1:  136:    result = module.handleGet(request, &outStatus);
+        1:  137:    EXPECT_EQ(outStatus, StatusCode::NOT_AVAILABLE);
+        -:  138:
+        -:  139:    // Set status to ERROR_COMM → should return NOT_AVAILABLE
+        1:  140:    module.setStatus(0x21200308, 0, PropStatus::ERROR_COMM);
+        1:  141:    result = module.handleGet(request, &outStatus);
+        1:  142:    EXPECT_EQ(outStatus, StatusCode::NOT_AVAILABLE);
+        1:  143:}
+------------------
+_ZN5honda3oem7modules4test48HondaMeterModuleTest_HandleGet_StatusGating_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test48HondaMeterModuleTest_HandleGet_StatusGating_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  121:TEST_F(HondaMeterModuleTest, HandleGet_StatusGating) {
+        1:  122:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  123:
+        1:  124:    VehiclePropValue request;
+call    0 returned 1
+        1:  125:    request.prop = 0x21200308;  // HONDA_HUD_INFO (READ property)
+        1:  126:    request.areaId = 0;
+        -:  127:    StatusCode outStatus;
+        -:  128:
+        -:  129:    // Status is NOT_INITIALIZED → should return NOT_AVAILABLE
+        1:  130:    auto result = module.handleGet(request, &outStatus);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  131:    EXPECT_EQ(outStatus, StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  132:
+        -:  133:    // No VehiclePropertyStore is supplied by this isolated test fixture, so
+        -:  134:    // the cache lookup remains unavailable even after the status gate opens.
+        1:  135:    module.setStatus(0x21200308, 0, PropStatus::AVAILABLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  136:    result = module.handleGet(request, &outStatus);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+call    4 returned 1
+        1:  137:    EXPECT_EQ(outStatus, StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  138:
+        -:  139:    // Set status to ERROR_COMM → should return NOT_AVAILABLE
+        1:  140:    module.setStatus(0x21200308, 0, PropStatus::ERROR_COMM);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  141:    result = module.handleGet(request, &outStatus);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+call    4 returned 1
+        1:  142:    EXPECT_EQ(outStatus, StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  143:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL54HondaMeterModuleTest_HandleGet_StatusGating_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL54HondaMeterModuleTest_HandleGet_StatusGating_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  121:TEST_F(HondaMeterModuleTest, HandleGet_StatusGating) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL51HondaMeterModuleTest_HandleGet_StatusGating_FactoryEv:
+function _ZN5honda3oem7modules4testL51HondaMeterModuleTest_HandleGet_StatusGating_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  121:TEST_F(HondaMeterModuleTest, HandleGet_StatusGating) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  144:
+        -:  145:// UT_METER_06: handleSet — Unbound Property Returns INVALID_ARG
+        3:  146:TEST_F(HondaMeterModuleTest, HandleSet_UnboundProperty) {
+        1:  147:    module.onCreate();
+        -:  148:
+        1:  149:    VehiclePropValue value;
+        1:  150:    value.prop = 0x99999999;  // Unknown property
+        1:  151:    value.areaId = 0;
+        1:  152:    value.value.int32Values = {1};
+        -:  153:
+        1:  154:    StatusCode status = module.handleSet(value);
+        1:  155:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+        1:  156:}
+------------------
+_ZN5honda3oem7modules4test51HondaMeterModuleTest_HandleSet_UnboundProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test51HondaMeterModuleTest_HandleSet_UnboundProperty_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:  146:TEST_F(HondaMeterModuleTest, HandleSet_UnboundProperty) {
+        1:  147:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  148:
+        1:  149:    VehiclePropValue value;
+call    0 returned 1
+        1:  150:    value.prop = 0x99999999;  // Unknown property
+        1:  151:    value.areaId = 0;
+        1:  152:    value.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  153:
+        1:  154:    StatusCode status = module.handleSet(value);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  155:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  156:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL57HondaMeterModuleTest_HandleSet_UnboundProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL57HondaMeterModuleTest_HandleSet_UnboundProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  146:TEST_F(HondaMeterModuleTest, HandleSet_UnboundProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL54HondaMeterModuleTest_HandleSet_UnboundProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL54HondaMeterModuleTest_HandleSet_UnboundProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  146:TEST_F(HondaMeterModuleTest, HandleSet_UnboundProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  157:
+        -:  158:// UT_METER_07: handleInbound — Unbound Property Returns False
+        3:  159:TEST_F(HondaMeterModuleTest, HandleInbound_UnboundProperty) {
+        1:  160:    module.onCreate();
+        -:  161:
+        1:  162:    VehiclePropValue value;
+        1:  163:    value.prop = 0x99999999;  // Unknown property
+        1:  164:    value.areaId = 0;
+        1:  165:    value.value.int32Values = {0};
+        -:  166:
+        1:  167:    EXPECT_FALSE(module.handleInbound(value));
+        1:  168:}
+------------------
+_ZN5honda3oem7modules4test55HondaMeterModuleTest_HandleInbound_UnboundProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test55HondaMeterModuleTest_HandleInbound_UnboundProperty_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:  159:TEST_F(HondaMeterModuleTest, HandleInbound_UnboundProperty) {
+        1:  160:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  161:
+        1:  162:    VehiclePropValue value;
+call    0 returned 1
+        1:  163:    value.prop = 0x99999999;  // Unknown property
+        1:  164:    value.areaId = 0;
+        1:  165:    value.value.int32Values = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  166:
+        1:  167:    EXPECT_FALSE(module.handleInbound(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  168:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL61HondaMeterModuleTest_HandleInbound_UnboundProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL61HondaMeterModuleTest_HandleInbound_UnboundProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  159:TEST_F(HondaMeterModuleTest, HandleInbound_UnboundProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL58HondaMeterModuleTest_HandleInbound_UnboundProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL58HondaMeterModuleTest_HandleInbound_UnboundProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  159:TEST_F(HondaMeterModuleTest, HandleInbound_UnboundProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  169:
+        -:  170:// UT_METER_08: Public API rejects unknown properties
+        3:  171:TEST_F(HondaMeterModuleTest, PublicApiRejectsUnknownProperty) {
+        1:  172:    VehiclePropValue value{};
+        1:  173:    value.prop = 0x7F001235;
+        1:  174:    value.areaId = 0;
+        1:  175:    value.value.int32Values = {1};
+        1:  176:    StatusCode getStatus = StatusCode::OK;
+        -:  177:
+        1:  178:    EXPECT_EQ(module.get(value, &getStatus), nullptr);
+        1:  179:    EXPECT_EQ(getStatus, StatusCode::INVALID_ARG);
+        1:  180:    EXPECT_EQ(module.set(value), StatusCode::INVALID_ARG);
+        1:  181:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+        1:  182:}
+------------------
+_ZN5honda3oem7modules4test57HondaMeterModuleTest_PublicApiRejectsUnknownProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test57HondaMeterModuleTest_PublicApiRejectsUnknownProperty_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  171:TEST_F(HondaMeterModuleTest, PublicApiRejectsUnknownProperty) {
+        1:  172:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  173:    value.prop = 0x7F001235;
+        1:  174:    value.areaId = 0;
+        1:  175:    value.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  176:    StatusCode getStatus = StatusCode::OK;
+        -:  177:
+        1:  178:    EXPECT_EQ(module.get(value, &getStatus), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  179:    EXPECT_EQ(getStatus, StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  180:    EXPECT_EQ(module.set(value), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  181:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  182:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL63HondaMeterModuleTest_PublicApiRejectsUnknownProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL63HondaMeterModuleTest_PublicApiRejectsUnknownProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  171:TEST_F(HondaMeterModuleTest, PublicApiRejectsUnknownProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL60HondaMeterModuleTest_PublicApiRejectsUnknownProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL60HondaMeterModuleTest_PublicApiRejectsUnknownProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  171:TEST_F(HondaMeterModuleTest, PublicApiRejectsUnknownProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  183:
+        -:  184:// UT_METER_09: Power State Transitions
+        3:  185:TEST_F(HondaMeterModuleTest, PowerStateTransitions) {
+        1:  186:    module.onCreate();
+        -:  187:
+        -:  188:    // Seed a test binding with SET_UNAVAILABLE power behavior
+        -:  189:    HondaBinding testBinding = makeTestBinding(
+        -:  190:        0xCC0001,
+        -:  191:        "TEST_METER_POWER",
+        -:  192:        1.0f,
+        -:  193:        0.0f,
+        -:  194:        nullptr,
+        -:  195:        0,
+        -:  196:        nullptr,
+        -:  197:        0,
+        -:  198:        false,
+        -:  199:        0,
+        -:  200:        0,
+        -:  201:        0,
+        -:  202:        Transport::CAN_SIGNAL,
+        -:  203:        {false, 0, 0, 0},
+        -:  204:        PowerBehavior::SET_UNAVAILABLE,
+        -:  205:        ErrorAction::DISCARD,
+        -:  206:        ErrorAction::UNKNOWN,
+        1:  207:        ErrorAction::UNKNOWN);
+        1:  208:    module.seedBindings(&testBinding, 1);
+        -:  209:
+        -:  210:    // Mark as AVAILABLE
+        1:  211:    module.setStatus(0xCC0001, 0, PropStatus::AVAILABLE);
+        1:  212:    EXPECT_EQ(module.getStatus(0xCC0001, 0), PropStatus::AVAILABLE);
+        -:  213:
+        -:  214:    // Transition to low power → SET_UNAVAILABLE properties become UNAVAILABLE
+        1:  215:    module.onPowerStateChanged(false);
+        1:  216:    EXPECT_EQ(module.getStatus(0xCC0001, 0), PropStatus::UNAVAILABLE);
+        -:  217:
+        -:  218:    // Transition back to full power → should re-initialize
+        1:  219:    module.onPowerStateChanged(true);
+        1:  220:    EXPECT_EQ(module.getStatus(0xCC0001, 0), PropStatus::NOT_INITIALIZED);
+        1:  221:}
+------------------
+_ZN5honda3oem7modules4test47HondaMeterModuleTest_PowerStateTransitions_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test47HondaMeterModuleTest_PowerStateTransitions_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  185:TEST_F(HondaMeterModuleTest, PowerStateTransitions) {
+        1:  186:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  187:
+        -:  188:    // Seed a test binding with SET_UNAVAILABLE power behavior
+        -:  189:    HondaBinding testBinding = makeTestBinding(
+        -:  190:        0xCC0001,
+        -:  191:        "TEST_METER_POWER",
+        -:  192:        1.0f,
+        -:  193:        0.0f,
+        -:  194:        nullptr,
+        -:  195:        0,
+        -:  196:        nullptr,
+        -:  197:        0,
+        -:  198:        false,
+        -:  199:        0,
+        -:  200:        0,
+        -:  201:        0,
+        -:  202:        Transport::CAN_SIGNAL,
+        -:  203:        {false, 0, 0, 0},
+        -:  204:        PowerBehavior::SET_UNAVAILABLE,
+        -:  205:        ErrorAction::DISCARD,
+        -:  206:        ErrorAction::UNKNOWN,
+        1:  207:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        1:  208:    module.seedBindings(&testBinding, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  209:
+        -:  210:    // Mark as AVAILABLE
+        1:  211:    module.setStatus(0xCC0001, 0, PropStatus::AVAILABLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  212:    EXPECT_EQ(module.getStatus(0xCC0001, 0), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  213:
+        -:  214:    // Transition to low power → SET_UNAVAILABLE properties become UNAVAILABLE
+        1:  215:    module.onPowerStateChanged(false);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  216:    EXPECT_EQ(module.getStatus(0xCC0001, 0), PropStatus::UNAVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  217:
+        -:  218:    // Transition back to full power → should re-initialize
+        1:  219:    module.onPowerStateChanged(true);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  220:    EXPECT_EQ(module.getStatus(0xCC0001, 0), PropStatus::NOT_INITIALIZED);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  221:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL53HondaMeterModuleTest_PowerStateTransitions_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL53HondaMeterModuleTest_PowerStateTransitions_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  185:TEST_F(HondaMeterModuleTest, PowerStateTransitions) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL50HondaMeterModuleTest_PowerStateTransitions_FactoryEv:
+function _ZN5honda3oem7modules4testL50HondaMeterModuleTest_PowerStateTransitions_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  185:TEST_F(HondaMeterModuleTest, PowerStateTransitions) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  222:
+        -:  223:// UT_METER_10: Reset All Properties
+        3:  224:TEST_F(HondaMeterModuleTest, ResetAllProperties) {
+        1:  225:    module.onCreate();
+        -:  226:
+        -:  227:    // Seed a test binding with initial value and USE_INITIAL_VALUE behavior
+        -:  228:    HondaBinding testBinding = makeTestBinding(
+        -:  229:        0xDD0001,
+        -:  230:        "TEST_METER_RESET",
+        -:  231:        1.0f,
+        -:  232:        0.0f,
+        -:  233:        nullptr,
+        -:  234:        0,
+        -:  235:        nullptr,
+        -:  236:        0,
+        -:  237:        false,
+        -:  238:        0,
+        -:  239:        0,
+        -:  240:        99,
+        -:  241:        Transport::CAN_SIGNAL,
+        -:  242:        {false, 0, 0, 0},
+        -:  243:        PowerBehavior::USE_INITIAL_VALUE,
+        -:  244:        ErrorAction::DISCARD,
+        -:  245:        ErrorAction::UNKNOWN,
+        1:  246:        ErrorAction::UNKNOWN);
+        1:  247:    module.seedBindings(&testBinding, 1);
+        -:  248:
+        -:  249:    // Set status to AVAILABLE
+        1:  250:    module.setStatus(0xDD0001, 0, PropStatus::AVAILABLE);
+        1:  251:    EXPECT_EQ(module.getStatus(0xDD0001, 0), PropStatus::AVAILABLE);
+        -:  252:
+        -:  253:    // Reset → status should return to NOT_INITIALIZED
+        1:  254:    module.resetAllProperties();
+        1:  255:    EXPECT_EQ(module.getStatus(0xDD0001, 0), PropStatus::NOT_INITIALIZED);
+        1:  256:}
+------------------
+_ZN5honda3oem7modules4test44HondaMeterModuleTest_ResetAllProperties_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test44HondaMeterModuleTest_ResetAllProperties_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:  224:TEST_F(HondaMeterModuleTest, ResetAllProperties) {
+        1:  225:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  226:
+        -:  227:    // Seed a test binding with initial value and USE_INITIAL_VALUE behavior
+        -:  228:    HondaBinding testBinding = makeTestBinding(
+        -:  229:        0xDD0001,
+        -:  230:        "TEST_METER_RESET",
+        -:  231:        1.0f,
+        -:  232:        0.0f,
+        -:  233:        nullptr,
+        -:  234:        0,
+        -:  235:        nullptr,
+        -:  236:        0,
+        -:  237:        false,
+        -:  238:        0,
+        -:  239:        0,
+        -:  240:        99,
+        -:  241:        Transport::CAN_SIGNAL,
+        -:  242:        {false, 0, 0, 0},
+        -:  243:        PowerBehavior::USE_INITIAL_VALUE,
+        -:  244:        ErrorAction::DISCARD,
+        -:  245:        ErrorAction::UNKNOWN,
+        1:  246:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        1:  247:    module.seedBindings(&testBinding, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  248:
+        -:  249:    // Set status to AVAILABLE
+        1:  250:    module.setStatus(0xDD0001, 0, PropStatus::AVAILABLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  251:    EXPECT_EQ(module.getStatus(0xDD0001, 0), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  252:
+        -:  253:    // Reset → status should return to NOT_INITIALIZED
+        1:  254:    module.resetAllProperties();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  255:    EXPECT_EQ(module.getStatus(0xDD0001, 0), PropStatus::NOT_INITIALIZED);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  256:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL50HondaMeterModuleTest_ResetAllProperties_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL50HondaMeterModuleTest_ResetAllProperties_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  224:TEST_F(HondaMeterModuleTest, ResetAllProperties) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL47HondaMeterModuleTest_ResetAllProperties_FactoryEv:
+function _ZN5honda3oem7modules4testL47HondaMeterModuleTest_ResetAllProperties_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  224:TEST_F(HondaMeterModuleTest, ResetAllProperties) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  257:
+        -:  258:
+        -:  259:// UT_METER_11: Invalid engine mode enumerant is ignored without changing status
+        3:  260:TEST_F(HondaMeterModuleTest, InboundUnknownEngineModeRetainsPriorStatus) {
+        1:  261:    module.onCreate();
+        1:  262:    const int32_t prop = 0x214002F1; // HONDA_ENG_OPERATION_MODE
+        1:  263:    module.setStatus(prop, 0, PropStatus::AVAILABLE);
+        1:  264:    VehiclePropValue value{};
+        1:  265:    value.prop = prop;
+        1:  266:    value.areaId = 0;
+        1:  267:    value.value.int32Values = {99}; // outside the generated wire table
+        -:  268:
+        1:  269:    EXPECT_FALSE(module.handleInbound(value));
+        1:  270:    EXPECT_EQ(module.getStatus(prop, 0), PropStatus::AVAILABLE);
+        1:  271:}
+------------------
+_ZN5honda3oem7modules4test68HondaMeterModuleTest_InboundUnknownEngineModeRetainsPriorStatus_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test68HondaMeterModuleTest_InboundUnknownEngineModeRetainsPriorStatus_Test8TestBodyEv called 1 returned 100% blocks executed 63%
+        1:  260:TEST_F(HondaMeterModuleTest, InboundUnknownEngineModeRetainsPriorStatus) {
+        1:  261:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  262:    const int32_t prop = 0x214002F1; // HONDA_ENG_OPERATION_MODE
+        1:  263:    module.setStatus(prop, 0, PropStatus::AVAILABLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  264:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  265:    value.prop = prop;
+        1:  266:    value.areaId = 0;
+        1:  267:    value.value.int32Values = {99}; // outside the generated wire table
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  268:
+        1:  269:    EXPECT_FALSE(module.handleInbound(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  270:    EXPECT_EQ(module.getStatus(prop, 0), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  271:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL74HondaMeterModuleTest_InboundUnknownEngineModeRetainsPriorStatus_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL74HondaMeterModuleTest_InboundUnknownEngineModeRetainsPriorStatus_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  260:TEST_F(HondaMeterModuleTest, InboundUnknownEngineModeRetainsPriorStatus) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL71HondaMeterModuleTest_InboundUnknownEngineModeRetainsPriorStatus_FactoryEv:
+function _ZN5honda3oem7modules4testL71HondaMeterModuleTest_InboundUnknownEngineModeRetainsPriorStatus_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  260:TEST_F(HondaMeterModuleTest, InboundUnknownEngineModeRetainsPriorStatus) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  272:
+        -:  273:}  // namespace test
+        -:  274:}  // namespace modules
+        -:  275:}  // namespace oem
+        -:  276:}  // namespace honda

@@ -1,0 +1,1031 @@
+        -:    0:Source:honda_modules/test_honda_modules_factory.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_modules_factory.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_modules_factory.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for makeAllHondaModules factory function (ASPICE SWE.4)
+        -:    5: *
+        -:    6: * Verifies the Honda module instantiation factory that creates
+        -:    7: * all domain modules for registration in the Panasonic FunctionStore.
+        -:    8: */
+        -:    9:#include <gtest/gtest.h>
+        -:   10:#include <honda/oem/modules/HondaModules.h>
+        -:   11:
+        -:   12:namespace honda {
+        -:   13:namespace oem {
+        -:   14:namespace modules {
+        -:   15:namespace test {
+        -:   16:
+        -:   17:class HondaModulesFactoryTest : public ::testing::Test {
+        -:   18:protected:
+function _ZN5honda3oem7modules4test23HondaModulesFactoryTest5SetUpEv called 6 returned 100% blocks executed 100%
+        6:   19:    void SetUp() override {
+        6:   20:        modules = makeAllHondaModules(nullptr, nullptr);
+call    0 returned 6
+call    1 returned 6
+call    2 returned 6
+        6:   21:    }
+        -:   22:    std::vector<std::unique_ptr<::honda::oem::OemVehicleHalCommon>> modules;
+        -:   23:};
+        -:   24:
+        -:   25:// UT_FACTORY_01: Factory returns every currently registered non-TCU module.
+        3:   26:TEST_F(HondaModulesFactoryTest, ReturnsAllRegisteredModules) {
+        1:   27:    EXPECT_EQ(modules.size(), 13u);
+        1:   28:}
+------------------
+_ZN5honda3oem7modules4test56HondaModulesFactoryTest_ReturnsAllRegisteredModules_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaModulesFactoryTest_ReturnsAllRegisteredModules_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   26:TEST_F(HondaModulesFactoryTest, ReturnsAllRegisteredModules) {
+        1:   27:    EXPECT_EQ(modules.size(), 13u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   28:}
+------------------
+_ZNK5honda3oem7modules4testL62HondaModulesFactoryTest_ReturnsAllRegisteredModules_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaModulesFactoryTest_ReturnsAllRegisteredModules_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   26:TEST_F(HondaModulesFactoryTest, ReturnsAllRegisteredModules) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaModulesFactoryTest_ReturnsAllRegisteredModules_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaModulesFactoryTest_ReturnsAllRegisteredModules_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   26:TEST_F(HondaModulesFactoryTest, ReturnsAllRegisteredModules) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   29:
+        -:   30:// UT_FACTORY_02: All Module Pointers Are Non-Null
+        3:   31:TEST_F(HondaModulesFactoryTest, AllModulesNonNull) {
+       14:   32:    for (size_t i = 0; i < modules.size(); ++i) {
+       13:   33:        EXPECT_NE(modules[i], nullptr);
+        -:   34:    }
+        1:   35:}
+------------------
+_ZN5honda3oem7modules4test46HondaModulesFactoryTest_AllModulesNonNull_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test46HondaModulesFactoryTest_AllModulesNonNull_Test8TestBodyEv called 1 returned 100% blocks executed 74%
+        1:   31:TEST_F(HondaModulesFactoryTest, AllModulesNonNull) {
+       14:   32:    for (size_t i = 0; i < modules.size(); ++i) {
+call    0 returned 14
+branch  1 taken 13
+branch  2 taken 1 (fallthrough)
+       13:   33:        EXPECT_NE(modules[i], nullptr);
+call    0 returned 13
+call    1 returned 13
+branch  2 taken 13 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 13
+call    5 returned 13
+call    6 returned 13
+branch  7 taken 13 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 13
+call   10 returned 13
+call   11 returned 13
+call   12 never executed
+call   13 never executed
+        -:   34:    }
+        1:   35:}
+------------------
+_ZNK5honda3oem7modules4testL52HondaModulesFactoryTest_AllModulesNonNull_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL52HondaModulesFactoryTest_AllModulesNonNull_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   31:TEST_F(HondaModulesFactoryTest, AllModulesNonNull) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL49HondaModulesFactoryTest_AllModulesNonNull_FactoryEv:
+function _ZN5honda3oem7modules4testL49HondaModulesFactoryTest_AllModulesNonNull_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   31:TEST_F(HondaModulesFactoryTest, AllModulesNonNull) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   36:
+        -:   37:// UT_FACTORY_03: Module Names Match Expected Registration Order
+        3:   38:TEST_F(HondaModulesFactoryTest, ModuleNamesInOrder) {
+        1:   39:    ASSERT_EQ(modules.size(), 13u);
+        -:   40:
+        1:   41:    EXPECT_EQ(modules[0]->getName(), "honda_vendor_permissions");
+        1:   42:    EXPECT_EQ(modules[1]->getName(), "honda_core");
+        1:   43:    EXPECT_EQ(modules[2]->getName(), "honda_bootshutdown");
+        1:   44:    EXPECT_EQ(modules[3]->getName(), "honda_adas_assistant");
+        1:   45:    EXPECT_EQ(modules[4]->getName(), "honda_hvac");
+        1:   46:    EXPECT_EQ(modules[5]->getName(), "honda_meter");
+        1:   47:    EXPECT_EQ(modules[6]->getName(), "honda_quickcontrol");
+        1:   48:    EXPECT_EQ(modules[7]->getName(), "honda_int_light");
+        1:   49:    EXPECT_EQ(modules[8]->getName(), "honda_bcm");
+        1:   50:    EXPECT_EQ(modules[9]->getName(), "honda_seat");
+        1:   51:    EXPECT_EQ(modules[10]->getName(), "honda_window");
+        1:   52:    EXPECT_EQ(modules[11]->getName(), "honda_key");
+        1:   53:    EXPECT_NE(modules[12], nullptr);
+        1:   54:}
+------------------
+_ZN5honda3oem7modules4test47HondaModulesFactoryTest_ModuleNamesInOrder_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test47HondaModulesFactoryTest_ModuleNamesInOrder_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:   38:TEST_F(HondaModulesFactoryTest, ModuleNamesInOrder) {
+        1:   39:    ASSERT_EQ(modules.size(), 13u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+call   13 never executed
+        -:   40:
+        1:   41:    EXPECT_EQ(modules[0]->getName(), "honda_vendor_permissions");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   42:    EXPECT_EQ(modules[1]->getName(), "honda_core");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   43:    EXPECT_EQ(modules[2]->getName(), "honda_bootshutdown");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   44:    EXPECT_EQ(modules[3]->getName(), "honda_adas_assistant");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   45:    EXPECT_EQ(modules[4]->getName(), "honda_hvac");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   46:    EXPECT_EQ(modules[5]->getName(), "honda_meter");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   47:    EXPECT_EQ(modules[6]->getName(), "honda_quickcontrol");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   48:    EXPECT_EQ(modules[7]->getName(), "honda_int_light");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   49:    EXPECT_EQ(modules[8]->getName(), "honda_bcm");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   50:    EXPECT_EQ(modules[9]->getName(), "honda_seat");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   51:    EXPECT_EQ(modules[10]->getName(), "honda_window");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   52:    EXPECT_EQ(modules[11]->getName(), "honda_key");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+        1:   53:    EXPECT_NE(modules[12], nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:   54:}
+------------------
+_ZNK5honda3oem7modules4testL53HondaModulesFactoryTest_ModuleNamesInOrder_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL53HondaModulesFactoryTest_ModuleNamesInOrder_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   38:TEST_F(HondaModulesFactoryTest, ModuleNamesInOrder) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL50HondaModulesFactoryTest_ModuleNamesInOrder_FactoryEv:
+function _ZN5honda3oem7modules4testL50HondaModulesFactoryTest_ModuleNamesInOrder_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   38:TEST_F(HondaModulesFactoryTest, ModuleNamesInOrder) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   55:
+        -:   56:// UT_FACTORY_04: Nullptr Arguments Don't Cause Crash
+        3:   57:TEST_F(HondaModulesFactoryTest, NullptrArgsSafe) {
+        1:   58:    auto result = makeAllHondaModules(nullptr, nullptr);
+        1:   59:    EXPECT_EQ(result.size(), 13u);
+       14:   60:    for (auto& m : result) {
+       13:   61:        EXPECT_NE(m, nullptr);
+        -:   62:    }
+        1:   63:}
+------------------
+_ZN5honda3oem7modules4test44HondaModulesFactoryTest_NullptrArgsSafe_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test44HondaModulesFactoryTest_NullptrArgsSafe_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:   57:TEST_F(HondaModulesFactoryTest, NullptrArgsSafe) {
+        1:   58:    auto result = makeAllHondaModules(nullptr, nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   59:    EXPECT_EQ(result.size(), 13u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+       14:   60:    for (auto& m : result) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 13
+call    3 returned 14
+branch  4 taken 13
+branch  5 taken 1 (fallthrough)
+       13:   61:        EXPECT_NE(m, nullptr);
+call    0 returned 13
+call    1 returned 13
+branch  2 taken 13 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 13
+call    5 returned 13
+branch  6 taken 13 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 13
+call    9 returned 13
+call   10 returned 13
+call   11 returned 13
+call   12 never executed
+call   13 never executed
+        -:   62:    }
+        1:   63:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL50HondaModulesFactoryTest_NullptrArgsSafe_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL50HondaModulesFactoryTest_NullptrArgsSafe_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   57:TEST_F(HondaModulesFactoryTest, NullptrArgsSafe) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL47HondaModulesFactoryTest_NullptrArgsSafe_FactoryEv:
+function _ZN5honda3oem7modules4testL47HondaModulesFactoryTest_NullptrArgsSafe_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   57:TEST_F(HondaModulesFactoryTest, NullptrArgsSafe) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   64:
+        -:   65:// UT_FACTORY_05: Each Module Claims Its Known Property IDs
+        3:   66:TEST_F(HondaModulesFactoryTest, ModulesClaimOwnPropertyIDs) {
+        1:   67:    ASSERT_EQ(modules.size(), 13u);
+        1:   68:    EXPECT_TRUE(modules[1]->isManagedProperty(0x21405902));  // core
+        1:   69:    EXPECT_TRUE(modules[2]->isManagedProperty(0x21414103));  // boot/shutdown
+        1:   70:    EXPECT_TRUE(modules[3]->isManagedProperty(0x2120F200));  // ADAS
+        1:   71:    EXPECT_TRUE(modules[4]->isManagedProperty(0x21200107));  // HVAC
+        1:   72:    EXPECT_TRUE(modules[5]->isManagedProperty(0x214002F1));  // meter
+        1:   73:    EXPECT_TRUE(modules[6]->isManagedProperty(0x21405700));  // quickcontrol
+        1:   74:    EXPECT_TRUE(modules[7]->isManagedProperty(0x2140B0B0));  // interior light
+        1:   75:    EXPECT_TRUE(modules[8]->isManagedProperty(0x2120A006));  // BCM
+        1:   76:    EXPECT_TRUE(modules[9]->isManagedProperty(0x254010E1));  // seat
+        1:   77:    EXPECT_TRUE(modules[10]->isManagedProperty(0x2120B0A5)); // window
+        1:   78:    EXPECT_TRUE(modules[11]->isManagedProperty(0x21201081)); // key
+        1:   79:}
+------------------
+_ZN5honda3oem7modules4test55HondaModulesFactoryTest_ModulesClaimOwnPropertyIDs_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test55HondaModulesFactoryTest_ModulesClaimOwnPropertyIDs_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   66:TEST_F(HondaModulesFactoryTest, ModulesClaimOwnPropertyIDs) {
+        1:   67:    ASSERT_EQ(modules.size(), 13u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+call   13 never executed
+        1:   68:    EXPECT_TRUE(modules[1]->isManagedProperty(0x21405902));  // core
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   69:    EXPECT_TRUE(modules[2]->isManagedProperty(0x21414103));  // boot/shutdown
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   70:    EXPECT_TRUE(modules[3]->isManagedProperty(0x2120F200));  // ADAS
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   71:    EXPECT_TRUE(modules[4]->isManagedProperty(0x21200107));  // HVAC
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   72:    EXPECT_TRUE(modules[5]->isManagedProperty(0x214002F1));  // meter
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   73:    EXPECT_TRUE(modules[6]->isManagedProperty(0x21405700));  // quickcontrol
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   74:    EXPECT_TRUE(modules[7]->isManagedProperty(0x2140B0B0));  // interior light
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   75:    EXPECT_TRUE(modules[8]->isManagedProperty(0x2120A006));  // BCM
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   76:    EXPECT_TRUE(modules[9]->isManagedProperty(0x254010E1));  // seat
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   77:    EXPECT_TRUE(modules[10]->isManagedProperty(0x2120B0A5)); // window
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   78:    EXPECT_TRUE(modules[11]->isManagedProperty(0x21201081)); // key
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+        1:   79:}
+------------------
+_ZNK5honda3oem7modules4testL61HondaModulesFactoryTest_ModulesClaimOwnPropertyIDs_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL61HondaModulesFactoryTest_ModulesClaimOwnPropertyIDs_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   66:TEST_F(HondaModulesFactoryTest, ModulesClaimOwnPropertyIDs) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL58HondaModulesFactoryTest_ModulesClaimOwnPropertyIDs_FactoryEv:
+function _ZN5honda3oem7modules4testL58HondaModulesFactoryTest_ModulesClaimOwnPropertyIDs_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   66:TEST_F(HondaModulesFactoryTest, ModulesClaimOwnPropertyIDs) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   80:
+        -:   81:// UT_FACTORY_06: Property ID Disjointness — No Two Modules Claim Same ID
+        3:   82:TEST_F(HondaModulesFactoryTest, PropertyDisjointness) {
+        1:   83:    ASSERT_EQ(modules.size(), 13u);
+        -:   84:
+        -:   85:    // Test known property IDs — each should be claimed by exactly one module
+        -:   86:    struct TestCase {
+        -:   87:        int32_t propId;
+        -:   88:        size_t expectedOwner;  // index in modules[]
+        -:   89:        const char* name;
+        -:   90:    };
+        -:   91:
+        1:   92:    TestCase cases[] = {
+        -:   93:        {0x21405902, 1, "HONDA_CORE_TM_DISPLAYED_GEAR"},
+        -:   94:        {0x21414103, 2, "HONDA_POWER_TIMER_EVENT"},
+        -:   95:        {0x2120F200, 3, "HONDA_MVC_VIEW_SET"},
+        -:   96:        {0x21200107, 4, "HONDA_HVAC_SYSTEM_ON"},
+        -:   97:        {0x214002F1, 5, "HONDA_ENG_OPERATION_MODE"},
+        -:   98:        {0x21405700, 6, "HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET"},
+        -:   99:        {0x2140B0B0, 7, "HONDA_INT_LIGHT_COLOR_MODE"},
+        -:  100:        {0x2120A006, 8, "HONDA_IGNITION_STATE"},
+        -:  101:        {0x254010E1, 9, "HONDA_SEAT_MOVE"},
+        -:  102:        {0x2120B0A5, 10, "HONDA_WINDOW_SUNSHADE"},
+        -:  103:        {0x21201081, 11, "HONDA_DISABLE_KEYEVENT"},
+        -:  104:    };
+        -:  105:
+       12:  106:    for (const auto& tc : cases) {
+       11:  107:        int claimCount = 0;
+      154:  108:        for (size_t i = 0; i < modules.size(); ++i) {
+      143:  109:            if (modules[i]->isManagedProperty(tc.propId)) {
+       19:  110:                claimCount++;
+        -:  111:            }
+        -:  112:        }
+        -:  113:        // AllPorp deliberately mirrors configured properties as the
+        -:  114:        // catch-all, so this checks the declared specialized owner.
+       11:  115:        EXPECT_GE(claimCount, 1);
+       11:  116:        EXPECT_TRUE(modules[tc.expectedOwner]->isManagedProperty(tc.propId));
+        -:  117:    }
+        1:  118:}
+------------------
+_ZN5honda3oem7modules4test49HondaModulesFactoryTest_PropertyDisjointness_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test49HondaModulesFactoryTest_PropertyDisjointness_Test8TestBodyEv called 1 returned 100% blocks executed 67%
+        1:   82:TEST_F(HondaModulesFactoryTest, PropertyDisjointness) {
+        1:   83:    ASSERT_EQ(modules.size(), 13u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        -:   84:
+        -:   85:    // Test known property IDs — each should be claimed by exactly one module
+        -:   86:    struct TestCase {
+        -:   87:        int32_t propId;
+        -:   88:        size_t expectedOwner;  // index in modules[]
+        -:   89:        const char* name;
+        -:   90:    };
+        -:   91:
+        1:   92:    TestCase cases[] = {
+        -:   93:        {0x21405902, 1, "HONDA_CORE_TM_DISPLAYED_GEAR"},
+        -:   94:        {0x21414103, 2, "HONDA_POWER_TIMER_EVENT"},
+        -:   95:        {0x2120F200, 3, "HONDA_MVC_VIEW_SET"},
+        -:   96:        {0x21200107, 4, "HONDA_HVAC_SYSTEM_ON"},
+        -:   97:        {0x214002F1, 5, "HONDA_ENG_OPERATION_MODE"},
+        -:   98:        {0x21405700, 6, "HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET"},
+        -:   99:        {0x2140B0B0, 7, "HONDA_INT_LIGHT_COLOR_MODE"},
+        -:  100:        {0x2120A006, 8, "HONDA_IGNITION_STATE"},
+        -:  101:        {0x254010E1, 9, "HONDA_SEAT_MOVE"},
+        -:  102:        {0x2120B0A5, 10, "HONDA_WINDOW_SUNSHADE"},
+        -:  103:        {0x21201081, 11, "HONDA_DISABLE_KEYEVENT"},
+        -:  104:    };
+        -:  105:
+       12:  106:    for (const auto& tc : cases) {
+branch  0 taken 11
+branch  1 taken 1 (fallthrough)
+       11:  107:        int claimCount = 0;
+      154:  108:        for (size_t i = 0; i < modules.size(); ++i) {
+call    0 returned 154
+branch  1 taken 143
+branch  2 taken 11 (fallthrough)
+      143:  109:            if (modules[i]->isManagedProperty(tc.propId)) {
+call    0 returned 143
+call    1 returned 143
+call    2 returned 143
+branch  3 taken 143 (fallthrough)
+branch  4 taken 0 (throw)
+branch  5 taken 19 (fallthrough)
+branch  6 taken 124
+       19:  110:                claimCount++;
+        -:  111:            }
+        -:  112:        }
+        -:  113:        // AllPorp deliberately mirrors configured properties as the
+        -:  114:        // catch-all, so this checks the declared specialized owner.
+       11:  115:        EXPECT_GE(claimCount, 1);
+call    0 returned 11
+call    1 returned 11
+branch  2 taken 11 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 11
+branch  5 taken 11 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 11
+call    8 returned 11
+call    9 returned 11
+call   10 never executed
+call   11 never executed
+       11:  116:        EXPECT_TRUE(modules[tc.expectedOwner]->isManagedProperty(tc.propId));
+call    0 returned 11
+call    1 returned 11
+branch  2 taken 11 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 11
+call    5 returned 11
+call    6 returned 11
+branch  7 taken 11 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 11
+branch 10 taken 11 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 11
+call   13 returned 11
+call   14 returned 11
+call   15 never executed
+call   16 never executed
+        -:  117:    }
+        1:  118:}
+------------------
+_ZNK5honda3oem7modules4testL55HondaModulesFactoryTest_PropertyDisjointness_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL55HondaModulesFactoryTest_PropertyDisjointness_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   82:TEST_F(HondaModulesFactoryTest, PropertyDisjointness) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL52HondaModulesFactoryTest_PropertyDisjointness_FactoryEv:
+function _ZN5honda3oem7modules4testL52HondaModulesFactoryTest_PropertyDisjointness_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   82:TEST_F(HondaModulesFactoryTest, PropertyDisjointness) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  119:
+        -:  120:}  // namespace test
+        -:  121:}  // namespace modules
+        -:  122:}  // namespace oem
+        -:  123:}  // namespace honda

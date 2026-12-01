@@ -1,0 +1,265 @@
+        -:    0:Source:../honda_modules/domains/bootshutdown/HondaBootshutdownModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaBootshutdownModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaBootshutdownModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * AUTO-GENERATED — DO NOT EDIT
+        -:    3: * HondaBootshutdownModule — bootshutdown domain module for the
+        -:    4: * Panasonic Honda VHAL.
+        -:    5: *
+        -:    6: * Source: HAPPI設計仕様書(Boot_Shutdown)_r4.08_JA_EN.xlsx
+        -:    7: * Generated: 2026-07-18T13:19:46.224085+00:00
+        -:    8: *
+        -:    9: * Data tables below are derived from the HAPPI spec:
+        -:   10: *   kManagedIds  — this module's disjoint vendor propId slice
+        -:   11: *   kBindings    — per-property semantics (value table, initial value,
+        -:   12: *                  power behaviour, error actions). No CAN geometry —
+        -:   13: *                  that is signalconf_honda.xml, owned by the Panasonic
+        -:   14: *                  DataParser.
+        -:   15: *   kLog_*       — the sheets' "Expected Log Output" rows. Emitted at
+        -:   16: *                  Info through standard Android logging (liblog) with
+        -:   17: *                  the RAW wire value, only when the value changes
+        -:   18: *                  (HondaModuleBase::logSpecOutputs).
+        -:   19: * Regenerate with the code generator after re-parsing specs; do not
+        -:   20: * hand-edit. Domain-specific rule bodies (judge_* specials, R03
+        -:   21: * confirmation) belong in a non-generated subclass (Generation Gap).
+        -:   22: */
+        -:   23:// LOG_TAG must be defined BEFORE any include. Panasonic's
+        -:   24:// function/system/ipc/utils/Logger.h builds its tag with
+        -:   25:// std::string("<" LOG_TAG ">"), and liblog's <log/log.h> defines
+        -:   26:// LOG_TAG as NULL (__null) when it is still unset — which turns that
+        -:   27:// concatenation into a syntax error ("expected ')'"). Defining it here
+        -:   28:// wins because liblog's definition is #ifndef-guarded.
+        -:   29:#define LOG_TAG "HondaBootshutdownModule"
+        -:   30:
+        -:   31:#include "HondaBootshutdownModule.h"
+        -:   32:#include "DefaultConfigHondaBootshutdown.h"
+        -:   33:#include <algorithm>
+        -:   34:#include "Logger.h"        // for APLOGI / APLOGW / APLOGE
+        -:   35:
+        -:   36:// Pull Panasonic's APLOG* templates into our namespace scope
+        -:   37:using ::vendor::panasonic::hardware::automotive::vehicle_m::V1_0::impl::ipc::APLOGI;
+        -:   38:using ::vendor::panasonic::hardware::automotive::vehicle_m::V1_0::impl::ipc::APLOGW;
+        -:   39:using ::vendor::panasonic::hardware::automotive::vehicle_m::V1_0::impl::ipc::APLOGE;
+        -:   40:using ::vendor::panasonic::hardware::automotive::vehicle_m::V1_0::impl::ipc::APLOGD;
+        -:   41:
+        -:   42:namespace honda {
+        -:   43:namespace oem {
+        -:   44:namespace modules {
+        -:   45:HondaBootshutdownModule* HondaBootshutdownModule::sInstance = nullptr;
+        -:   46:namespace {
+        -:   47:
+        -:   48:// Sorted ascending — isManagedProperty() binary-searches this.
+        -:   49:constexpr int32_t kManagedIds[] = {
+        -:   50:    static_cast<int32_t>(0x21202100), // HONDA_BACKUP_INITIALIZE_FLAG
+        -:   51:    static_cast<int32_t>(0x21414103), // HONDA_POWER_TIMER_EVENT
+        -:   52:    static_cast<int32_t>(0x21414104), // HONDA_POWER_GUIDE_DISP
+        -:   53:    static_cast<int32_t>(0x21414105), // HONDA_POWER_GUIDE_REQ
+        -:   54:    static_cast<int32_t>(0x21414107), // HONDA_INTERNAL_STATE_REPORT
+        -:   55:};
+        -:   56:constexpr std::size_t kManagedIdCount =
+        -:   57:    sizeof(kManagedIds) / sizeof(kManagedIds[0]);
+        -:   58:
+        -:   59:const HondaBinding kBindings[] = {
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:   60:    [] {
+        1:   61:      HondaBinding b;
+call    0 returned 1
+        1:   62:      b.propId = static_cast<int32_t>(0x21202100);
+        1:   63:      b.name = "HONDA_BACKUP_INITIALIZE_FLAG";
+        1:   64:      b.transport = Transport::IPC_OTHER;
+        1:   65:      b.initialValue = 1;
+        1:   66:      b.persisted = true;
+        1:   67:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   68:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:   69:      b.onCommunicationError = ErrorAction::IGNORE;
+        1:   70:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   71:      return b;
+        -:   72:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE0_clEv called 1 returned 100% blocks executed 100%
+        1:   73:    [] {
+        1:   74:      HondaBinding b;
+call    0 returned 1
+        1:   75:      b.propId = static_cast<int32_t>(0x21414103);
+        1:   76:      b.name = "HONDA_POWER_TIMER_EVENT";
+        1:   77:      b.transport = Transport::IPC_OTHER;
+        1:   78:      b.initialValue = 0;
+        1:   79:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   80:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:   81:      b.onCommunicationError = ErrorAction::IGNORE;
+        1:   82:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   83:      return b;
+        -:   84:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE1_clEv called 1 returned 100% blocks executed 100%
+        1:   85:    [] {
+        1:   86:      HondaBinding b;
+call    0 returned 1
+        1:   87:      b.propId = static_cast<int32_t>(0x21414104);
+        1:   88:      b.name = "HONDA_POWER_GUIDE_DISP";
+        1:   89:      b.transport = Transport::IPC_OTHER;
+        1:   90:      b.initialValue = 1;
+        1:   91:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:   92:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:   93:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:   94:      b.onDeviceError = ErrorAction::USE_INITIAL_VALUE;
+        1:   95:      return b;
+        -:   96:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE2_clEv called 1 returned 100% blocks executed 100%
+        1:   97:    [] {
+        1:   98:      HondaBinding b;
+call    0 returned 1
+        1:   99:      b.propId = static_cast<int32_t>(0x21414105);
+        1:  100:      b.name = "HONDA_POWER_GUIDE_REQ";
+        1:  101:      b.transport = Transport::IPC_OTHER;
+        1:  102:      b.initialValue = 0;
+        1:  103:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  104:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  105:      b.onCommunicationError = ErrorAction::IGNORE;
+        1:  106:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  107:      return b;
+        -:  108:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE3_clEv called 1 returned 100% blocks executed 100%
+        1:  109:    [] {
+        1:  110:      HondaBinding b;
+call    0 returned 1
+        1:  111:      b.propId = static_cast<int32_t>(0x21414107);
+        1:  112:      b.name = "HONDA_INTERNAL_STATE_REPORT";
+        1:  113:      b.transport = Transport::IPC_OTHER;
+        1:  114:      b.initialValue = 0;
+        1:  115:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  116:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  117:      b.onCommunicationError = ErrorAction::IGNORE;
+        1:  118:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  119:      return b;
+        -:  120:    }(),
+        -:  121:};
+        -:  122:constexpr std::size_t kBindingCount = sizeof(kBindings) / sizeof(kBindings[0]);
+        -:  123:
+        -:  124:} // namespace
+        -:  125:
+        -:  126:
+function _ZN5honda3oem7modules23HondaBootshutdownModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 16 returned 100% blocks executed 100%
+       16:  127:HondaBootshutdownModule::HondaBootshutdownModule(
+        -:  128:  ::honda::oem::VehiclePropertyStore* propStore,
+       16:  129:  ::honda::oem::IVehicleHardware* vehicleHal)
+       16:  130:: HondaModuleBase(propStore, vehicleHal) {
+call    0 returned 16
+       16:  131:sInstance = this;
+       16:  132:}
+        -:  133:
+       23:  134:HondaBootshutdownModule::~HondaBootshutdownModule() {
+       16:  135:backupFlagDestroyed();
+       16:  136:if (sInstance == this) {
+       15:  137:  sInstance = nullptr;
+        -:  138:}
+       23:  139:}
+------------------
+_ZN5honda3oem7modules23HondaBootshutdownModuleD0Ev:
+function _ZN5honda3oem7modules23HondaBootshutdownModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:  134:HondaBootshutdownModule::~HondaBootshutdownModule() {
+        -:  135:backupFlagDestroyed();
+        -:  136:if (sInstance == this) {
+        -:  137:  sInstance = nullptr;
+        -:  138:}
+        7:  139:}
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules23HondaBootshutdownModuleD2Ev:
+function _ZN5honda3oem7modules23HondaBootshutdownModuleD2Ev called 16 returned 100% blocks executed 100%
+       16:  134:HondaBootshutdownModule::~HondaBootshutdownModule() {
+       16:  135:backupFlagDestroyed();
+call    0 returned 16
+       16:  136:if (sInstance == this) {
+branch  0 taken 15 (fallthrough)
+branch  1 taken 1
+       15:  137:  sInstance = nullptr;
+        -:  138:}
+       16:  139:}
+call    0 returned 16
+------------------
+        -:  140:
+function _ZN5honda3oem7modules23HondaBootshutdownModule17isManagedPropertyEi called 20 returned 100% blocks executed 100%
+       20:  141:bool HondaBootshutdownModule::isManagedProperty(int32_t propId) {
+       20:  142:  return std::binary_search(kManagedIds, kManagedIds + kManagedIdCount, propId);
+call    0 returned 20
+        -:  143:}
+        -:  144:
+function _ZN5honda3oem7modules23HondaBootshutdownModule8onCreateEv called 7 returned 100% blocks executed 100%
+        7:  145:void HondaBootshutdownModule::onCreate() {
+        -:  146:  // Register this domain's property configs + initial values with the
+        -:  147:  // VehiclePropertyStore (base initStaticConfig), then seed the Honda
+        -:  148:  // semantics table.
+        -:  149:  ALOGE("HondaBootshutdownModule::onCreate");
+        7:  150:  initStaticConfig(kHondaConfigBootshutdown, kHondaConfigBootshutdownCount);
+call    0 returned 7
+        7:  151:  seedBindings(kBindings, kBindingCount);
+call    0 returned 7
+        7:  152:  backupFlagCreated();
+call    0 returned 7
+        -:  153:  
+        7:  154:}
+        -:  155:
+function _ZN5honda3oem7modules23HondaBootshutdownModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 1 returned 100% blocks executed 100%
+        1:  156:bool HondaBootshutdownModule::setPropertyFromVehicle(
+        -:  157:    const VehiclePropValue &value) {
+        -:  158:    ALOGE("HondaBootshutdownModule::setPropertyFromVehicle Property ID: 0x%08X", value.prop);
+        1:  159:  return handleInbound(value);
+call    0 returned 1
+        -:  160:}
+        -:  161:
+function _ZN5honda3oem7modules23HondaBootshutdownModule22publishPowerTimerEventERKSt6vectorIiSaIiEE called 3 returned 100% blocks executed 90%
+        3:  162:bool HondaBootshutdownModule::publishPowerTimerEvent(const std::vector<int32_t>& slots)
+        -:  163:{
+        3:  164:    if (sInstance == nullptr) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 2
+        -:  165:        ALOGE("HONDA_POWER_TIMER_EVENT: HondaBootshutdownModule is not registered");
+        1:  166:        return false;
+        -:  167:    }
+        -:  168:
+        2:  169:    VehiclePropValue timerEv{};
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+call    3 returned 2
+call    4 returned 2
+call    5 returned 2
+        2:  170:    timerEv.prop = static_cast<int32_t>(0x21414103);
+        2:  171:    timerEv.areaId = 0;
+        2:  172:    timerEv.timestamp = android::elapsedRealtimeNano();
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  173:    timerEv.status =
+        -:  174:            ::aidl::android::hardware::automotive::vehicle::
+        -:  175:                    VehiclePropertyStatus::AVAILABLE;
+        2:  176:    timerEv.value.int32Values = slots;
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  177:
+        2:  178:    sInstance->setStatus(timerEv.prop, timerEv.areaId, PropStatus::AVAILABLE);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  179:
+        2:  180:    const StatusCode status = sInstance->writeAndNotify(timerEv);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  181:    if (status != StatusCode::OK) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        -:  182:        ALOGE("HONDA_POWER_TIMER_EVENT: store refused the value, status=%d",
+        -:  183:              static_cast<int32_t>(status));
+        1:  184:        return false;
+        -:  185:    }
+        1:  186:    return true;
+        2:  187:}
+call    0 returned 2
+call    1 never executed
+        -:  188:
+        -:  189:} // namespace modules
+        -:  190:} // namespace oem
+        -:  191:} // namespace honda

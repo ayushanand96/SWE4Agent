@@ -1,0 +1,1747 @@
+        -:    0:Source:../honda_modules/domains/int_light/HondaIntLightUnit.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaIntLightUnit.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaIntLightUnit.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaIntLightUnit.cpp — the 23 VendorVehicleProperty-INT.LIGHT r4.11
+        -:    3: * properties with 26M signals, in HondaIntLightModule: the roof module's
+        -:    4: * frames ROFMOD_10E1AA18 / ROFMOD_10E1AA19 in, NAVI_10E1AA1C /
+        -:    5: * NAVI_10E1AA1D out. Each _SET signal sits at the same bits as the signal
+        -:    6: * it sets.
+        -:    7: *
+        -:    8: *   - NAVI_10E1AA1C is kept here whole and sent every 300 ms. A _SET signal
+        -:    9: *     no request drives echoes the value last received (the frame's initial
+        -:   10: *     value before that); the +/- operations, ROFMOD_RESET, FAIL_RGB_SET,
+        -:   11: *     SETTING_FAIL_SET and the DMC requests other than drowsiness stay at 0.
+        -:   12: *     ROFMOD_SETTING_FB_*_SET is the inverse of the property value (0 ON,
+        -:   13: *     1 OFF), the echo included.
+        -:   14: *   - a write is a request: its _SET signals with ROFMOD_CHANGE_FLAG_SET 1.
+        -:   15: *     It ends when, after a change, every signal it set is received back,
+        -:   16: *     after 2000 ms, or (where the sheet says so) on ROFMOD_SETTING_FAIL
+        -:   17: *     turning 1. The flag stays 1 while any request on the frame runs. A
+        -:   18: *     write taking a signal another request drives ends that request.
+        -:   19: *     While a request runs, the properties reading its signals keep their
+        -:   20: *     value; when it ends they take the latest received.
+        -:   21: *   - FACTORY_RESET sends ROFMOD_RESET 1 with the flag for 1200 ms.
+        -:   22: *   - NAVI_10E1AA1D is sent every 300 ms with "No Request" (0); a
+        -:   23: *     ROOMLIGHT_SET request sends its statuses until they are received back
+        -:   24: *     or 2000 ms pass.
+        -:   25: *   - DRIVEDROWSINESS_SET stays in the frame as written; no request.
+        -:   26: *   - reads pass the signals through; ERROR / UNAVAILABLE and the
+        -:   27: *     FAIL_RGB / communication-loss behaviour per sheet; AUTOJUDGE keeps 1
+        -:   28: *     once received.
+        -:   29: *   - one log row per signal under its CAN name, each when it changes, and
+        -:   30: *     the rows of a write on every accepted write.
+        -:   31: */
+        -:   32:#ifdef LOG_TAG
+        -:   33:#undef LOG_TAG
+        -:   34:#endif
+        -:   35:#define LOG_TAG "HondaIntLightModule"
+        -:   36:
+        -:   37:#include "HondaIntLightModule.h"
+        -:   38:
+        -:   39:#include <cstdint>
+        -:   40:#include <mutex>
+        -:   41:#include <vector>
+        -:   42:
+        -:   43:namespace honda {
+        -:   44:namespace oem {
+        -:   45:namespace modules {
+        -:   46:
+        -:   47:namespace {
+        -:   48:
+        -:   49:constexpr int32_t kColorMode = 0x2140B0B0;
+        -:   50:constexpr int32_t kFactoryReset = 0x2140B0BC;
+        -:   51:constexpr int32_t kMessage = 0x2140B0C0;
+        -:   52:constexpr int32_t kColorModeVc = 0x2140B0C2;
+        -:   53:constexpr int32_t kColorModeRgb = 0x2140B0C6;
+        -:   54:constexpr int32_t kDrowsinessSet = 0x2140B0D7;
+        -:   55:constexpr int32_t kAutoJudge = 0x2140B0D8;
+        -:   56:constexpr int32_t kRecommend = 0x2141B0B3;
+        -:   57:constexpr int32_t kPersonalSet = 0x2141B0C1;
+        -:   58:constexpr int32_t kThemeColor = 0x2141B0CD;
+        -:   59:constexpr int32_t kBri = 0x2141B0CE;
+        -:   60:constexpr int32_t kSettingFb = 0x2141B0CF;
+        -:   61:constexpr int32_t kRoomLight = 0x2141B0D1;
+        -:   62:constexpr int32_t kRoomLightSet = 0x2141B0D2;
+        -:   63:constexpr int32_t kThemeColorSet = 0x2141B0D3;
+        -:   64:constexpr int32_t kBriSet = 0x2141B0D4;
+        -:   65:constexpr int32_t kSettingFbSet = 0x2141B0D5;
+        -:   66:constexpr int32_t kBriVolSet = 0x2141B0D6;
+        -:   67:constexpr int32_t kThemeColorFade = 0x2141B0D9;
+        -:   68:constexpr int32_t kThemeColorFadeSet = 0x2141B0DA;
+        -:   69:constexpr int32_t kThemeColorColorMode = 0x2141B0DB;
+        -:   70:constexpr int32_t kColorModeFade = 0x2141B0DC;
+        -:   71:constexpr int32_t kFailRgbProp = 0x2170B0C5;
+        -:   72:
+        -:   73:constexpr int32_t kRoofTx = 0x10E1AA1C;  // NAVI_10E1AA1C
+        -:   74:constexpr int32_t kRoomTx = 0x10E1AA1D;  // NAVI_10E1AA1D
+        -:   75:
+        -:   76:constexpr int32_t kCycleMs = 300;
+        -:   77:constexpr int32_t kRequestMs = 2000;
+        -:   78:constexpr int32_t kResetMs = 1200;
+        -:   79:constexpr int32_t kLossMs = 2000;
+        -:   80:// A frame's signals arrive one by one; the properties are published once
+        -:   81:// they have all been taken.
+        -:   82:constexpr int32_t kSettleMs = 10;
+        -:   83:
+        -:   84:constexpr int32_t kUnknown = -1;
+        -:   85:
+        -:   86:// Signals, ROFMOD_10E1AA18 / NAVI_10E1AA1C (frame 0) and ROFMOD_10E1AA19 /
+        -:   87:// NAVI_10E1AA1D (frame 1). The first kInputCount are received, under
+        -:   88:// kFirstInput + index (module_input_signals.csv); the first kEchoCount of
+        -:   89:// them are echoed.
+        -:   90:enum Sig {
+        -:   91:  kColA1Main, kColA1Sub, kColA2Main, kColA2Sub, kColFootMain, kColFootSub, kColAmbMain,
+        -:   92:  kColAmbSub, kBriA1, kBriAmb, kBriA2, kBriFoot, kFadeA1Main, kFadeA1Sub, kFadeA2Main,
+        -:   93:  kFadeA2Sub, kFadeFootMain, kFadeFootSub, kFadeAmbMain, kFadeAmbSub, kMode, kPref1, kPref2,
+        -:   94:  kPref3, kPref4, kPref5, kPref6, kPref7, kPref8, kPref9, kPref10, kPref11, kPref12, kPref13,
+        -:   95:  kPref14, kPref15, kFbShifter, kFbHpa, kFbAc, kFbDoor, kFbExwarn, kEchoCount,
+        -:   96:  kFailRgb = kEchoCount, kSettingFail, kRoom2ndL, kRoom2ndR, kRoomFrL, kRoomFrR, kRoom3rdCtr,
+        -:   97:  kRoom2ndCtr, kRoom3rdL, kRoom3rdR, kInputCount,
+        -:   98:  kVolA1 = kInputCount, kVolA2, kVolFoot, kVolAmb, kDrowsiness, kReset, kChangeFlag, kSigCount
+        -:   99:};
+        -:  100:static_assert(kSigCount <= 64, "signal masks are 64 bits");
+        -:  101:
+        -:  102:constexpr int32_t kFirstInput = 0x2140F100;
+        -:  103:
+        -:  104:struct SigDef {
+        -:  105:  const char *rx;
+        -:  106:  const char *tx;
+        -:  107:  uint8_t frame;
+        -:  108:  uint8_t byte;
+        -:  109:  uint8_t hi;
+        -:  110:  uint8_t lo;
+        -:  111:};
+        -:  112:constexpr SigDef kSigs[kSigCount] = {
+        -:  113:    {"ROFMOD_COL_ACCENT1_MAIN = %d", "ROFMOD_COL_ACCENT1_MAIN_SET = %d", 0, 8, 7, 0},
+        -:  114:    {"ROFMOD_COL_ACCENT1_SUB = %d", "ROFMOD_COL_ACCENT1_SUB_SET = %d", 0, 9, 7, 0},
+        -:  115:    {"ROFMOD_COL_ACCENT2_MAIN = %d", "ROFMOD_COL_ACCENT2_MAIN_SET = %d", 0, 10, 7, 0},
+        -:  116:    {"ROFMOD_COL_ACCENT2_SUB = %d", "ROFMOD_COL_ACCENT2_SUB_SET = %d", 0, 11, 7, 0},
+        -:  117:    {"ROFMOD_COL_FOOT_MAIN = %d", "ROFMOD_COL_FOOT_MAIN_SET = %d", 0, 12, 7, 0},
+        -:  118:    {"ROFMOD_COL_FOOT_SUB = %d", "ROFMOD_COL_FOOT_SUB_SET = %d", 0, 13, 7, 0},
+        -:  119:    {"ROFMOD_COL_AMBIENCE_MAIN = %d", "ROFMOD_COL_AMBIENCE_MAIN_SET = %d", 0, 14, 7, 0},
+        -:  120:    {"ROFMOD_COL_AMBIENCE_SUB = %d", "ROFMOD_COL_AMBIENCE_SUB_SET = %d", 0, 15, 7, 0},
+        -:  121:    {"ROFMOD_BRI_ACCENT1 = %d", "ROFMOD_BRI_ACCENT1_SET = %d", 0, 0, 7, 4},
+        -:  122:    {"ROFMOD_BRI_AMBIENCE = %d", "ROFMOD_BRI_AMBIENCE_SET = %d", 0, 1, 3, 0},
+        -:  123:    {"ROFMOD_BRI_ACCENT2 = %d", "ROFMOD_BRI_ACCENT2_SET = %d", 0, 0, 3, 0},
+        -:  124:    {"ROFMOD_BRI_FOOT = %d", "ROFMOD_BRI_FOOT_SET = %d", 0, 1, 7, 4},
+        -:  125:    {"ROFMOD_FADE_ACCENT1_MAIN = %d", "ROFMOD_FADE_ACCENT1_MAIN_SET = %d", 0, 3, 3, 0},
+        -:  126:    {"ROFMOD_FADE_ACCENT1_SUB = %d", "ROFMOD_FADE_ACCENT1_SUB_SET = %d", 0, 3, 7, 4},
+        -:  127:    {"ROFMOD_FADE_ACCENT2_MAIN = %d", "ROFMOD_FADE_ACCENT2_MAIN_SET = %d", 0, 4, 3, 0},
+        -:  128:    {"ROFMOD_FADE_ACCENT2_SUB = %d", "ROFMOD_FADE_ACCENT2_SUB_SET = %d", 0, 4, 7, 4},
+        -:  129:    {"ROFMOD_FADE_FOOT_MAIN = %d", "ROFMOD_FADE_FOOT_MAIN_SET = %d", 0, 6, 3, 0},
+        -:  130:    {"ROFMOD_FADE_FOOT_SUB = %d", "ROFMOD_FADE_FOOT_SUB_SET = %d", 0, 6, 7, 4},
+        -:  131:    {"ROFMOD_FADE_AMBIENCE_MAIN = %d", "ROFMOD_FADE_AMBIENCE_MAIN_SET = %d", 0, 5, 3, 0},
+        -:  132:    {"ROFMOD_FADE_AMBIENCE_SUB = %d", "ROFMOD_FADE_AMBIENCE_SUB_SET = %d", 0, 5, 7, 4},
+        -:  133:    {"ROFMOD_COLORMODE = %d", "ROFMOD_COLORMODE_SET = %d", 0, 7, 4, 0},
+        -:  134:    {"ROFMOD_PREFERENCE1 = %d", "ROFMOD_PREFERENCE1_SET = %d", 0, 16, 0, 0},
+        -:  135:    {"ROFMOD_PREFERENCE2 = %d", "ROFMOD_PREFERENCE2_SET = %d", 0, 16, 1, 1},
+        -:  136:    {"ROFMOD_PREFERENCE3 = %d", "ROFMOD_PREFERENCE3_SET = %d", 0, 16, 2, 2},
+        -:  137:    {"ROFMOD_PREFERENCE4 = %d", "ROFMOD_PREFERENCE4_SET = %d", 0, 16, 3, 3},
+        -:  138:    {"ROFMOD_PREFERENCE5 = %d", "ROFMOD_PREFERENCE5_SET = %d", 0, 16, 4, 4},
+        -:  139:    {"ROFMOD_PREFERENCE6 = %d", "ROFMOD_PREFERENCE6_SET = %d", 0, 16, 5, 5},
+        -:  140:    {"ROFMOD_PREFERENCE7 = %d", "ROFMOD_PREFERENCE7_SET = %d", 0, 16, 6, 6},
+        -:  141:    {"ROFMOD_PREFERENCE8 = %d", "ROFMOD_PREFERENCE8_SET = %d", 0, 16, 7, 7},
+        -:  142:    {"ROFMOD_PREFERENCE9 = %d", "ROFMOD_PREFERENCE9_SET = %d", 0, 17, 0, 0},
+        -:  143:    {"ROFMOD_PREFERENCE10 = %d", "ROFMOD_PREFERENCE10_SET = %d", 0, 17, 1, 1},
+        -:  144:    {"ROFMOD_PREFERENCE11 = %d", "ROFMOD_PREFERENCE11_SET = %d", 0, 17, 2, 2},
+        -:  145:    {"ROFMOD_PREFERENCE12 = %d", "ROFMOD_PREFERENCE12_SET = %d", 0, 17, 3, 3},
+        -:  146:    {"ROFMOD_PREFERENCE13 = %d", "ROFMOD_PREFERENCE13_SET = %d", 0, 17, 4, 4},
+        -:  147:    {"ROFMOD_PREFERENCE14 = %d", "ROFMOD_PREFERENCE14_SET = %d", 0, 17, 5, 5},
+        -:  148:    {"ROFMOD_PREFERENCE15 = %d", "ROFMOD_PREFERENCE15_SET = %d", 0, 17, 6, 6},
+        -:  149:    {"ROFMOD_SETTING_FB_SHIFTER = %d", "ROFMOD_SETTING_FB_SHIFTER_SET = %d", 0, 18, 4, 4},
+        -:  150:    {"ROFMOD_SETTING_FB_HPA = %d", "ROFMOD_SETTING_FB_HPA_SET = %d", 0, 18, 3, 3},
+        -:  151:    {"ROFMOD_SETTING_FB_AC = %d", "ROFMOD_SETTING_FB_AC_SET = %d", 0, 18, 2, 2},
+        -:  152:    {"ROFMOD_SETTING_FB_DOOR = %d", "ROFMOD_SETTING_FB_DOOR_SET = %d", 0, 18, 1, 1},
+        -:  153:    {"ROFMOD_SETTING_FB_EXWARN = %d", "ROFMOD_SETTING_FB_EXWARN_SET = %d", 0, 18, 0, 0},
+        -:  154:    {"ROFMOD_FAIL_RGB = %d", "ROFMOD_FAIL_RGB_SET = %d", 0, 18, 7, 7},
+        -:  155:    {"ROFMOD_SETTING_FAIL = %d", "ROFMOD_SETTING_FAIL_SET = %d", 0, 18, 6, 6},
+        -:  156:    {"ROFMOD_2NDLMAP_STATUS = %d", "ROFMOD_2NDLMAP_STATUS_SET = %d", 1, 0, 1, 0},
+        -:  157:    {"ROFMOD_2NDRMAP_STATUS = %d", "ROFMOD_2NDRMAP_STATUS_SET = %d", 1, 0, 3, 2},
+        -:  158:    {"ROFMOD_FRLMAP_STATUS = %d", "ROFMOD_FRLMAP_STATUS_SET = %d", 1, 0, 5, 4},
+        -:  159:    {"ROFMOD_FRRMAP_STATUS = %d", "ROFMOD_FRRMAP_STATUS_SET = %d", 1, 0, 7, 6},
+        -:  160:    {"ROFMOD_3RDCTR_STATUS = %d", "ROFMOD_3RDCTR_STATUS_SET = %d", 1, 1, 1, 0},
+        -:  161:    {"ROFMOD_2NDCTR_STATUS = %d", "ROFMOD_2NDCTR_STATUS_SET = %d", 1, 1, 3, 2},
+        -:  162:    {"ROFMOD_3RDLMAP_STATUS = %d", "ROFMOD_3RDLMAP_STATUS_SET = %d", 1, 1, 5, 4},
+        -:  163:    {"ROFMOD_3RDRMAP_STATUS = %d", "ROFMOD_3RDRMAP_STATUS_SET = %d", 1, 1, 7, 6},
+        -:  164:    {nullptr, "ROFMOD_BRI_ACCENT1_VOL_SET = %d", 0, 2, 7, 6},
+        -:  165:    {nullptr, "ROFMOD_BRI_ACCENT2_VOL_SET = %d", 0, 2, 5, 4},
+        -:  166:    {nullptr, "ROFMOD_BRI_FOOT_VOL_SET = %d", 0, 2, 3, 2},
+        -:  167:    {nullptr, "ROFMOD_BRI_AMBIENCE_VOL_SET = %d", 0, 2, 1, 0},
+        -:  168:    {nullptr, "ROFMOD_DMC_DRIVER_DROWSINESS_SET = %d", 0, 7, 7, 7},
+        -:  169:    {nullptr, "ROFMOD_RESET = %d", 0, 18, 5, 5},
+        -:  170:    {nullptr, "ROFMOD_CHANGE_FLAG_SET = %d", 0, 19, 0, 0},
+        -:  171:};
+        -:  172:
+function _ZN5honda3oem7modules12_GLOBAL__N_15maxOfEi called 1240 returned 100% blocks executed 100%
+     1240:  173:constexpr int32_t maxOf(int s) { return (1 << (kSigs[s].hi - kSigs[s].lo + 1)) - 1; }
+function _ZN5honda3oem7modules12_GLOBAL__N_18invertedEi called 30 returned 100% blocks executed 67%
+      30*:  174:constexpr bool inverted(int s) { return s >= kFbShifter && s <= kFbExwarn; }
+branch  0 taken 0 (fallthrough)
+branch  1 taken 30
+branch  2 never executed
+branch  3 never executed
+function _ZN5honda3oem7modules12_GLOBAL__N_13bitEi called 2882 returned 100% blocks executed 100%
+     2882:  175:constexpr uint64_t bit(int s) { return uint64_t{1} << s; }
+        -:  176:
+        -:  177:// Log rows: each received signal (row = signal), AUTOJUDGE, then each
+        -:  178:// transmitted signal (row = kTxRow + signal).
+        -:  179:constexpr int kAutoJudgeRow = kInputCount;
+        -:  180:constexpr int kTxRow = kInputCount + 1;
+        -:  181:constexpr int kRowCount = kTxRow + kSigCount;
+        -:  182:
+function _ZN5honda3oem7modules12_GLOBAL__N_110logBindingEv called 1259 returned 100% blocks executed 85%
+     1259:  183:const HondaBinding &logBinding() {
+function _ZZN5honda3oem7modules12_GLOBAL__N_110logBindingEvENKUlvE_clEv called 1 returned 100% blocks executed 76%
+        1:  184:  static const std::vector<LogOutput> rows = [] {
+        1:  185:    std::vector<LogOutput> r;
+call    0 returned 1
+       52:  186:    for (int s = 0; s < kInputCount; ++s) {
+branch  0 taken 51
+branch  1 taken 1 (fallthrough)
+       51:  187:      r.push_back({kSigs[s].rx, static_cast<uint8_t>(s)});
+call    0 returned 51
+branch  1 taken 51 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  188:    }
+        1:  189:    r.push_back({"HMI360_HIGH_AUTOJUDGE = %d", static_cast<uint8_t>(kAutoJudgeRow)});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+       59:  190:    for (int s = 0; s < kSigCount; ++s) {
+branch  0 taken 58
+branch  1 taken 1 (fallthrough)
+       58:  191:      r.push_back({kSigs[s].tx, static_cast<uint8_t>(kTxRow + s)});
+call    0 returned 58
+branch  1 taken 58 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  192:    }
+        1:  193:    return r;
+     1259:  194:  }();
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1258
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 never executed
+branch 11 never executed
+call   12 never executed
+call   13 never executed
+function _ZZN5honda3oem7modules12_GLOBAL__N_110logBindingEvENKUlvE0_clEv called 1 returned 100% blocks executed 100%
+        1:  195:  static const HondaBinding b = [] {
+        1:  196:    HondaBinding r;
+call    0 returned 1
+        1:  197:    r.propId = kColorMode;
+        1:  198:    r.name = "HONDA_LIGHTS_COLORMODE";
+        1:  199:    r.logOutputs = rows.data();
+call    0 returned 1
+        1:  200:    r.logOutputCount = rows.size();
+call    0 returned 1
+        1:  201:    return r;
+     1259:  202:  }();
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1258
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+call    6 returned 1
+call    7 returned 1
+     1259:  203:  return b;
+        -:  204:}
+        -:  205:
+        -:  206:// What the module publishes, one vector each, from the signals listed.
+        -:  207:enum Fail { kFailNone, kFailError, kFailErrorKeep, kFailInitial };
+        -:  208:struct Reader {
+        -:  209:  int32_t propId;
+        -:  210:  int32_t initial;
+        -:  211:  Fail onFail;
+        -:  212:  std::vector<int> sigs;
+        -:  213:};
+function _ZN5honda3oem7modules12_GLOBAL__N_17readersEv called 41 returned 100% blocks executed 47%
+       41:  214:const std::vector<Reader> &readers() {
+        -:  215:  static const std::vector<Reader> r = {
+        -:  216:      {kColorMode, 0, kFailErrorKeep, {kMode}},
+        -:  217:      {kColorModeRgb, 0, kFailErrorKeep, {kMode}},
+        -:  218:      {kColorModeVc, 0, kFailError, {kMode}},
+        -:  219:      {kRecommend, 0, kFailErrorKeep,
+        -:  220:       {kPref1, kPref2, kPref3, kPref4, kPref5, kPref6, kPref7, kPref8, kPref9, kPref10, kPref11,
+        -:  221:        kPref12, kPref13, kPref14, kPref15}},
+        -:  222:      {kMessage, 0, kFailNone, {kSettingFail}},
+        -:  223:      {kThemeColor, -1, kFailError,
+        -:  224:       {kColA1Main, kColA1Sub, kColA2Main, kColA2Sub, kColFootMain, kColFootSub, kColAmbMain,
+        -:  225:        kColAmbSub}},
+        -:  226:      {kBri, -1, kFailError, {kBriA1, kBriAmb, kBriA2, kBriFoot}},
+        -:  227:      {kSettingFb, -1, kFailError, {kFbShifter, kFbHpa, kFbAc, kFbDoor, kFbExwarn}},
+        -:  228:      {kRoomLight, 0, kFailNone,
+        -:  229:       {kRoom2ndL, kRoom2ndR, kRoomFrL, kRoomFrR, kRoom3rdCtr, kRoom2ndCtr, kRoom3rdL,
+        -:  230:        kRoom3rdR}},
+        -:  231:      {kThemeColorFade, -1, kFailError,
+        -:  232:       {kColA1Main, kColA1Sub, kColA2Main, kColA2Sub, kColFootMain, kColFootSub, kColAmbMain,
+        -:  233:        kColAmbSub, kFadeA1Main, kFadeA1Sub, kFadeA2Main, kFadeA2Sub, kFadeFootMain,
+        -:  234:        kFadeFootSub, kFadeAmbMain, kFadeAmbSub}},
+        -:  235:      {kThemeColorColorMode, -1, kFailInitial,
+        -:  236:       {kColA1Main, kColA1Sub, kColA2Main, kColA2Sub, kColFootMain, kColFootSub, kColAmbMain,
+        -:  237:        kColAmbSub, kMode}},
+        -:  238:      {kColorModeFade, -1, kFailInitial,
+        -:  239:       {kMode, kFadeA1Main, kFadeA1Sub, kFadeA2Main, kFadeA2Sub, kFadeFootMain, kFadeFootSub,
+        -:  240:        kFadeAmbMain, kFadeAmbSub}},
+       53:  241:  };
+branch  0 taken 1 (fallthrough)
+branch  1 taken 40
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+branch 19 taken 1 (fallthrough)
+branch 20 taken 0 (throw)
+call   21 returned 1
+call   22 returned 1
+branch 23 taken 1 (fallthrough)
+branch 24 taken 0 (throw)
+call   25 returned 1
+call   26 returned 1
+branch 27 taken 1 (fallthrough)
+branch 28 taken 0 (throw)
+call   29 returned 1
+call   30 returned 1
+branch 31 taken 1 (fallthrough)
+branch 32 taken 0 (throw)
+call   33 returned 1
+call   34 returned 1
+branch 35 taken 1 (fallthrough)
+branch 36 taken 0 (throw)
+call   37 returned 1
+call   38 returned 1
+branch 39 taken 1 (fallthrough)
+branch 40 taken 0 (throw)
+call   41 returned 1
+call   42 returned 1
+branch 43 taken 1 (fallthrough)
+branch 44 taken 0 (throw)
+call   45 returned 1
+call   46 returned 1
+branch 47 taken 1 (fallthrough)
+branch 48 taken 0 (throw)
+call   49 returned 1
+call   50 returned 1
+branch 51 taken 1 (fallthrough)
+branch 52 taken 0 (throw)
+call   53 returned 1
+call   54 returned 1
+branch 55 taken 1 (fallthrough)
+branch 56 taken 0 (throw)
+call   57 returned 1
+call   58 returned 1
+call   59 returned 1
+branch 60 taken 12 (fallthrough)
+branch 61 taken 1
+call   62 returned 12
+call   63 returned 1
+call   64 returned 1
+call   65 returned 1
+call   66 returned 1
+call   67 returned 1
+call   68 returned 1
+call   69 returned 1
+call   70 returned 1
+call   71 returned 1
+call   72 returned 1
+call   73 returned 1
+call   74 returned 1
+call   75 never executed
+branch 76 never executed
+branch 77 never executed
+call   78 never executed
+call   79 never executed
+call   80 never executed
+call   81 never executed
+call   82 never executed
+call   83 never executed
+call   84 never executed
+call   85 never executed
+call   86 never executed
+call   87 never executed
+call   88 never executed
+call   89 never executed
+call   90 never executed
+branch 91 never executed
+branch 92 never executed
+call   93 never executed
+       41:  242:  return r;
+        -:  243:}
+        -:  244:
+        -:  245:// Writes. `lights`: refused while ROFMOD_10E1AA18 is not received or
+        -:  246:// reports FAIL_RGB. `failEnds`: ROFMOD_SETTING_FAIL ends the request.
+        -:  247:enum Range { kWhole, kPerElement };
+        -:  248:struct Writer {
+        -:  249:  int32_t propId;
+        -:  250:  bool lights;
+        -:  251:  bool failEnds;
+        -:  252:  Range range;
+        -:  253:  std::vector<int> sigs;
+        -:  254:};
+function _ZN5honda3oem7modules12_GLOBAL__N_17writersEv called 25 returned 100% blocks executed 47%
+       25:  255:const std::vector<Writer> &writers() {
+        -:  256:  static const std::vector<Writer> w = {
+        -:  257:      {kColorMode, true, true, kWhole, {kMode}},
+        -:  258:      {kColorModeVc, true, false, kWhole, {kMode}},
+        -:  259:      {kRecommend, true, true, kWhole,
+        -:  260:       {kPref1, kPref2, kPref3, kPref4, kPref5, kPref6, kPref7, kPref8, kPref9, kPref10, kPref11,
+        -:  261:        kPref12, kPref13, kPref14, kPref15}},
+        -:  262:      {kFactoryReset, true, false, kWhole, {kReset}},
+        -:  263:      {kPersonalSet, true, false, kWhole,
+        -:  264:       {kMode,        kColA1Main,   kPref1,       kPref2,       kPref3,      kPref4,
+        -:  265:        kPref5,       kPref6,       kPref7,       kPref8,       kPref9,      kPref10,
+        -:  266:        kBriA1,       kBriAmb,      kPref11,      kPref12,      kPref13,     kPref14,
+        -:  267:        kPref15,      kBriA2,       kBriFoot,     kColA1Sub,    kColA2Main,  kColA2Sub,
+        -:  268:        kColFootMain, kColFootSub,  kColAmbMain,  kColAmbSub,   kFbShifter,  kFbHpa,
+        -:  269:        kFbAc,        kFbDoor,      kFbExwarn,    kFadeA1Sub,   kFadeA1Main, kFadeA2Sub,
+        -:  270:        kFadeA2Main,  kFadeAmbSub,  kFadeAmbMain, kFadeFootSub, kFadeFootMain}},
+        -:  271:      {kThemeColorSet, false, true, kWhole,
+        -:  272:       {kColA1Main, kColA1Sub, kColA2Main, kColA2Sub, kColFootMain, kColFootSub, kColAmbMain,
+        -:  273:        kColAmbSub}},
+        -:  274:      {kBriSet, false, true, kWhole, {kBriA1, kBriAmb, kBriA2, kBriFoot}},
+        -:  275:      {kSettingFbSet, false, true, kWhole, {kFbShifter, kFbHpa, kFbAc, kFbDoor, kFbExwarn}},
+        -:  276:      {kBriVolSet, false, true, kWhole, {}},
+        -:  277:      {kDrowsinessSet, false, false, kWhole, {kDrowsiness}},
+        -:  278:      {kRoomLightSet, false, false, kWhole,
+        -:  279:       {kRoom2ndL, kRoom2ndR, kRoomFrL, kRoomFrR, kRoom3rdCtr, kRoom2ndCtr, kRoom3rdL,
+        -:  280:        kRoom3rdR}},
+        -:  281:      {kThemeColorFadeSet, false, true, kPerElement,
+        -:  282:       {kColA1Main, kColA1Sub, kColA2Main, kColA2Sub, kColFootMain, kColFootSub, kColAmbMain,
+        -:  283:        kColAmbSub, kFadeA1Main, kFadeA1Sub, kFadeA2Main, kFadeA2Sub, kFadeFootMain,
+        -:  284:        kFadeFootSub, kFadeAmbMain, kFadeAmbSub}},
+        -:  285:      {kThemeColorColorMode, false, true, kWhole,
+        -:  286:       {kColA1Main, kColA1Sub, kColA2Main, kColA2Sub, kColFootMain, kColFootSub, kColAmbMain,
+        -:  287:        kColAmbSub, kMode}},
+        -:  288:      {kColorModeFade, false, true, kWhole,
+        -:  289:       {kMode, kFadeA1Main, kFadeA1Sub, kFadeA2Main, kFadeA2Sub, kFadeFootMain, kFadeFootSub,
+        -:  290:        kFadeAmbMain, kFadeAmbSub}},
+       39:  291:  };
+branch  0 taken 1 (fallthrough)
+branch  1 taken 24
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+branch 19 taken 1 (fallthrough)
+branch 20 taken 0 (throw)
+call   21 returned 1
+call   22 returned 1
+branch 23 taken 1 (fallthrough)
+branch 24 taken 0 (throw)
+call   25 returned 1
+call   26 returned 1
+branch 27 taken 1 (fallthrough)
+branch 28 taken 0 (throw)
+call   29 returned 1
+call   30 returned 1
+branch 31 taken 1 (fallthrough)
+branch 32 taken 0 (throw)
+call   33 returned 1
+call   34 returned 1
+branch 35 taken 1 (fallthrough)
+branch 36 taken 0 (throw)
+call   37 returned 1
+call   38 returned 1
+call   39 returned 1
+branch 40 taken 1 (fallthrough)
+branch 41 taken 0 (throw)
+call   42 returned 1
+call   43 returned 1
+branch 44 taken 1 (fallthrough)
+branch 45 taken 0 (throw)
+call   46 returned 1
+call   47 returned 1
+branch 48 taken 1 (fallthrough)
+branch 49 taken 0 (throw)
+call   50 returned 1
+call   51 returned 1
+branch 52 taken 1 (fallthrough)
+branch 53 taken 0 (throw)
+call   54 returned 1
+call   55 returned 1
+branch 56 taken 1 (fallthrough)
+branch 57 taken 0 (throw)
+call   58 returned 1
+call   59 returned 1
+branch 60 taken 1 (fallthrough)
+branch 61 taken 0 (throw)
+call   62 returned 1
+call   63 returned 1
+call   64 returned 1
+branch 65 taken 14 (fallthrough)
+branch 66 taken 1
+call   67 returned 14
+call   68 returned 1
+call   69 returned 1
+call   70 returned 1
+call   71 returned 1
+call   72 returned 1
+call   73 returned 1
+call   74 returned 1
+call   75 returned 1
+call   76 returned 1
+call   77 returned 1
+call   78 returned 1
+call   79 returned 1
+call   80 returned 1
+call   81 never executed
+branch 82 never executed
+branch 83 never executed
+call   84 never executed
+call   85 never executed
+call   86 never executed
+call   87 never executed
+call   88 never executed
+call   89 never executed
+call   90 never executed
+call   91 never executed
+call   92 never executed
+call   93 never executed
+call   94 never executed
+call   95 never executed
+call   96 never executed
+call   97 never executed
+branch 98 never executed
+branch 99 never executed
+call   100 never executed
+       25:  292:  return w;
+        -:  293:}
+        -:  294:
+function _ZN5honda3oem7modules12_GLOBAL__N_18writerOfEi called 13 returned 100% blocks executed 100%
+       13:  295:int writerOf(int32_t propId) {
+       13:  296:  const std::vector<Writer> &w = writers();
+call    0 returned 13
+       84:  297:  for (std::size_t i = 0; i < w.size(); ++i) {
+call    0 returned 84
+branch  1 taken 83
+branch  2 taken 1 (fallthrough)
+       83:  298:    if (w[i].propId == propId) return static_cast<int>(i);
+call    0 returned 83
+branch  1 taken 12 (fallthrough)
+branch  2 taken 71
+        -:  299:  }
+        1:  300:  return -1;
+        -:  301:}
+        -:  302:
+        -:  303:struct Request {
+        -:  304:  bool active = false;
+        -:  305:  int frame = 0;
+        -:  306:  uint64_t drives = 0;  // the signals it sets
+        -:  307:  uint64_t awaits = 0;  // the signals that must come back as set
+        -:  308:  bool changed = false;
+        -:  309:  bool failEnds = false;
+        -:  310:  uint32_t gen = 0;
+        -:  311:};
+        -:  312:
+        -:  313:constexpr int kWriterCount = 14;
+        -:  314:
+        -:  315:struct Unit {
+        -:  316:  HondaIntLightModule *owner = nullptr;
+        -:  317:  int32_t rx[kInputCount];
+        -:  318:  int32_t tx[kSigCount] = {};  // wire values
+        -:  319:  bool received[2] = {false, false};
+        -:  320:  bool lost[2] = {false, false};
+        -:  321:  uint32_t lossGen[2] = {0U, 0U};
+        -:  322:  bool settingFailRose = false;
+        -:  323:  int32_t autoJudge = 0;
+        -:  324:  int32_t autoJudgeRx = kUnknown;
+        -:  325:  Request req[kWriterCount];
+        -:  326:  std::vector<std::vector<int32_t>> shown;
+        -:  327:  std::vector<int> shownStatus;
+        -:  328:  int32_t shownFail = -1;
+function _ZN5honda3oem7modules12_GLOBAL__N_14UnitC2Ev called 17 returned 100% blocks executed 76%
+       17:  329:  Unit() {
+call    0 returned 17
+call    1 returned 17
+      884:  330:    for (int32_t &v : rx) v = kUnknown;
+branch  0 taken 867
+branch  1 taken 17 (fallthrough)
+       17:  331:    shown.resize(readers().size());
+call    0 returned 17
+branch  1 taken 17 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 17
+call    4 returned 17
+branch  5 taken 17 (fallthrough)
+branch  6 taken 0 (throw)
+       17:  332:    shownStatus.assign(readers().size(), -1);
+call    0 returned 17
+branch  1 taken 17 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 17
+call    4 returned 17
+branch  5 taken 17 (fallthrough)
+branch  6 taken 0 (throw)
+       17:  333:  }
+call    0 never executed
+call    1 never executed
+        -:  334:};
+        -:  335:
+        -:  336:std::mutex gLightMutex;
+        -:  337:Unit gUnit;
+        -:  338:
+function _ZN5honda3oem7modules12_GLOBAL__N_15knownEi called 2087 returned 100% blocks executed 100%
+     2087:  339:bool known(int32_t v) { return v != kUnknown; }
+        -:  340:
+function _ZN5honda3oem7modules12_GLOBAL__N_16encodeEii called 30 returned 100% blocks executed 83%
+      30*:  341:int32_t encode(int s, int32_t v) { return inverted(s) ? 1 - v : v; }
+call    0 returned 30
+branch  1 taken 0 (fallthrough)
+branch  2 taken 30
+        -:  342:
+function _ZN5honda3oem7modules12_GLOBAL__N_16drivenERKNS2_4UnitE called 48 returned 100% blocks executed 100%
+       48:  343:uint64_t driven(const Unit &u) {
+       48:  344:  uint64_t m = 0;
+      720:  345:  for (const Request &r : u.req) {
+branch  0 taken 672
+branch  1 taken 48 (fallthrough)
+      672:  346:    if (r.active) m |= r.drives;
+branch  0 taken 8 (fallthrough)
+branch  1 taken 664
+        -:  347:  }
+       48:  348:  return m;
+        -:  349:}
+        -:  350:
+        -:  351:// A signal no request drives: the echo of the received value, 0 for the
+        -:  352:// rest.
+function _ZN5honda3oem7modules12_GLOBAL__N_19idleValueERKNS2_4UnitEi called 2439 returned 100% blocks executed 100%
+     2439:  353:int32_t idleValue(const Unit &u, int s) {
+     2439:  354:  if (s == kDrowsiness) return u.tx[s];
+branch  0 taken 43 (fallthrough)
+branch  1 taken 2396
+     2396:  355:  if (s < kEchoCount && known(u.rx[s])) return encode(s, u.rx[s]);
+branch  0 taken 1753 (fallthrough)
+branch  1 taken 643
+call    2 returned 1753
+branch  3 taken 12 (fallthrough)
+branch  4 taken 1741
+branch  5 taken 12 (fallthrough)
+branch  6 taken 2384
+call    7 returned 12
+     2384:  356:  return 0;
+        -:  357:}
+        -:  358:
+function _ZN5honda3oem7modules12_GLOBAL__N_111refreshIdleERNS2_4UnitE called 43 returned 100% blocks executed 100%
+       43:  359:void refreshIdle(Unit &u) {
+       43:  360:  const uint64_t busy = driven(u);
+call    0 returned 43
+       43:  361:  bool flag = false;
+      645:  362:  for (const Request &r : u.req) {
+branch  0 taken 602
+branch  1 taken 43 (fallthrough)
+      602:  363:    flag = flag || (r.active && r.frame == 0);
+branch  0 taken 566 (fallthrough)
+branch  1 taken 36
+branch  2 taken 4 (fallthrough)
+branch  3 taken 562
+branch  4 taken 4 (fallthrough)
+branch  5 taken 0
+        -:  364:  }
+     2537:  365:  for (int s = 0; s < kSigCount; ++s) {
+branch  0 taken 2494
+branch  1 taken 43 (fallthrough)
+     2494:  366:    if (s == kChangeFlag) {
+branch  0 taken 43 (fallthrough)
+branch  1 taken 2451
+       43:  367:      u.tx[s] = flag ? 1 : 0;
+branch  0 taken 4 (fallthrough)
+branch  1 taken 39
+     2451:  368:    } else if ((busy & bit(s)) == 0U) {
+call    0 returned 2451
+branch  1 taken 2439 (fallthrough)
+branch  2 taken 12
+     2439:  369:      u.tx[s] = idleValue(u, s);
+call    0 returned 2439
+        -:  370:    }
+        -:  371:  }
+       43:  372:}
+        -:  373:
+function _ZN5honda3oem7modules12_GLOBAL__N_110frameBytesERKNS2_4UnitEi called 38 returned 100% blocks executed 81%
+       38:  374:std::vector<uint8_t> frameBytes(const Unit &u, int frame) {
+       38:  375:  std::vector<uint8_t> data(frame == 0 ? 24U : 8U, 0U);
+call    0 returned 38
+branch  1 taken 22 (fallthrough)
+branch  2 taken 16
+call    3 returned 38
+branch  4 taken 38 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 38
+     2242:  376:  for (int s = 0; s < kSigCount; ++s) {
+branch  0 taken 2204
+branch  1 taken 38 (fallthrough)
+     2204:  377:    const SigDef &d = kSigs[s];
+     2204:  378:    if (d.frame == frame) {
+branch  0 taken 1228 (fallthrough)
+branch  1 taken 976
+     1228:  379:      data[d.byte] = static_cast<uint8_t>(data[d.byte] | ((u.tx[s] & maxOf(s)) << d.lo));
+call    0 returned 1228
+call    1 returned 1228
+call    2 returned 1228
+        -:  380:    }
+        -:  381:  }
+       38:  382:  return data;
+        -:  383:}
+        -:  384:
+function _ZN5honda3oem7modules12_GLOBAL__N_19rowValuesERKNS2_4UnitE called 61 returned 100% blocks executed 79%
+       61:  385:std::vector<int32_t> rowValues(const Unit &u) {
+       61:  386:  std::vector<int32_t> v(kRowCount, 0);
+call    0 returned 61
+call    1 returned 61
+branch  2 taken 61 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 61
+     3172:  387:  for (int s = 0; s < kInputCount; ++s) v[s] = u.rx[s];
+call    0 returned 3111
+branch  1 taken 3111
+branch  2 taken 61 (fallthrough)
+       61:  388:  v[kAutoJudgeRow] = u.autoJudgeRx;
+call    0 returned 61
+     3599:  389:  for (int s = 0; s < kSigCount; ++s) v[kTxRow + s] = u.tx[s];
+call    0 returned 3538
+branch  1 taken 3538
+branch  2 taken 61 (fallthrough)
+       61:  390:  return v;
+        -:  391:}
+        -:  392:
+function _ZN5honda3oem7modules12_GLOBAL__N_17matchedERKNS2_4UnitERKNS2_7RequestE called 5 returned 100% blocks executed 88%
+        5:  393:bool matched(const Unit &u, const Request &r) {
+        5:  394:  if (r.awaits == 0U || !r.changed) return false;
+branch  0 taken 4 (fallthrough)
+branch  1 taken 1
+branch  2 taken 3 (fallthrough)
+branch  3 taken 1
+       52:  395:  for (int s = 0; s < kInputCount; ++s) {
+branch  0 taken 51
+branch  1 taken 1 (fallthrough)
+      51*:  396:    if ((r.awaits & bit(s)) != 0U && encode(s, u.rx[s]) != u.tx[s]) return false;
+call    0 returned 51
+branch  1 taken 8 (fallthrough)
+branch  2 taken 43
+call    3 returned 8
+branch  4 taken 0 (fallthrough)
+branch  5 taken 8
+branch  6 taken 0 (fallthrough)
+branch  7 taken 51
+        -:  397:  }
+        1:  398:  return true;
+        -:  399:}
+        -:  400:
+        -:  401:}  // namespace
+        -:  402:
+function _ZN5honda3oem7modules19HondaIntLightModule15isIntLightInputEi called 29 returned 100% blocks executed 100%
+       29:  403:bool HondaIntLightModule::isIntLightInput(int32_t propId) {
+       29:  404:  return propId >= kFirstInput && propId < kFirstInput + kInputCount;
+branch  0 taken 20 (fallthrough)
+branch  1 taken 9
+branch  2 taken 15 (fallthrough)
+branch  3 taken 5
+        -:  405:}
+        -:  406:
+function _ZN5honda3oem7modules19HondaIntLightModule15intLightCreatedEv called 16 returned 100% blocks executed 80%
+       16:  407:void HondaIntLightModule::intLightCreated() {
+        -:  408:  {
+       16:  409:    std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+       16:  410:    gUnit = Unit{};
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 16
+call    4 returned 16
+       16:  411:    gUnit.owner = this;
+       16:  412:  }
+call    0 returned 16
+call    1 never executed
+       16:  413:  intLightCycle();
+call    0 returned 16
+       16:  414:}
+        -:  415:
+function _ZN5honda3oem7modules19HondaIntLightModule17intLightDestroyedEv called 23 returned 100% blocks executed 100%
+       23:  416:void HondaIntLightModule::intLightDestroyed() {
+       23:  417:  std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 returned 23
+branch  1 taken 23 (fallthrough)
+branch  2 taken 0 (throw)
+       23:  418:  if (gUnit.owner == this) {
+branch  0 taken 16 (fallthrough)
+branch  1 taken 7
+       16:  419:    gUnit.owner = nullptr;
+        -:  420:  }
+       23:  421:}
+call    0 returned 23
+        -:  422:
+function _ZN5honda3oem7modules19HondaIntLightModule13intLightCycleEv called 16 returned 100% blocks executed 64%
+       16:  423:void HondaIntLightModule::intLightCycle() {
+        -:  424:  {
+       16:  425:    std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+       16:  426:    if (gUnit.owner != this) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 16
+    #####:  427:      return;  // GCOVR_EXCL_LINE: a cycle popped as the module goes away
+        -:  428:    }
+       16:  429:    sendLightFrame(0);
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+       16:  430:    sendLightFrame(1);
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+       16:  431:  }
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0
+call    3 never executed
+function _ZZN5honda3oem7modules19HondaIntLightModule13intLightCycleEvENKUlvE_clEv called 0 returned 0% blocks executed 0%
+      16*:  432:  scheduleKeyed(1, kCycleMs, [this] { intLightCycle(); });
+call    0 returned 16
+call    1 returned 16
+branch  2 taken 16 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 16
+call    5 never executed
+call    6 never executed
+        -:  433:}
+        -:  434:
+function _ZN5honda3oem7modules19HondaIntLightModule14sendLightFrameEi called 38 returned 100% blocks executed 77%
+       38:  435:void HondaIntLightModule::sendLightFrame(int frame) {
+       38:  436:  Unit &u = gUnit;
+       38:  437:  refreshIdle(u);
+call    0 returned 38
+       38:  438:  (void)transmitFrameBytes(frame == 0 ? kRoofTx : kRoomTx, frameBytes(u, frame));
+call    0 returned 38
+branch  1 taken 38 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 22 (fallthrough)
+branch  4 taken 16
+call    5 returned 38
+branch  6 taken 38 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 38
+call    9 never executed
+       38:  439:  const std::vector<int32_t> rows = rowValues(u);
+call    0 returned 38
+branch  1 taken 38 (fallthrough)
+branch  2 taken 0 (throw)
+     2242:  440:  for (int s = 0; s < kSigCount; ++s) {
+branch  0 taken 2204
+branch  1 taken 38 (fallthrough)
+     2204:  441:    if (kSigs[s].frame == frame) {
+branch  0 taken 1228 (fallthrough)
+branch  1 taken 976
+     1228:  442:      logSpecOutputs(logBinding(), 0, rows, kTxRow + s);
+call    0 returned 1228
+branch  1 taken 1228 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1228
+branch  4 taken 1228 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  443:    }
+        -:  444:  }
+       38:  445:}
+call    0 returned 38
+call    1 never executed
+        -:  446:
+function _ZN5honda3oem7modules19HondaIntLightModule17takeIntLightInputERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 20 returned 100% blocks executed 69%
+       20:  447:bool HondaIntLightModule::takeIntLightInput(const VehiclePropValue &value) {
+       20:  448:  if (value.prop == kAutoJudge) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 17
+        -:  449:    {
+        3:  450:      std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  451:      Unit &u = gUnit;
+       3*:  452:      u.autoJudgeRx = value.value.int32Values.empty() ? kUnknown : value.value.int32Values[0];
+call    0 returned 3
+branch  1 taken 0 (fallthrough)
+branch  2 taken 3
+call    3 returned 3
+        3:  453:      logSpecOutputs(logBinding(), 0, rowValues(u), kAutoJudgeRow);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 3
+branch  4 taken 3 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 3
+branch  7 taken 3 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 3
+call   10 never executed
+        3:  454:      if (u.autoJudge == 1 || u.autoJudgeRx != 1) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 1
+        2:  455:        return true;
+        -:  456:      }
+        1:  457:      u.autoJudge = 1;
+        3:  458:    }
+call    0 returned 3
+branch  1 taken 1 (fallthrough)
+branch  2 taken 2
+call    3 never executed
+        1:  459:    VehiclePropValue v{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  460:    v.prop = kAutoJudge;
+        1:  461:    v.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  462:    v.status = statusFor(PropStatus::AVAILABLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  463:    (void)writeAndNotify(v);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  464:    return true;
+        1:  465:  }
+call    0 returned 1
+call    1 never executed
+       17:  466:  if (!isIntLightInput(value.prop)) {
+call    0 returned 17
+branch  1 taken 2 (fallthrough)
+branch  2 taken 15
+        2:  467:    return false;
+        -:  468:  }
+       15:  469:  const int s = value.prop - kFirstInput;
+       15:  470:  const int frame = kSigs[s].frame;
+       15:  471:  bool back = false;
+       15:  472:  uint32_t gen = 0U;
+        -:  473:  {
+       15:  474:    std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 returned 15
+branch  1 taken 15 (fallthrough)
+branch  2 taken 0 (throw)
+       15:  475:    Unit &u = gUnit;
+       15:  476:    const int32_t was = u.rx[s];
+      15*:  477:    u.rx[s] = value.value.int32Values.empty() ? kUnknown : value.value.int32Values[0];
+call    0 returned 15
+branch  1 taken 0 (fallthrough)
+branch  2 taken 15
+call    3 returned 15
+       15:  478:    if (u.rx[s] != was) {
+branch  0 taken 15 (fallthrough)
+branch  1 taken 0
+      225:  479:      for (Request &r : u.req) {
+branch  0 taken 210
+branch  1 taken 15 (fallthrough)
+      210:  480:        if (r.active && (r.awaits & bit(s)) != 0U) r.changed = true;
+branch  0 taken 8 (fallthrough)
+branch  1 taken 202
+call    2 returned 8
+branch  3 taken 8 (fallthrough)
+branch  4 taken 0
+branch  5 taken 8 (fallthrough)
+branch  6 taken 202
+        -:  481:      }
+        -:  482:    }
+      15*:  483:    if (s == kSettingFail && u.rx[s] == 1 && was != 1) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 15
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+    #####:  484:      u.settingFailRose = true;
+        -:  485:    }
+      15*:  486:    back = frame == 0 && u.lost[0];
+branch  0 taken 15 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 15
+       15:  487:    u.received[frame] = true;
+       15:  488:    u.lost[frame] = false;
+       15:  489:    gen = ++u.lossGen[frame];
+       15:  490:    logSpecOutputs(logBinding(), 0, rowValues(u), s);
+call    0 returned 15
+branch  1 taken 15 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 15
+branch  4 taken 15 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 15
+branch  7 taken 15 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 15
+call   10 never executed
+       15:  491:  }
+call    0 returned 15
+call    1 never executed
+       15:  492:  if (back) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 15
+    #####:  493:    emitSpecLog("Connected ROFMOD_10E1AA18");
+call    0 never executed
+        -:  494:  }
+function _ZZN5honda3oem7modules19HondaIntLightModule17takeIntLightInputERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE_clEv called 0 returned 0% blocks executed 0%
+      15*:  495:  scheduleKeyed(int64_t{2} + frame, kLossMs, [this, frame, gen] { intLightLost(frame, gen); });
+call    0 returned 15
+call    1 returned 15
+branch  2 taken 15 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 15
+call    5 never executed
+call    6 never executed
+call    7 never executed
+function _ZZN5honda3oem7modules19HondaIntLightModule17takeIntLightInputERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE0_clEv called 1 returned 100% blocks executed 100%
+       16:  496:  scheduleKeyed(4, kSettleMs, [this] { publishIntLight(); });
+call    0 returned 15
+call    1 returned 15
+branch  2 taken 15 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 15
+call    5 never executed
+call    6 returned 1
+       15:  497:  return true;
+        -:  498:}
+        -:  499:
+function _ZN5honda3oem7modules19HondaIntLightModule12intLightLostEij called 0 returned 0% blocks executed 0%
+    #####:  500:void HondaIntLightModule::intLightLost(int frame, uint32_t gen) {
+        -:  501:  {
+    #####:  502:    std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  503:    if (gUnit.lossGen[frame] != gen) {
+branch  0 never executed
+branch  1 never executed
+    #####:  504:      return;  // GCOVR_EXCL_LINE: received again as the timer fired
+        -:  505:    }
+    #####:  506:    gUnit.lost[frame] = true;
+    #####:  507:  }
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  508:  if (frame == 0) {
+branch  0 never executed
+branch  1 never executed
+    #####:  509:    emitSpecLog("ConnectionFailed ROFMOD_10E1AA18");
+call    0 never executed
+        -:  510:  }
+    #####:  511:  publishIntLight();
+call    0 never executed
+        -:  512:}
+        -:  513:
+function _ZN5honda3oem7modules19HondaIntLightModule10endRequestEi called 1 returned 100% blocks executed 100%
+        1:  514:void HondaIntLightModule::endRequest(int w) {
+        1:  515:  Unit &u = gUnit;
+        1:  516:  Request &r = u.req[w];
+        1:  517:  r.active = false;
+        1:  518:  ++r.gen;
+        1:  519:  sendLightFrame(r.frame);
+call    0 returned 1
+        1:  520:}
+        -:  521:
+function _ZN5honda3oem7modules19HondaIntLightModule15publishIntLightEv called 5 returned 100% blocks executed 83%
+        5:  522:void HondaIntLightModule::publishIntLight() {
+        5:  523:  std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  524:  Unit &u = gUnit;
+       75:  525:  for (int w = 0; w < kWriterCount; ++w) {
+branch  0 taken 70
+branch  1 taken 5 (fallthrough)
+       70:  526:    Request &r = u.req[w];
+      70*:  527:    if (r.active && (matched(u, r) || (u.settingFailRose && r.failEnds))) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 65
+call    2 returned 5
+branch  3 taken 4 (fallthrough)
+branch  4 taken 1
+branch  5 taken 0 (fallthrough)
+branch  6 taken 4
+branch  7 never executed
+branch  8 never executed
+branch  9 taken 1 (fallthrough)
+branch 10 taken 69
+        1:  528:      endRequest(w);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  529:    }
+        -:  530:  }
+        5:  531:  u.settingFailRose = false;
+        5:  532:  const uint64_t busy = driven(u);
+call    0 returned 5
+        5:  533:  const bool fail = u.rx[kFailRgb] == 1;
+        5:  534:  const std::vector<Reader> &rd = readers();
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+       65:  535:  for (std::size_t t = 0; t < rd.size(); ++t) {
+call    0 returned 65
+branch  1 taken 60
+branch  2 taken 5 (fallthrough)
+       60:  536:    const Reader &reader = rd[t];
+call    0 returned 60
+       60:  537:    bool held = false;
+      450:  538:    for (int s : reader.sigs) {
+call    0 returned 60
+call    1 returned 60
+call    2 returned 390
+call    3 returned 450
+branch  4 taken 390
+branch  5 taken 60 (fallthrough)
+      390:  539:      held = held || (busy & bit(s)) != 0U;
+branch  0 taken 349 (fallthrough)
+branch  1 taken 41
+call    2 returned 349
+branch  3 taken 9 (fallthrough)
+branch  4 taken 340
+call    5 returned 390
+        -:  540:    }
+       60:  541:    std::vector<int32_t> next = u.shown[t];
+call    0 returned 60
+call    1 returned 60
+branch  2 taken 60 (fallthrough)
+branch  3 taken 0 (throw)
+       60:  542:    if (!held) {
+branch  0 taken 51 (fallthrough)
+branch  1 taken 9
+      51*:  543:      const bool initial = reader.onFail == kFailInitial && (fail || u.lost[0]);
+branch  0 taken 7 (fallthrough)
+branch  1 taken 44
+branch  2 taken 7 (fallthrough)
+branch  3 taken 0
+branch  4 taken 0 (fallthrough)
+branch  5 taken 7
+      51*:  544:      if (!(reader.onFail == kFailErrorKeep && fail && !next.empty())) {
+branch  0 taken 13 (fallthrough)
+branch  1 taken 38
+branch  2 taken 0 (fallthrough)
+branch  3 taken 13
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 taken 51 (fallthrough)
+branch  8 taken 0
+       51:  545:        next.clear();
+call    0 returned 51
+      383:  546:        for (int s : reader.sigs) {
+call    0 returned 51
+call    1 returned 51
+call    2 returned 332
+call    3 returned 332
+call    4 returned 383
+branch  5 taken 332
+branch  6 taken 51 (fallthrough)
+      332:  547:          next.push_back(!initial && known(u.rx[s]) ? u.rx[s] : reader.initial);
+branch  0 taken 332 (fallthrough)
+branch  1 taken 0
+call    2 returned 332
+branch  3 taken 27 (fallthrough)
+branch  4 taken 305
+call    5 returned 332
+branch  6 taken 332 (fallthrough)
+branch  7 taken 0 (throw)
+        -:  548:        }
+        -:  549:      }
+        -:  550:    }
+       60:  551:    PropStatus status = PropStatus::AVAILABLE;
+      60*:  552:    if (fail && (reader.onFail == kFailError || reader.onFail == kFailErrorKeep)) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 60
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+    #####:  553:      status = PropStatus::ERROR_DEVICE;
+      60*:  554:    } else if (reader.propId == kColorModeVc && u.rx[kBriA1] == 1 && u.rx[kBriAmb] == 1) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 55
+branch  2 taken 0 (fallthrough)
+branch  3 taken 5
+branch  4 never executed
+branch  5 never executed
+    #####:  555:      status = PropStatus::UNAVAILABLE;
+        -:  556:    }
+       60:  557:    if (next.empty() || (next == u.shown[t] && u.shownStatus[t] == static_cast<int>(status))) {
+call    0 returned 60
+branch  1 taken 51 (fallthrough)
+branch  2 taken 9
+call    3 returned 51
+call    4 returned 51
+branch  5 taken 51 (fallthrough)
+branch  6 taken 0 (throw)
+branch  7 taken 9 (fallthrough)
+branch  8 taken 42
+call    9 returned 9
+branch 10 taken 9 (fallthrough)
+branch 11 taken 0
+branch 12 taken 18 (fallthrough)
+branch 13 taken 42
+       18:  558:      continue;
+        -:  559:    }
+       42:  560:    u.shown[t] = next;
+call    0 returned 42
+call    1 returned 42
+branch  2 taken 42 (fallthrough)
+branch  3 taken 0 (throw)
+       42:  561:    u.shownStatus[t] = static_cast<int>(status);
+call    0 returned 42
+       42:  562:    setStatus(reader.propId, 0, status);
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       42:  563:    VehiclePropValue v{};
+call    0 returned 42
+call    1 returned 42
+call    2 returned 42
+call    3 returned 42
+call    4 returned 42
+call    5 returned 42
+       42:  564:    v.prop = reader.propId;
+       42:  565:    v.value.int32Values = next;
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       42:  566:    v.status = statusFor(status);
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       42:  567:    (void)writeAndNotify(v);
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       60:  568:  }
+call    0 returned 42
+call    1 returned 60
+branch  2 taken 42 (fallthrough)
+branch  3 taken 18
+call    4 never executed
+call    5 never executed
+       5*:  569:  const int32_t failRgb = fail || u.lost[0] ? 1 : 0;
+branch  0 taken 5 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 5
+        5:  570:  if (failRgb != u.shownFail && (u.received[0] || u.shownFail == -1)) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 3
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0
+        4:  571:    u.shownFail = failRgb;
+        4:  572:    VehiclePropValue v{};
+call    0 returned 4
+call    1 returned 4
+call    2 returned 4
+call    3 returned 4
+call    4 returned 4
+call    5 returned 4
+        4:  573:    v.prop = kFailRgbProp;
+        4:  574:    v.value.byteValues = {static_cast<uint8_t>(failRgb)};
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  575:    v.status = statusFor(PropStatus::AVAILABLE);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  576:    (void)writeAndNotify(v);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  577:  }
+call    0 returned 4
+call    1 never executed
+        5:  578:}
+call    0 returned 5
+call    1 never executed
+        -:  579:
+function _ZN5honda3oem7modules19HondaIntLightModule15intLightTimeoutEij called 0 returned 0% blocks executed 0%
+    #####:  580:void HondaIntLightModule::intLightTimeout(int w, uint32_t gen) {
+        -:  581:  {
+    #####:  582:    std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  583:    if (!gUnit.req[w].active || gUnit.req[w].gen != gen) {
+branch  0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  584:      return;  // GCOVR_EXCL_LINE: ended or replaced as the timer fired
+        -:  585:    }
+    #####:  586:    endRequest(w);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  587:  }
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+    #####:  588:  publishIntLight();
+call    0 never executed
+        -:  589:}
+        -:  590:
+function _ZN5honda3oem7modules19HondaIntLightModule13intLightWriteERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 13 returned 100% blocks executed 81%
+       13:  591:bool HondaIntLightModule::intLightWrite(const VehiclePropValue &value, StatusCode *result) {
+       13:  592:  const int w = writerOf(value.prop);
+call    0 returned 13
+branch  1 taken 13 (fallthrough)
+branch  2 taken 0 (throw)
+       13:  593:  if (w < 0) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 12
+        1:  594:    return false;
+        -:  595:  }
+       12:  596:  const Writer &writer = writers()[w];
+call    0 returned 12
+branch  1 taken 12 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 12
+       12:  597:  const std::vector<int32_t> &in = value.value.int32Values;
+       12:  598:  std::vector<int> sigs = writer.sigs;
+call    0 returned 12
+branch  1 taken 12 (fallthrough)
+branch  2 taken 0 (throw)
+       12:  599:  std::vector<int32_t> want = in;
+call    0 returned 12
+branch  1 taken 12 (fallthrough)
+branch  2 taken 0 (throw)
+       12:  600:  if (value.prop == kBriVolSet) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 8
+        4:  601:    if (in.size() != 2U || in[0] < 0 || in[0] > 5 || (in[0] != 0 && in[1] != 1 && in[1] != 2)) {
+call    0 returned 4
+branch  1 taken 3 (fallthrough)
+branch  2 taken 1
+call    3 returned 3
+branch  4 taken 3 (fallthrough)
+branch  5 taken 0
+call    6 returned 3
+branch  7 taken 3 (fallthrough)
+branch  8 taken 0
+call    9 returned 3
+branch 10 taken 3 (fallthrough)
+branch 11 taken 0
+call   12 returned 3
+branch 13 taken 1 (fallthrough)
+branch 14 taken 2
+call   15 returned 1
+branch 16 taken 1 (fallthrough)
+branch 17 taken 0
+branch 18 taken 2 (fallthrough)
+branch 19 taken 2
+        2:  602:      *result = StatusCode::INVALID_ARG;
+        2:  603:      return true;
+        -:  604:    }
+        2:  605:    if (in[0] == 0) {
+call    0 returned 2
+branch  1 taken 0 (fallthrough)
+branch  2 taken 2
+    #####:  606:      *result = StatusCode::OK;
+    #####:  607:      return true;
+        -:  608:    }
+        8:  609:  } else if (in.size() != sigs.size()) {
+call    0 returned 8
+call    1 returned 8
+branch  2 taken 1 (fallthrough)
+branch  3 taken 7
+        1:  610:    *result = StatusCode::INVALID_ARG;
+        1:  611:    return true;
+        -:  612:  }
+        9:  613:  uint32_t gen = 0U;
+        9:  614:  int32_t timeout = kRequestMs;
+        -:  615:  {
+        9:  616:    std::lock_guard<std::mutex> lock(gLightMutex);
+call    0 returned 9
+branch  1 taken 9 (fallthrough)
+branch  2 taken 0 (throw)
+        9:  617:    Unit &u = gUnit;
+        9:  618:    if (writer.lights && (!u.received[0] || u.lost[0] || u.rx[kFailRgb] == 1)) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 4
+branch  2 taken 4 (fallthrough)
+branch  3 taken 1
+branch  4 taken 4 (fallthrough)
+branch  5 taken 0
+branch  6 taken 1 (fallthrough)
+branch  7 taken 3
+        2:  619:      *result = StatusCode::NOT_AVAILABLE;
+        2:  620:      return true;
+        -:  621:    }
+        7:  622:    if (value.prop == kBriVolSet) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 5
+        -:  623:      static constexpr int kZone[4] = {kBriA1, kBriAmb, kBriA2, kBriFoot};
+        -:  624:      static constexpr int kVol[4] = {kVolA1, kVolAmb, kVolA2, kVolFoot};
+        2:  625:      std::vector<int> zones;
+call    0 returned 2
+        2:  626:      if (in[0] == 5) {
+call    0 returned 2
+branch  1 taken 0 (fallthrough)
+branch  2 taken 2
+    #####:  627:        zones = {0, 2};
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  628:      } else {
+        2:  629:        zones = {in[0] - 1};
+call    0 returned 2
+call    1 returned 2
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  630:      }
+        2:  631:      sigs.clear();
+call    0 returned 2
+        2:  632:      want.clear();
+call    0 returned 2
+        3:  633:      for (int z : zones) {
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+call    3 returned 1
+call    4 returned 3
+branch  5 taken 2
+branch  6 taken 1 (fallthrough)
+        2:  634:        const int32_t ref = u.rx[kZone[z]];
+        2:  635:        if (!known(ref)) {
+call    0 returned 2
+branch  1 taken 1 (fallthrough)
+branch  2 taken 1
+        1:  636:          *result = StatusCode::NOT_AVAILABLE;
+        1:  637:          return true;
+        -:  638:        }
+       1*:  639:        const int32_t step = ref + (in[1] == 1 ? 1 : -1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+        1:  640:        if (step < 1 || step > 11) {  // 1: 0 (OFF) .. 0xB: 10 (MAX)
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 1
+    #####:  641:          *result = StatusCode::INVALID_ARG;
+    #####:  642:          return true;
+        -:  643:        }
+        1:  644:        sigs.push_back(kZone[z]);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  645:        want.push_back(step);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  646:        sigs.push_back(kVol[z]);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  647:        want.push_back(in[1]);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  648:      }
+        2:  649:    } else {
+call    0 returned 2
+branch  1 taken 1 (fallthrough)
+branch  2 taken 1
+call    3 never executed
+       5*:  650:      if (value.prop == kBriSet && u.req[writerOf(kBriVolSet)].active) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 5
+call    2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 taken 0 (fallthrough)
+branch  8 taken 5
+    #####:  651:        *result = StatusCode::TRY_AGAIN;
+    #####:  652:        return true;
+        -:  653:      }
+        5:  654:      std::vector<int> keep;
+call    0 returned 5
+        5:  655:      std::vector<int32_t> keepWant;
+call    0 returned 5
+       17:  656:      for (std::size_t i = 0; i < sigs.size(); ++i) {
+call    0 returned 17
+branch  1 taken 12
+branch  2 taken 5 (fallthrough)
+      12*:  657:        if (want[i] >= 0 && want[i] <= maxOf(sigs[i])) {
+call    0 returned 12
+branch  1 taken 12 (fallthrough)
+branch  2 taken 0
+call    3 returned 12
+call    4 returned 12
+call    5 returned 12
+branch  6 taken 12 (fallthrough)
+branch  7 taken 0
+branch  8 taken 12 (fallthrough)
+branch  9 taken 0
+       12:  658:          keep.push_back(sigs[i]);
+call    0 returned 12
+call    1 returned 12
+branch  2 taken 12 (fallthrough)
+branch  3 taken 0 (throw)
+       12:  659:          keepWant.push_back(want[i]);
+call    0 returned 12
+call    1 returned 12
+branch  2 taken 12 (fallthrough)
+branch  3 taken 0 (throw)
+    #####:  660:        } else if (writer.range == kWhole) {
+branch  0 never executed
+branch  1 never executed
+    #####:  661:          *result = StatusCode::INVALID_ARG;
+    #####:  662:          return true;
+        -:  663:        }
+        -:  664:      }
+        5:  665:      if (keep.empty()) {
+call    0 returned 5
+branch  1 taken 0 (fallthrough)
+branch  2 taken 5
+    #####:  666:        *result = StatusCode::INVALID_ARG;
+    #####:  667:        return true;
+        -:  668:      }
+        5:  669:      sigs = keep;
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  670:      want = keepWant;
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  671:    }
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0
+call    3 returned 5
+branch  4 taken 5 (fallthrough)
+branch  5 taken 0
+call    6 never executed
+call    7 never executed
+        6:  672:    bool none = true;
+       20:  673:    for (int32_t v : want) none = none && v == 0;
+call    0 returned 6
+call    1 returned 6
+call    2 returned 14
+branch  3 taken 6 (fallthrough)
+branch  4 taken 8
+branch  5 taken 1 (fallthrough)
+branch  6 taken 5
+call    7 returned 14
+call    8 returned 20
+branch  9 taken 14
+branch 10 taken 6 (fallthrough)
+        6:  674:    if ((value.prop == kFactoryReset || value.prop == kRoomLightSet) && none) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 2
+branch  2 taken 0 (fallthrough)
+branch  3 taken 4
+branch  4 taken 1 (fallthrough)
+branch  5 taken 1
+        1:  675:      *result = StatusCode::OK;
+        1:  676:      return true;
+        -:  677:    }
+        5:  678:    uint64_t drives = 0;
+       18:  679:    for (int s : sigs) drives |= bit(s);
+call    0 returned 5
+call    1 returned 5
+call    2 returned 13
+call    3 returned 13
+call    4 returned 13
+call    5 returned 18
+branch  6 taken 13
+branch  7 taken 5 (fallthrough)
+       75:  680:    for (int o = 0; o < kWriterCount; ++o) {
+branch  0 taken 70
+branch  1 taken 5 (fallthrough)
+      70*:  681:      if (o == w || (u.req[o].active && (u.req[o].drives & drives) != 0U)) {
+branch  0 taken 65 (fallthrough)
+branch  1 taken 5
+branch  2 taken 0 (fallthrough)
+branch  3 taken 65
+branch  4 never executed
+branch  5 never executed
+        5:  682:        u.req[o].active = false;
+        5:  683:        ++u.req[o].gen;
+        -:  684:      }
+        -:  685:    }
+        5:  686:    refreshIdle(u);
+call    0 returned 5
+        5:  687:    Request &r = u.req[w];
+        5:  688:    r.frame = kSigs[sigs[0]].frame;
+call    0 returned 5
+        5:  689:    r.drives = drives;
+        5:  690:    r.awaits = 0;
+        5:  691:    r.changed = false;
+        5:  692:    r.failEnds = writer.failEnds;
+        5:  693:    std::vector<int32_t> rows = rowValues(u);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+       18:  694:    for (std::size_t i = 0; i < sigs.size(); ++i) {
+call    0 returned 18
+branch  1 taken 13
+branch  2 taken 5 (fallthrough)
+       13:  695:      const int s = sigs[i];
+call    0 returned 13
+       13:  696:      u.tx[s] = s < kInputCount ? encode(s, want[i]) : want[i];
+branch  0 taken 10 (fallthrough)
+branch  1 taken 3
+call    2 returned 10
+call    3 returned 10
+call    4 returned 3
+       13:  697:      rows[kTxRow + s] = u.tx[s];
+call    0 returned 13
+      13*:  698:      if (s < kInputCount && !(r.frame == 1 && want[i] == 0)) {
+branch  0 taken 10 (fallthrough)
+branch  1 taken 3
+branch  2 taken 0 (fallthrough)
+branch  3 taken 10
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 taken 10 (fallthrough)
+branch  8 taken 3
+       10:  699:        r.awaits |= bit(s);
+call    0 returned 10
+        -:  700:      }
+        -:  701:    }
+        5:  702:    if (value.prop == kDrowsinessSet) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        1:  703:      r.active = false;
+        -:  704:    } else {
+        4:  705:      r.active = true;
+        4:  706:      gen = ++r.gen;
+        -:  707:    }
+        5:  708:    if (value.prop == kFactoryReset) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        1:  709:      timeout = kResetMs;
+        -:  710:    }
+       18:  711:    for (int s : sigs) {
+call    0 returned 5
+call    1 returned 5
+call    2 returned 13
+call    3 returned 13
+call    4 returned 18
+branch  5 taken 13
+branch  6 taken 5 (fallthrough)
+       13:  712:      logRows(logBinding(), 0, rows, kTxRow + s, kCurrentStatus, false, true);
+call    0 returned 13
+branch  1 taken 13 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 13
+branch  4 taken 13 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  713:    }
+        5:  714:    sendLightFrame(r.frame);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  715:    if (!r.active) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        1:  716:      *result = StatusCode::OK;
+        1:  717:      return true;
+        -:  718:    }
+       10:  719:  }
+call    0 returned 5
+branch  1 taken 4 (fallthrough)
+branch  2 taken 1
+call    3 returned 9
+branch  4 taken 4 (fallthrough)
+branch  5 taken 5
+call    6 never executed
+call    7 never executed
+function _ZZN5honda3oem7modules19HondaIntLightModule13intLightWriteERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeEENKUlvE_clEv called 0 returned 0% blocks executed 0%
+       4*:  720:  scheduleKeyed(int64_t{8} + w, timeout, [this, w, gen] { intLightTimeout(w, gen); });
+call    0 returned 4
+call    1 returned 4
+branch  2 taken 4 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 4
+call    5 never executed
+call    6 never executed
+        4:  721:  publishIntLight();
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  722:  *result = StatusCode::OK;
+        4:  723:  return true;
+       12:  724:}
+call    0 returned 12
+call    1 returned 12
+call    2 never executed
+call    3 never executed
+        -:  725:
+function _ZN5honda3oem7modules19HondaIntLightModule14isIntLightReadEi called 2 returned 100% blocks executed 92%
+        2:  726:bool HondaIntLightModule::isIntLightRead(int32_t propId) {
+       26:  727:  for (const Reader &r : readers()) {
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+call    4 returned 2
+call    5 returned 24
+call    6 returned 24
+call    7 returned 26
+branch  8 taken 24
+branch  9 taken 2 (fallthrough)
+      24*:  728:    if (r.propId == propId) return true;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 24
+        -:  729:  }
+        2:  730:  return propId == kFailRgbProp;
+        -:  731:}
+        -:  732:
+        -:  733:}  // namespace modules
+        -:  734:}  // namespace oem
+        -:  735:}  // namespace honda

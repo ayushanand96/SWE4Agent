@@ -1,0 +1,95 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+cc_library_headers {
+    name: "libhonda_vhal_domain_modules_headers",
+    export_include_dirs: ["include"],
+    vendor: true,
+}
+
+cc_library_static {
+    name: "libhonda_vhal_domain_modules",
+    vendor: true,
+
+    srcs: [
+        "src/*.cpp",
+        "domains/*/*.cpp",
+        "ipc/*.cpp",
+    ],
+
+    export_include_dirs: ["include"],
+
+include_dirs: [
+    // Panasonic base (impl side)
+    "vendor/panasonic/proprietary/vehicle_m/default/impl",
+    "vendor/panasonic/proprietary/vehicle_m/default/impl/vhal_v1_0",
+    "vendor/panasonic/proprietary/vehicle_m/default/impl/vhal_v1_0/common",
+    "vendor/panasonic/proprietary/vehicle_m/default/impl/vhal_v1_0/function",
+    "vendor/panasonic/proprietary/vehicle_m/default/impl/vhal_v1_0/function/system/ipc",
+    "vendor/panasonic/proprietary/vehicle_m/default/impl/vhal_v1_0/function/system/ipc/utils",
+    "vendor/panasonic/proprietary/vehicle_m/default/impl/vhal_v1_0/function/system/ipc/animation_state_machine", 
+    "vendor/panasonic/proprietary/vehicle_m/default/impl/vhal_v1_0/function/system/ipc/state_machine",   
+
+    // Panasonic base (common side)
+    "vendor/panasonic/proprietary/vehicle_m/default/common/ipc/include",
+
+    // DomainManager
+    "vendor/panasonic/proprietary/DomainManager/inc/host",           // ss_power_modes.h
+    "vendor/panasonic/proprietary/DomainManager/client_lib/include", // DomainManagerClient.hpp
+    "vendor/panasonic/proprietary/DomainManager/config/inc",         // config.hpp
+
+    // AOSP AIDL VHAL
+    "hardware/interfaces/automotive/vehicle/aidl/impl/current/hardware/include",
+    "hardware/interfaces/automotive/vehicle/aidl/impl/current/utils/common/include",
+    "hardware/interfaces/automotive/vehicle/aidl/impl/current/default_config/JsonConfigLoader/include",
+
+    // virt::PowerMngrMsg
+    "vendor/panasonic/proprietary/virtualized_power_manager_intervm/inc",
+],
+
+    shared_libs: [
+        "libutils",
+        "liblog",
+        "libbase",
+        "libdomainmanager_client",
+        "com.honda.hardware.automotive.variantcoding-V1-ndk",
+        "libbinder_ndk",
+        // usrcmmd's client library: the VIP commands HondaKeyModule takes
+        // (steering switch GestureJudgementResultNtf, SteeringSwitchResultNtf).
+        "libusrcmm",
+
+  ],
+
+
+    static_libs: [
+        "android.hardware.automotive.vehicle-V4-ndk",
+        "android.hardware.automotive.vehicle.property-V4-ndk",
+        "vendor.panasonic.hardware.automotive.vehicle_m-V2-ndk",
+        "com.honda.hardware.automotive.vehicle-V1-ndk",
+    ],
+
+    header_libs: [
+        "libhardware_headers",
+        "libbinder_headers",
+        "libutils_headers",
+        "libbase_headers",
+        "libmath_headers",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+	"-DPVM_POWER_MODE_TIMER",
+        // HondaKeyModule subscribes to usrcmmd for the steering switch.
+        "-DHONDA_KEY_USRCMM",
+    ],
+}
+
+// signalconf_honda.xml is NOT installed on its own: the VHAL reads exactly one
+// file, /vendor/etc/can/signalconf.xml (OemVehicleXMLParser.h), and never opens a
+// second one. Honda's frames are merged into that file instead — see
+// default/impl/vhal_v1_0/function/system/can/signal-conf/signalconf.xml and
+// scripts/merge_signalconf.py in the generator repo. signalconf/ is kept as the
+// generated input of that merge.

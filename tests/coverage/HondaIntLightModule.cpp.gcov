@@ -1,0 +1,446 @@
+        -:    0:Source:../honda_modules/domains/int_light/HondaIntLightModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaIntLightModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaIntLightModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaIntLightModule.cpp — registration and routing of the INT.LIGHT
+        -:    3: * properties with 26M signals; their behaviour is HondaIntLightUnit.cpp.
+        -:    4: */
+        -:    5:#ifdef LOG_TAG
+        -:    6:#undef LOG_TAG
+        -:    7:#endif
+        -:    8:#define LOG_TAG "HondaIntLightModule"
+        -:    9:
+        -:   10:#include "HondaIntLightModule.h"
+        -:   11:#include "DefaultConfigHondaIntLight.h"
+        -:   12:
+        -:   13:#include <algorithm>
+        -:   14:
+        -:   15:namespace honda {
+        -:   16:namespace oem {
+        -:   17:namespace modules {
+        -:   18:
+        -:   19:namespace {
+        -:   20:
+        -:   21:// Sorted ascending — isManagedProperty() binary-searches this.
+        -:   22:constexpr int32_t kManagedIds[] = {
+        -:   23:    static_cast<int32_t>(0x2140B0B0), // HONDA_LIGHTS_COLORMODE
+        -:   24:    static_cast<int32_t>(0x2140B0BC), // HONDA_LIGHTS_FACTORY_RESET
+        -:   25:    static_cast<int32_t>(0x2140B0C0), // HONDA_LIGHTS_MESSAGE
+        -:   26:    static_cast<int32_t>(0x2140B0C2), // HONDA_LIGHTS_COLORMODE_VC
+        -:   27:    static_cast<int32_t>(0x2140B0C6), // HONDA_LIGHTS_COLORMODE_RGB
+        -:   28:    static_cast<int32_t>(0x2140B0D7), // HONDA_ROFMOD_DRIVEDROWSINESS_SET
+        -:   29:    static_cast<int32_t>(0x2140B0D8), // HONDA_ROFMOD_AUTOJUDGE
+        -:   30:    static_cast<int32_t>(0x2141B0B3), // HONDA_LIGHTS_RECOMMEND_COLOR
+        -:   31:    static_cast<int32_t>(0x2141B0C1), // HONDA_LIGHTS_PERSONAL_SET
+        -:   32:    static_cast<int32_t>(0x2141B0CD), // HONDA_ROFMOD_THEME_COLOR
+        -:   33:    static_cast<int32_t>(0x2141B0CE), // HONDA_ROFMOD_BRI
+        -:   34:    static_cast<int32_t>(0x2141B0CF), // HONDA_ROFMOD_SETTING_FB
+        -:   35:    static_cast<int32_t>(0x2141B0D1), // HONDA_ROFMOD_ROOMLIGHT
+        -:   36:    static_cast<int32_t>(0x2141B0D2), // HONDA_ROFMOD_ROOMLIGHT_SET
+        -:   37:    static_cast<int32_t>(0x2141B0D3), // HONDA_ROFMOD_THEME_COLOR_SET
+        -:   38:    static_cast<int32_t>(0x2141B0D4), // HONDA_ROFMOD_BRI_SET
+        -:   39:    static_cast<int32_t>(0x2141B0D5), // HONDA_ROFMOD_SETTING_FB_SET
+        -:   40:    static_cast<int32_t>(0x2141B0D6), // HONDA_ROFMOD_BRI_VOL_SET
+        -:   41:    static_cast<int32_t>(0x2141B0D9), // HONDA_ROFMOD_THEME_COLOR_FADE
+        -:   42:    static_cast<int32_t>(0x2141B0DA), // HONDA_ROFMOD_THEME_COLOR_FADE_SET
+        -:   43:    static_cast<int32_t>(0x2141B0DB), // HONDA_ROFMOD_THEME_COLOR_COLORMODE
+        -:   44:    static_cast<int32_t>(0x2141B0DC), // HONDA_ROFMOD_COLORMODE_FADE
+        -:   45:    static_cast<int32_t>(0x2170B0C5), // HONDA_LIGHTS_FAIL_RGB
+        -:   46:};
+        -:   47:constexpr std::size_t kManagedIdCount = sizeof(kManagedIds) / sizeof(kManagedIds[0]);
+        -:   48:
+        -:   49:const HondaBinding kBindings[] = {
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:   50:    [] {
+        1:   51:      HondaBinding b;
+call    0 returned 1
+        1:   52:      b.propId = static_cast<int32_t>(0x2140B0B0);
+        1:   53:      b.name = "HONDA_LIGHTS_COLORMODE";
+        1:   54:      b.transport = Transport::CAN_SIGNAL;
+        1:   55:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   56:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   57:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   58:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   59:      return b;
+        -:   60:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE0_clEv called 1 returned 100% blocks executed 100%
+        1:   61:    [] {
+        1:   62:      HondaBinding b;
+call    0 returned 1
+        1:   63:      b.propId = static_cast<int32_t>(0x2140B0BC);
+        1:   64:      b.name = "HONDA_LIGHTS_FACTORY_RESET";
+        1:   65:      b.transport = Transport::CAN_SIGNAL;
+        1:   66:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   67:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   68:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   69:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   70:      return b;
+        -:   71:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE1_clEv called 1 returned 100% blocks executed 100%
+        1:   72:    [] {
+        1:   73:      HondaBinding b;
+call    0 returned 1
+        1:   74:      b.propId = static_cast<int32_t>(0x2140B0C0);
+        1:   75:      b.name = "HONDA_LIGHTS_MESSAGE";
+        1:   76:      b.transport = Transport::CAN_SIGNAL;
+        1:   77:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   78:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   79:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   80:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   81:      return b;
+        -:   82:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE2_clEv called 1 returned 100% blocks executed 100%
+        1:   83:    [] {
+        1:   84:      HondaBinding b;
+call    0 returned 1
+        1:   85:      b.propId = static_cast<int32_t>(0x2140B0C2);
+        1:   86:      b.name = "HONDA_LIGHTS_COLORMODE_VC";
+        1:   87:      b.transport = Transport::CAN_SIGNAL;
+        1:   88:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   89:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   90:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   91:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   92:      return b;
+        -:   93:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE3_clEv called 1 returned 100% blocks executed 100%
+        1:   94:    [] {
+        1:   95:      HondaBinding b;
+call    0 returned 1
+        1:   96:      b.propId = static_cast<int32_t>(0x2140B0C6);
+        1:   97:      b.name = "HONDA_LIGHTS_COLORMODE_RGB";
+        1:   98:      b.transport = Transport::CAN_SIGNAL;
+        1:   99:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  100:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  101:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  102:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  103:      return b;
+        -:  104:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE4_clEv called 1 returned 100% blocks executed 100%
+        1:  105:    [] {
+        1:  106:      HondaBinding b;
+call    0 returned 1
+        1:  107:      b.propId = static_cast<int32_t>(0x2140B0D7);
+        1:  108:      b.name = "HONDA_ROFMOD_DRIVEDROWSINESS_SET";
+        1:  109:      b.transport = Transport::CAN_SIGNAL;
+        1:  110:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  111:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  112:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  113:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  114:      return b;
+        -:  115:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE5_clEv called 1 returned 100% blocks executed 100%
+        1:  116:    [] {
+        1:  117:      HondaBinding b;
+call    0 returned 1
+        1:  118:      b.propId = static_cast<int32_t>(0x2140B0D8);
+        1:  119:      b.name = "HONDA_ROFMOD_AUTOJUDGE";
+        1:  120:      b.transport = Transport::CAN_SIGNAL;
+        1:  121:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  122:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  123:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  124:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  125:      return b;
+        -:  126:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE6_clEv called 1 returned 100% blocks executed 100%
+        1:  127:    [] {
+        1:  128:      HondaBinding b;
+call    0 returned 1
+        1:  129:      b.propId = static_cast<int32_t>(0x2141B0B3);
+        1:  130:      b.name = "HONDA_LIGHTS_RECOMMEND_COLOR";
+        1:  131:      b.transport = Transport::CAN_SIGNAL;
+        1:  132:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  133:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  134:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  135:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  136:      return b;
+        -:  137:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE7_clEv called 1 returned 100% blocks executed 100%
+        1:  138:    [] {
+        1:  139:      HondaBinding b;
+call    0 returned 1
+        1:  140:      b.propId = static_cast<int32_t>(0x2141B0C1);
+        1:  141:      b.name = "HONDA_LIGHTS_PERSONAL_SET";
+        1:  142:      b.transport = Transport::CAN_SIGNAL;
+        1:  143:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  144:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  145:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  146:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  147:      return b;
+        -:  148:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE8_clEv called 1 returned 100% blocks executed 100%
+        1:  149:    [] {
+        1:  150:      HondaBinding b;
+call    0 returned 1
+        1:  151:      b.propId = static_cast<int32_t>(0x2141B0CD);
+        1:  152:      b.name = "HONDA_ROFMOD_THEME_COLOR";
+        1:  153:      b.transport = Transport::CAN_SIGNAL;
+        1:  154:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  155:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  156:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  157:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  158:      return b;
+        -:  159:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE9_clEv called 1 returned 100% blocks executed 100%
+        1:  160:    [] {
+        1:  161:      HondaBinding b;
+call    0 returned 1
+        1:  162:      b.propId = static_cast<int32_t>(0x2141B0CE);
+        1:  163:      b.name = "HONDA_ROFMOD_BRI";
+        1:  164:      b.transport = Transport::CAN_SIGNAL;
+        1:  165:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  166:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  167:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  168:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  169:      return b;
+        -:  170:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE10_clEv called 1 returned 100% blocks executed 100%
+        1:  171:    [] {
+        1:  172:      HondaBinding b;
+call    0 returned 1
+        1:  173:      b.propId = static_cast<int32_t>(0x2141B0CF);
+        1:  174:      b.name = "HONDA_ROFMOD_SETTING_FB";
+        1:  175:      b.transport = Transport::CAN_SIGNAL;
+        1:  176:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  177:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  178:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  179:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  180:      return b;
+        -:  181:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE11_clEv called 1 returned 100% blocks executed 100%
+        1:  182:    [] {
+        1:  183:      HondaBinding b;
+call    0 returned 1
+        1:  184:      b.propId = static_cast<int32_t>(0x2141B0D1);
+        1:  185:      b.name = "HONDA_ROFMOD_ROOMLIGHT";
+        1:  186:      b.transport = Transport::CAN_SIGNAL;
+        1:  187:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  188:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  189:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  190:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  191:      return b;
+        -:  192:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE12_clEv called 1 returned 100% blocks executed 100%
+        1:  193:    [] {
+        1:  194:      HondaBinding b;
+call    0 returned 1
+        1:  195:      b.propId = static_cast<int32_t>(0x2141B0D2);
+        1:  196:      b.name = "HONDA_ROFMOD_ROOMLIGHT_SET";
+        1:  197:      b.transport = Transport::CAN_SIGNAL;
+        1:  198:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  199:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  200:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  201:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  202:      return b;
+        -:  203:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE13_clEv called 1 returned 100% blocks executed 100%
+        1:  204:    [] {
+        1:  205:      HondaBinding b;
+call    0 returned 1
+        1:  206:      b.propId = static_cast<int32_t>(0x2141B0D3);
+        1:  207:      b.name = "HONDA_ROFMOD_THEME_COLOR_SET";
+        1:  208:      b.transport = Transport::CAN_SIGNAL;
+        1:  209:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  210:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  211:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  212:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  213:      return b;
+        -:  214:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE14_clEv called 1 returned 100% blocks executed 100%
+        1:  215:    [] {
+        1:  216:      HondaBinding b;
+call    0 returned 1
+        1:  217:      b.propId = static_cast<int32_t>(0x2141B0D4);
+        1:  218:      b.name = "HONDA_ROFMOD_BRI_SET";
+        1:  219:      b.transport = Transport::CAN_SIGNAL;
+        1:  220:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  221:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  222:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  223:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  224:      return b;
+        -:  225:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE15_clEv called 1 returned 100% blocks executed 100%
+        1:  226:    [] {
+        1:  227:      HondaBinding b;
+call    0 returned 1
+        1:  228:      b.propId = static_cast<int32_t>(0x2141B0D5);
+        1:  229:      b.name = "HONDA_ROFMOD_SETTING_FB_SET";
+        1:  230:      b.transport = Transport::CAN_SIGNAL;
+        1:  231:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  232:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  233:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  234:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  235:      return b;
+        -:  236:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE16_clEv called 1 returned 100% blocks executed 100%
+        1:  237:    [] {
+        1:  238:      HondaBinding b;
+call    0 returned 1
+        1:  239:      b.propId = static_cast<int32_t>(0x2141B0D6);
+        1:  240:      b.name = "HONDA_ROFMOD_BRI_VOL_SET";
+        1:  241:      b.transport = Transport::CAN_SIGNAL;
+        1:  242:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  243:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  244:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  245:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  246:      return b;
+        -:  247:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE17_clEv called 1 returned 100% blocks executed 100%
+        1:  248:    [] {
+        1:  249:      HondaBinding b;
+call    0 returned 1
+        1:  250:      b.propId = static_cast<int32_t>(0x2141B0D9);
+        1:  251:      b.name = "HONDA_ROFMOD_THEME_COLOR_FADE";
+        1:  252:      b.transport = Transport::CAN_SIGNAL;
+        1:  253:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  254:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  255:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  256:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  257:      return b;
+        -:  258:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE18_clEv called 1 returned 100% blocks executed 100%
+        1:  259:    [] {
+        1:  260:      HondaBinding b;
+call    0 returned 1
+        1:  261:      b.propId = static_cast<int32_t>(0x2141B0DA);
+        1:  262:      b.name = "HONDA_ROFMOD_THEME_COLOR_FADE_SET";
+        1:  263:      b.transport = Transport::CAN_SIGNAL;
+        1:  264:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  265:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  266:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  267:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  268:      return b;
+        -:  269:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE19_clEv called 1 returned 100% blocks executed 100%
+        1:  270:    [] {
+        1:  271:      HondaBinding b;
+call    0 returned 1
+        1:  272:      b.propId = static_cast<int32_t>(0x2141B0DB);
+        1:  273:      b.name = "HONDA_ROFMOD_THEME_COLOR_COLORMODE";
+        1:  274:      b.transport = Transport::CAN_SIGNAL;
+        1:  275:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  276:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  277:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  278:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  279:      return b;
+        -:  280:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE20_clEv called 1 returned 100% blocks executed 100%
+        1:  281:    [] {
+        1:  282:      HondaBinding b;
+call    0 returned 1
+        1:  283:      b.propId = static_cast<int32_t>(0x2141B0DC);
+        1:  284:      b.name = "HONDA_ROFMOD_COLORMODE_FADE";
+        1:  285:      b.transport = Transport::CAN_SIGNAL;
+        1:  286:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  287:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  288:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  289:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  290:      return b;
+        -:  291:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE21_clEv called 1 returned 100% blocks executed 100%
+        1:  292:    [] {
+        1:  293:      HondaBinding b;
+call    0 returned 1
+        1:  294:      b.propId = static_cast<int32_t>(0x2170B0C5);
+        1:  295:      b.name = "HONDA_LIGHTS_FAIL_RGB";
+        1:  296:      b.transport = Transport::CAN_SIGNAL;
+        1:  297:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  298:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  299:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  300:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  301:      return b;
+        -:  302:    }(),
+        -:  303:};
+        -:  304:constexpr std::size_t kBindingCount = sizeof(kBindings) / sizeof(kBindings[0]);
+        -:  305:
+        -:  306:}  // namespace
+        -:  307:
+function _ZN5honda3oem7modules19HondaIntLightModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 23 returned 100% blocks executed 100%
+       23:  308:HondaIntLightModule::HondaIntLightModule(::honda::oem::VehiclePropertyStore *propStore,
+       23:  309:                                         ::honda::oem::IVehicleHardware *vehicleHal)
+       23:  310:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 23
+        -:  311:
+       30:  312:HondaIntLightModule::~HondaIntLightModule() { intLightDestroyed(); }
+------------------
+_ZN5honda3oem7modules19HondaIntLightModuleD0Ev:
+function _ZN5honda3oem7modules19HondaIntLightModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:  312:HondaIntLightModule::~HondaIntLightModule() { intLightDestroyed(); }
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules19HondaIntLightModuleD2Ev:
+function _ZN5honda3oem7modules19HondaIntLightModuleD2Ev called 23 returned 100% blocks executed 100%
+       23:  312:HondaIntLightModule::~HondaIntLightModule() { intLightDestroyed(); }
+call    0 returned 23
+call    1 returned 23
+------------------
+        -:  313:
+function _ZN5honda3oem7modules19HondaIntLightModule17isManagedPropertyEi called 17 returned 100% blocks executed 100%
+       17:  314:bool HondaIntLightModule::isManagedProperty(int32_t propId) {
+       29:  315:  return std::binary_search(kManagedIds, kManagedIds + kManagedIdCount, propId) ||
+call    0 returned 17
+branch  1 taken 12 (fallthrough)
+branch  2 taken 5
+       29:  316:         isIntLightInput(propId);
+call    0 returned 12
+branch  1 taken 0 (fallthrough)
+branch  2 taken 12
+        -:  317:}
+        -:  318:
+function _ZN5honda3oem7modules19HondaIntLightModule8onCreateEv called 16 returned 100% blocks executed 100%
+       16:  319:void HondaIntLightModule::onCreate() {
+       16:  320:  initStaticConfig(kHondaConfigIntLight, kHondaConfigIntLightCount);
+call    0 returned 16
+       16:  321:  seedBindings(kBindings, kBindingCount);
+call    0 returned 16
+       16:  322:  intLightCreated();
+call    0 returned 16
+       16:  323:}
+        -:  324:
+function _ZN5honda3oem7modules19HondaIntLightModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 1 returned 100% blocks executed 100%
+        1:  325:VehiclePropValuePtr HondaIntLightModule::get(const VehiclePropValue &request,
+        -:  326:                                             StatusCode *outStatus) {
+        1:  327:  return handleGet(request, outStatus);
+call    0 returned 1
+        -:  328:}
+        -:  329:
+function _ZN5honda3oem7modules19HondaIntLightModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 13 returned 100% blocks executed 100%
+       13:  330:StatusCode HondaIntLightModule::set(const VehiclePropValue &value) {
+       13:  331:  StatusCode result = StatusCode::OK;
+       13:  332:  if (intLightWrite(value, &result)) {
+call    0 returned 13
+branch  1 taken 13 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 12 (fallthrough)
+branch  4 taken 1
+       12:  333:    return result;
+        -:  334:  }
+        1:  335:  return handleSet(value);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  336:}
+        -:  337:
+function _ZN5honda3oem7modules19HondaIntLightModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 20 returned 100% blocks executed 100%
+       20:  338:bool HondaIntLightModule::setPropertyFromVehicle(const VehiclePropValue &value) {
+        -:  339:  // The properties computed from the module's inputs take nothing under
+        -:  340:  // their own ids.
+       20:  341:  if (takeIntLightInput(value) || isIntLightRead(value.prop)) {
+call    0 returned 20
+branch  1 taken 2 (fallthrough)
+branch  2 taken 18
+call    3 returned 2
+branch  4 taken 0 (fallthrough)
+branch  5 taken 2
+branch  6 taken 18 (fallthrough)
+branch  7 taken 2
+       18:  342:    return true;
+        -:  343:  }
+        2:  344:  return handleInbound(value);
+call    0 returned 2
+        -:  345:}
+        -:  346:
+        -:  347:}  // namespace modules
+        -:  348:}  // namespace oem
+        -:  349:}  // namespace honda

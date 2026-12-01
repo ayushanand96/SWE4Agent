@@ -1,0 +1,216 @@
+        -:    0:Source:../honda_modules/src/HondaModules.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaModules.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaModules.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * AUTO-GENERATED — DO NOT EDIT
+        -:    3: * HondaModules.cpp — instantiates the Honda domain-module block for the
+        -:    4: * Panasonic Honda VHAL FunctionStore (HONDA-DOMAIN-MODULES-LLD §8).
+        -:    5: *
+        -:    6: * Generated: 2026-07-17T09:46:30.260144+00:00
+        -:    7: * Domains: 25
+        -:    8: *
+        -:    9: * Registration (in OemVehicleHalFunctionStore::initialize(), after the
+        -:   10: * Panasonic modules and BEFORE base):
+        -:   11: *
+        -:   12: *     for (auto& m : honda::oem::modules::makeAllHondaModules()) {
+        -:   13: *         addFunction(m.release());          // ★ Honda block
+        -:   14: *     }
+        -:   15: *     addFunction(new base::OemVehicleHalBase(...));  // MUST stay last
+        -:   16: *
+        -:   17: * Ordering inside the Honda block is irrelevant — the propId slices are
+        -:   18: * disjoint by construction.
+        -:   19: * The block leads with honda_vendor_permissions, which owns no
+        -:   20: * properties and exists to register the single
+        -:   21: * SUPPORT_CUSTOMIZE_VENDOR_PERMISSION config. Panasonic declare that
+        -:   22: * same property in kVehiclePropertiesCommon[] and registration is
+        -:   23: * first-writer-wins, so THEIR entry must be removed — otherwise
+        -:   24: * whichever registers first silently discards the other's whole
+        -:   25: * configArray. See HondaVendorPermissionsModule.h.
+        -:   26: */
+        -:   27:#include <honda/oem/modules/HondaModules.h>
+        -:   28:#include <honda/oem/modules/HondaModuleBase.h>
+        -:   29:#include <honda/oem/modules/HondaPersistentStore.h>
+        -:   30:#include "../domains/adas_assistant/HondaAdasAssistantModule.h"
+        -:   31:#include "../domains/bcm/HondaBcmModule.h"
+        -:   32:#include "../domains/bootshutdown/HondaBootshutdownModule.h"
+        -:   33:#include "../domains/honda_all_porp/HondaAllPorpModule.h"
+        -:   34:#include "../domains/core/HondaCoreModule.h"
+        -:   35:#include "../domains/hvac/HondaHvacModule.h"
+        -:   36:#include "../domains/int_light/HondaIntLightModule.h"
+        -:   37:#include "../domains/meter/HondaMeterModule.h"
+        -:   38:#include "../domains/quickcontrol/HondaQuickcontrolModule.h"
+        -:   39:#include "../domains/seat/HondaSeatModule.h"
+        -:   40:#include "../domains/tcu/HondaTcuModule.h"  
+        -:   41:#include "../domains/window/HondaWindowModule.h"
+        -:   42:#include <honda/oem/modules/HondaKeyModule.h>
+        -:   43:#include "../include/honda/oem/modules/HondaVendorPermissionsModule.h"
+        -:   44:namespace honda {
+        -:   45:namespace oem {
+        -:   46:namespace modules {
+        -:   47:
+        -:   48:
+        -:   49:  std::vector<std::unique_ptr<::honda::oem::OemVehicleHalCommon>>
+function _ZN5honda3oem7modules19makeAllHondaModulesEPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS5_16IVehicleHardwareE called 7 returned 100% blocks executed 53%
+        7:   50:  makeAllHondaModules(
+        -:   51:      ::android::hardware::automotive::vehicle::VehiclePropertyStore* propStore,
+        -:   52:      ::android::hardware::automotive::vehicle::IVehicleHardware* vehicleHal) {
+        7:   53:      std::vector<std::unique_ptr<::honda::oem::OemVehicleHalCommon>> modules;
+call    0 returned 7
+        -:   54:      // Where values kept across +B off live
+        -:   55:      // (configs/persisted_properties.csv).
+        7:   56:      static HondaFilePersistentStore sPersistentStore("/data/vendor/vehicle/honda");
+branch  0 taken 1 (fallthrough)
+branch  1 taken 6
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+branch 18 never executed
+branch 19 never executed
+call   20 never executed
+        7:   57:      HondaModuleBase::setPersistentStore(&sPersistentStore);
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   58:      // Pass propStore + vehicleHal to each module (they need it via HondaModuleBase)
+        -:   59:      // First: the SUPPORT_CUSTOMIZE_VENDOR_PERMISSION config. Owns no
+        -:   60:      // properties — it registers the permissions covering all of them.
+        7:   61:      modules.emplace_back(std::make_unique<HondaVendorPermissionsModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   62:      modules.emplace_back(std::make_unique<HondaCoreModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   63:      modules.emplace_back(std::make_unique<HondaBootshutdownModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   64:      modules.emplace_back(std::make_unique<HondaAdasAssistantModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   65:      modules.emplace_back(std::make_unique<HondaHvacModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   66:      modules.emplace_back(std::make_unique<HondaMeterModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   67:      modules.emplace_back(std::make_unique<HondaQuickcontrolModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   68:      modules.emplace_back(std::make_unique<HondaIntLightModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   69:      modules.emplace_back(std::make_unique<HondaBcmModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   70:      modules.emplace_back(std::make_unique<HondaSeatModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   71:      modules.emplace_back(std::make_unique<HondaWindowModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        7:   72:      modules.emplace_back(std::make_unique<HondaKeyModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        -:   73:      //modules.emplace_back(std::make_unique<HondaTcuModule>(propStore,vehicleHal));
+        7:   74:      modules.emplace_back(std::make_unique<HondaAllPorpModule>(propStore, vehicleHal));
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+branch  4 taken 7 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 7
+call    7 never executed
+        -:   75:      // ... add other domain modules here as they get integrated
+        7:   76:      return modules;
+    =====:   77:  }
+call    0 never executed
+        -:   78:
+        -:   79:} // namespace modules
+        -:   80:} // namespace oem
+        -:   81:} // namespace honda

@@ -1,0 +1,24 @@
+<!--
+    Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023-2024
+-->
+<compatibility-matrix version="1.0" type="framework">
+    <hal format="aidl" optional="true">
+        <name>vendor.panasonic.hardware.automotive.vehicle_m</name>
+        <interface>
+            <name>IVehicleExtCan</name>
+            <instance>default</instance>
+        </interface>
+        <interface>
+            <name>IVehicleExtIpcSysCmm</name>
+            <instance>default</instance>
+        </interface>
+        <interface>
+            <name>IVehicleExtIpc</name>
+            <instance>default</instance>
+        </interface>
+        <interface>
+            <name>IVehicleExtHvac</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+</compatibility-matrix>

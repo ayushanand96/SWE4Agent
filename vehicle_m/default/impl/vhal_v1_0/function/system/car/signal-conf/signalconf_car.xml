@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024 -->
+<!-- CAN signal definition version : 00.00.02 -->
+<model name='Honda'>
+  <signalconf>
+      <!-- <frame id='0x9B' dlen='8' dir='in'>
+          <signal id='0x11600307'>
+              <field start='3' end='4' sbit='3' ebit='4' />
+          </signal>
+          <signal id='0x11600308'>
+              <field start='4' end='6' sbit='3' ebit='4' />
+          </signal>
+      </frame>
+      <frame id='0x9F' dlen='8' dir='in'>
+          <signal id='0x11600207'>
+              <field start='0' end='0' sbit='6' ebit='6' />
+          </signal>
+      </frame>
+      <frame id='0x9D' dlen='8' dir='in'>
+          <signal id='0x11200405'>
+              <field start='11' end='11' sbit='7' ebit='5' />
+          </signal>
+      </frame>
+      <frame id='0x401' dlen='32' dir='in'>
+          <signal id='0x11600703'>
+              <field start='14' end='15' sbit='7' ebit='6' />
+          </signal>
+      </frame>
+      <frame id='0x131' dlen='32' dir='in'>
+          <signal id='0x11200308'>
+              <field start='13' end='13' sbit='1' ebit='1' />
+          </signal>
+      </frame>
+      <frame id='0x228' dlen='8' dir='in'>
+          <signal id='0x11400401'>
+              <field start='5' end='5' sbit='7' ebit='4' />
+          </signal>
+          <signal id='0x11400400'>
+              <field start='5' end='5' sbit='3' ebit='0' />
+          </signal>
+      </frame>
+      <frame id='0x50' dlen='8' dir='in'>
+          <signal id='0x11400409'>
+              <field start='0' end='0' sbit='7' ebit='4' />
+          </signal>
+      </frame>
+      <frame id='0x3E0' dlen='32' dir='in'>
+          <signal id='0x11200402'>
+              <field start='12' end='12' sbit='5' ebit='4' />
+          </signal>
+          <signal id='0x11510306'>
+              <field start='2' end='3' sbit='0' ebit='7' />
+          </signal>
+      </frame>
+      <frame id='0x417' dlen='8' dir='in'>
+          <signal id='0x11200403'>
+              <field start='0' end='0' sbit='2' ebit='1' />
+          </signal>
+      </frame>
+      <frame id='0x98' dlen='8' dir='in'>
+          <signal id='0x11600207'>
+              <field start='0' end='1' sbit='7' ebit='0' />
+          </signal>
+          <signal id='0x11600208'>
+              <field start='0' end='2' sbit='0' ebit='0' />
+          </signal>
+      </frame>
+      <frame id='0x215' dlen='8' dir='in'>
+          <signal id='0x11510306'>
+              <field start='0' end='7' sbit='7' ebit='0' />
+          </signal>
+      </frame>
+      <frame id='0x87' dlen='8' dir='in'>
+          <signal id='0x11600209'>
+              <field start='2' end='3' sbit='7' ebit='1' />
+          </signal>
+      </frame>
+      <frame id='0x440' dlen='8' dir='in'>
+          <signal id='0x16200B02'>
+              <field start='0' end='0' sbit='5' ebit='4' />
+          </signal>
+          <signal id='0x16400B00'>
+              <field start='0' end='0' sbit='0' ebit='0' />
+          </signal>
+      </frame>
+      <frame id='0x442' dlen='8' dir='in'>
+          <signal id='0x16200B02'>
+              <field start='0' end='0' sbit='3' ebit='3' />
+          </signal>
+          <signal id='0x16400B00'>
+              <field start='0' end='0' sbit='0' ebit='0' />
+          </signal>
+      </frame>
+      <frame id='0x460' dlen='8' dir='in'>
+          <signal id='0x16400B00'>
+              <field start='0' end='2' sbit='7' ebit='4' />
+          </signal>
+      </frame>
+      <frame id='0x43C' dlen='32' dir='in'>
+          <signal id='0x16400B00'>
+              <field start='4' end='4' sbit='7' ebit='7' />
+          </signal>
+      </frame>
+      <frame id='0x43E' dlen='32' dir='in'>
+          <signal id='0x16400B00'>
+              <field start='3' end='3' sbit='3' ebit='3' />
+          </signal>
+      </frame> -->
+  </signalconf>
+</model>

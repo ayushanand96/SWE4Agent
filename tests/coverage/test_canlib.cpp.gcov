@@ -1,0 +1,221 @@
+        -:    0:Source:libs/test_canlib.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/canlib_swe4_tests-test_canlib.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/canlib_swe4_tests-test_canlib.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (C) Panasonic Automotive Systems Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for canlib (ASPICE SWE.4)
+        -:    5: */
+        -:    6:#include <gtest/gtest.h>
+        -:    7:#include <canlib.h>
+        -:    8:#include <cstring>
+        -:    9:
+        -:   10:namespace test {
+        -:   11:
+        -:   12:class CanLibTest : public ::testing::Test {
+        -:   13:protected:
+function _ZN4test10CanLibTest5SetUpEv called 3 returned 100% blocks executed 100%
+        3:   14:    void SetUp() override {}
+        -:   15:};
+        -:   16:
+        -:   17:// UT_CAN_01: Test null parameter validation in canlib_write
+        3:   18:TEST_F(CanLibTest, Write_InvalidUserdata_ReturnsFailure) {
+        -:   19:    struct canfd_frame frame;
+        1:   20:    std::memset(&frame, 0, sizeof(frame));
+        1:   21:    frame.can_id = 0x123;
+        1:   22:    frame.len = 8;
+        -:   23:
+        -:   24:    // Passing nullptr userdata must fail without crashing
+        1:   25:    int ret = canlib_write(nullptr, CANLIB_NORMAL_SEND, &frame, 1);
+        1:   26:    EXPECT_EQ(ret, CANLIB_FAILURE);
+        1:   27:}
+------------------
+_ZN4test52CanLibTest_Write_InvalidUserdata_ReturnsFailure_Test8TestBodyEv:
+function _ZN4test52CanLibTest_Write_InvalidUserdata_ReturnsFailure_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   18:TEST_F(CanLibTest, Write_InvalidUserdata_ReturnsFailure) {
+        -:   19:    struct canfd_frame frame;
+        1:   20:    std::memset(&frame, 0, sizeof(frame));
+        1:   21:    frame.can_id = 0x123;
+        1:   22:    frame.len = 8;
+        -:   23:
+        -:   24:    // Passing nullptr userdata must fail without crashing
+        1:   25:    int ret = canlib_write(nullptr, CANLIB_NORMAL_SEND, &frame, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   26:    EXPECT_EQ(ret, CANLIB_FAILURE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   27:}
+------------------
+_ZNK4testL58CanLibTest_Write_InvalidUserdata_ReturnsFailure_registeredMUlvE_clEv:
+function _ZNK4testL58CanLibTest_Write_InvalidUserdata_ReturnsFailure_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   18:TEST_F(CanLibTest, Write_InvalidUserdata_ReturnsFailure) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN4testL55CanLibTest_Write_InvalidUserdata_ReturnsFailure_FactoryEv:
+function _ZN4testL55CanLibTest_Write_InvalidUserdata_ReturnsFailure_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   18:TEST_F(CanLibTest, Write_InvalidUserdata_ReturnsFailure) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   28:
+        -:   29:// UT_CAN_02: Test exceeded max data num boundary validation in canlib_write
+        3:   30:TEST_F(CanLibTest, Write_ExceededMaxDataNum_ReturnsFailure) {
+        1:   31:    void* dummyUserdata = reinterpret_cast<void*>(0x12345678);
+        -:   32:    struct canfd_frame frame;
+        1:   33:    std::memset(&frame, 0, sizeof(frame));
+        -:   34:
+        -:   35:    // Passing frame count > 84 (CANLIB_MAX_DATANUM) must return CANLIB_FAILURE
+        1:   36:    int ret = canlib_write(dummyUserdata, CANLIB_NORMAL_SEND, &frame, 85);
+        1:   37:    EXPECT_EQ(ret, CANLIB_FAILURE);
+        1:   38:}
+------------------
+_ZN4test55CanLibTest_Write_ExceededMaxDataNum_ReturnsFailure_Test8TestBodyEv:
+function _ZN4test55CanLibTest_Write_ExceededMaxDataNum_ReturnsFailure_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   30:TEST_F(CanLibTest, Write_ExceededMaxDataNum_ReturnsFailure) {
+        1:   31:    void* dummyUserdata = reinterpret_cast<void*>(0x12345678);
+        -:   32:    struct canfd_frame frame;
+        1:   33:    std::memset(&frame, 0, sizeof(frame));
+        -:   34:
+        -:   35:    // Passing frame count > 84 (CANLIB_MAX_DATANUM) must return CANLIB_FAILURE
+        1:   36:    int ret = canlib_write(dummyUserdata, CANLIB_NORMAL_SEND, &frame, 85);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   37:    EXPECT_EQ(ret, CANLIB_FAILURE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   38:}
+------------------
+_ZNK4testL61CanLibTest_Write_ExceededMaxDataNum_ReturnsFailure_registeredMUlvE_clEv:
+function _ZNK4testL61CanLibTest_Write_ExceededMaxDataNum_ReturnsFailure_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   30:TEST_F(CanLibTest, Write_ExceededMaxDataNum_ReturnsFailure) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN4testL58CanLibTest_Write_ExceededMaxDataNum_ReturnsFailure_FactoryEv:
+function _ZN4testL58CanLibTest_Write_ExceededMaxDataNum_ReturnsFailure_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   30:TEST_F(CanLibTest, Write_ExceededMaxDataNum_ReturnsFailure) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   39:
+        -:   40:// UT_CAN_03: Test destroyed interface validation
+        3:   41:TEST_F(CanLibTest, DestroyInterface_MismatchedUserdata_ReturnsFailure) {
+        1:   42:    void* dummyUserdata = reinterpret_cast<void*>(0xDEADBEEF);
+        1:   43:    int ret = canlib_destroyInterface(dummyUserdata);
+        1:   44:    EXPECT_EQ(ret, CANLIB_FAILURE);
+        1:   45:}
+------------------
+_ZN4test66CanLibTest_DestroyInterface_MismatchedUserdata_ReturnsFailure_Test8TestBodyEv:
+function _ZN4test66CanLibTest_DestroyInterface_MismatchedUserdata_ReturnsFailure_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   41:TEST_F(CanLibTest, DestroyInterface_MismatchedUserdata_ReturnsFailure) {
+        1:   42:    void* dummyUserdata = reinterpret_cast<void*>(0xDEADBEEF);
+        1:   43:    int ret = canlib_destroyInterface(dummyUserdata);
+call    0 returned 1
+        1:   44:    EXPECT_EQ(ret, CANLIB_FAILURE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   45:}
+------------------
+_ZNK4testL72CanLibTest_DestroyInterface_MismatchedUserdata_ReturnsFailure_registeredMUlvE_clEv:
+function _ZNK4testL72CanLibTest_DestroyInterface_MismatchedUserdata_ReturnsFailure_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   41:TEST_F(CanLibTest, DestroyInterface_MismatchedUserdata_ReturnsFailure) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN4testL69CanLibTest_DestroyInterface_MismatchedUserdata_ReturnsFailure_FactoryEv:
+function _ZN4testL69CanLibTest_DestroyInterface_MismatchedUserdata_ReturnsFailure_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   41:TEST_F(CanLibTest, DestroyInterface_MismatchedUserdata_ReturnsFailure) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   46:
+        -:   47:}  // namespace test

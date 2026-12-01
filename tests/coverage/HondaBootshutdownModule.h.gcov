@@ -1,0 +1,95 @@
+        -:    0:Source:../honda_modules/domains/bootshutdown/HondaBootshutdownModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaBootshutdownModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaBootshutdownModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * AUTO-GENERATED — DO NOT EDIT
+        -:    3: * HondaBootshutdownModule — Honda FunctionStore module for the
+        -:    4: * Panasonic Honda VHAL, bootshutdown domain (Option B —
+        -:    5: * HONDA-DOMAIN-MODULES-LLD).
+        -:    6: *
+        -:    7: * Source: HAPPI設計仕様書(Boot_Shutdown)_r4.08_JA_EN.xlsx
+        -:    8: * Properties: 5 (vendor, hex propIds only)
+        -:    9: *
+        -:   10: * Registered by makeAllHondaModules() BEFORE Panasonic's base module.
+        -:   11: * Business logic only — CAN geometry lives in signalconf_honda.xml;
+        -:   12: * threads / transport / store are Panasonic's.
+        -:   13: */
+        -:   14:#pragma once
+        -:   15:
+        -:   16: #include <honda/oem/modules/HondaModuleBase.h>
+        -:   17: 
+        -:   18: #include <string>
+        -:   19: #include <vector>
+        -:   20: 
+        -:   21: namespace honda {
+        -:   22: namespace oem {
+        -:   23: namespace modules {
+        -:   24: 
+        -:   25: class HondaBootshutdownModule : public HondaModuleBase {
+        -:   26: public:
+        -:   27:     HondaBootshutdownModule(
+        -:   28:             ::honda::oem::VehiclePropertyStore* propStore,
+        -:   29:             ::honda::oem::IVehicleHardware* vehicleHal);
+        -:   30: 
+        -:   31:     ~HondaBootshutdownModule() override;
+        -:   32: 
+function _ZNK5honda3oem7modules23HondaBootshutdownModule7getNameB5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   33:     std::string getName() const override {
+    #####:   34:         return "honda_bootshutdown";
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+        -:   35:     }
+        -:   36: 
+        -:   37:     // Routing: binary search over this domain's sorted propId slice.
+        -:   38:     bool isManagedProperty(int32_t propId) override;
+        -:   39: 
+        -:   40:     // Register property configs and seed the Honda bindings.
+        -:   41:     void onCreate() override;
+        -:   42: 
+        -:   43:     // Read from the VehiclePropertyStore.
+        -:   44:     VehiclePropValuePtr get(
+        -:   45:             const VehiclePropValue& request,
+        -:   46:             StatusCode* outStatus) override;
+        -:   47: 
+        -:   48:     // Process a framework-to-VHAL write.
+        -:   49:     StatusCode set(
+        -:   50:             const VehiclePropValue& value) override;
+        -:   51: 
+        -:   52:     // Process a vehicle-side update and notify subscribers.
+        -:   53:     bool setPropertyFromVehicle(
+        -:   54:             const VehiclePropValue& value) override;
+        -:   55: 
+        -:   56:     /*
+        -:   57:      * Publishes HONDA_POWER_TIMER_EVENT (0x21414103), which this module
+        -:   58:      * owns, with the four slots HondaPowerTimerManager keeps. False when
+        -:   59:      * the module is not registered yet or the store refused the value.
+        -:   60:      */
+        -:   61:     static bool publishPowerTimerEvent(const std::vector<int32_t>& slots);
+        -:   62:
+        -:   63:     // +B ON: this start follows a +B OFF, so HONDA_BACKUP_INITIALIZE_FLAG
+        -:   64:     // reads FALSE (incomplete) and keeps it until the app writes TRUE. Called
+        -:   65:     // before the module exists, it is applied once the module is created.
+        -:   66:     static void plusBOn();
+        -:   67: 
+        -:   68: private:
+        -:   69:     // HONDA_BACKUP_INITIALIZE_FLAG (HondaBackupInitializeFlag.cpp).
+        -:   70:     void backupFlagCreated();
+        -:   71:     void backupFlagDestroyed();
+        -:   72:     void markBackupIncomplete();
+        -:   73:     void logBackupFlag(const char *operation, const std::vector<int32_t> &value);
+        -:   74:     /*
+        -:   75:      * The registered instance, for publishPowerTimerEvent(). Set by the
+        -:   76:      * constructor and cleared by the destructor; never used to create
+        -:   77:      * a second module.
+        -:   78:      */
+        -:   79:     static HondaBootshutdownModule* sInstance;
+        -:   80: };
+        -:   81: 
+        -:   82: }  // namespace modules
+        -:   83: }  // namespace oem
+        -:   84: }  // namespace honda

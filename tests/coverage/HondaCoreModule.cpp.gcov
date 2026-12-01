@@ -1,0 +1,432 @@
+        -:    0:Source:../honda_modules/domains/core/HondaCoreModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaCoreModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaCoreModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * AUTO-GENERATED — DO NOT EDIT
+        -:    3: * HondaCoreModule — core domain module for the
+        -:    4: * Panasonic vehicle_m VHAL.
+        -:    5: *
+        -:    6: * Source:
+        -:    7: * HAPPIDesignSpecification(Vehicle_Property-CORE_Common)_r1.01_JA_EN.xlsx
+        -:    8: * Generated: 2026-09-17T21:49:24.839926+00:00
+        -:    9: *
+        -:   10: * Data tables below are derived from the HAPPI spec:
+        -:   11: *   kManagedIds  — this module's disjoint vendor propId slice
+        -:   12: *   kBindings    — per-property semantics (value table, initial value,
+        -:   13: *                  power behaviour, error actions). No CAN geometry —
+        -:   14: *                  that is signalconf_honda.xml, owned by the Panasonic
+        -:   15: *                  DataParser.
+        -:   16: *   kLog_*       — the sheets' "Expected Log Output" rows. Emitted at
+        -:   17: *                  Info through standard Android logging (liblog) with
+        -:   18: *                  the RAW wire value, only when the value changes
+        -:   19: *                  (HondaModuleBase::logSpecOutputs).
+        -:   20: * Regenerate with the code generator after re-parsing specs; do not
+        -:   21: * hand-edit. Domain-specific rule bodies (judge_* specials, R03
+        -:   22: * confirmation) belong in a non-generated subclass (Generation Gap).
+        -:   23: */
+        -:   24:// LOG_TAG must be defined BEFORE any include. Panasonic's
+        -:   25:// function/system/ipc/utils/Logger.h builds its tag with
+        -:   26:// std::string("<" LOG_TAG ">"), and liblog's <log/log.h> defines
+        -:   27:// LOG_TAG as NULL (__null) when it is still unset — which turns that
+        -:   28:// concatenation into a syntax error ("expected ')'"). Defining it here
+        -:   29:// wins because liblog's definition is #ifndef-guarded. The #undef keeps
+        -:   30:// a build that pre-defines LOG_TAG on the command line from tripping
+        -:   31:// -Werror on the redefinition (Panasonic's vehicle_m build does).
+        -:   32:#ifdef LOG_TAG
+        -:   33:#undef LOG_TAG
+        -:   34:#endif
+        -:   35:#define LOG_TAG "HondaCoreModule"
+        -:   36:
+        -:   37:#include "HondaCoreModule.h"
+        -:   38:#include "DefaultConfigHondaCore.h"
+        -:   39:
+        -:   40:#include <algorithm>
+        -:   41:#include <cstdio>
+        -:   42:
+        -:   43:// HAPPI Common "Log output": the Error level when an error occurs.
+        -:   44:#if defined(__ANDROID__)
+        -:   45:#include <log/log.h>
+        -:   46:#define HONDA_CORE_ERROR(tag, msg) \
+        -:   47:    ((void)__android_log_print(ANDROID_LOG_ERROR, (tag), "%s", (msg)))
+        -:   48:#else
+        -:   49:#define HONDA_CORE_ERROR(tag, msg) ((void)std::fprintf(stderr, "E/%s: %s\n", (tag), (msg)))
+        -:   50:#endif
+        -:   51:
+        -:   52:namespace honda {
+        -:   53:namespace oem {
+        -:   54:namespace modules {
+        -:   55:
+        -:   56:namespace {
+        -:   57:
+        -:   58:// HAPPI "Expected Log Output" rows: the RAW value on a change; the reads
+        -:   59:// lead with the property's status.
+        -:   60:constexpr LogOutput kLog_HONDA_CORE_TM_DISPLAYED_GEAR[] = {
+        -:   61:    {"HONDA_CORE_TM_DISPLAYED_GEAR(s=%d, v=%x)", 0, true, true},
+        -:   62:};
+        -:   63:constexpr LogOutput kLog_HONDA_CORE_EAT_TRANS_SPEED[] = {
+        -:   64:    {"HONDA_CORE_EAT_TRANS_SPEED(s=%d, v=%x)", 0, true, true},
+        -:   65:};
+        -:   66:constexpr LogOutput kLog_HONDA_CORE_TM_DISPLAYED_GEAR_EXITACTION[] = {
+        -:   67:    {"HONDA_CORE_TM_DISPLAYED_GEAR_EXITACTION(s=%d, v=%x)", 0, true, true},
+        -:   68:};
+        -:   69:constexpr LogOutput kLog_HONDA_CORE_NAVI_SW_OPR_STATUS[] = {
+        -:   70:    {"HONDA_CORE_NAVI_SW_OPR_STATUS(v=%d)", 0, false},
+        -:   71:};
+        -:   72:constexpr LogOutput kLog_HONDA_CORE_NAVI_STATUS[] = {
+        -:   73:    {"HONDA_CORE_NAVI_STATUS(v=%d)", 0, false},
+        -:   74:};
+        -:   75:constexpr LogOutput kLog_HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS[] = {
+        -:   76:    {"HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS(v=%d)", 0, false},
+        -:   77:};
+        -:   78:constexpr LogOutput kLog_HONDA_CORE_NAVI_SW_OPR_MIR_STATUS[] = {
+        -:   79:    {"HONDA_CORE_NAVI_SW_OPR_MIR_STATUS(v=%d)", 0, false},
+        -:   80:};
+        -:   81:constexpr LogOutput kLog_HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS[] = {
+        -:   82:    {"HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS(v=%d)", 0, false},
+        -:   83:};
+        -:   84:constexpr LogOutput kLog_HONDA_CORE_NAVI_SW_OPR_PTG_STATUS[] = {
+        -:   85:    {"HONDA_CORE_NAVI_SW_OPR_PTG_STATUS(v=%d)", 0, false},
+        -:   86:};
+        -:   87:// TM_DISPLAYED_GEAR 0 (all lights off) does not update the action-window
+        -:   88:// copy of the shift position (CORE_Common r1.01).
+        -:   89:constexpr int32_t kIgnoredExitActionGear[] = {0};
+        -:   90:
+        -:   91:// CID operable states the sheet sends on NAVI_0CD9ADAA / 0CD9ADAB /
+        -:   92:// 0CD9ADC8, frames no CAN master has: a write is stored, not sent.
+        -:   93:constexpr int32_t kNoFrameWrites[] = {
+        -:   94:    static_cast<int32_t>(0x21705904), // HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS
+        -:   95:    static_cast<int32_t>(0x21705905), // HONDA_CORE_NAVI_SW_OPR_MIR_STATUS
+        -:   96:    static_cast<int32_t>(0x21705906), // HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS
+        -:   97:};
+        -:   98:
+        -:   99:// Sorted ascending — isManagedProperty() binary-searches this.
+        -:  100:constexpr int32_t kManagedIds[] = {
+        -:  101:    static_cast<int32_t>(0x21405902), // HONDA_CORE_TM_DISPLAYED_GEAR
+        -:  102:    static_cast<int32_t>(0x21405903), // HONDA_CORE_EAT_TRANS_SPEED
+        -:  103:    static_cast<int32_t>(0x21405908), // HONDA_CORE_TM_DISPLAYED_GEAR_EXITACTION
+        -:  104:    static_cast<int32_t>(0x21705900), // HONDA_CORE_NAVI_SW_OPR_STATUS
+        -:  105:    static_cast<int32_t>(0x21705901), // HONDA_CORE_NAVI_STATUS
+        -:  106:    static_cast<int32_t>(0x21705904), // HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS
+        -:  107:    static_cast<int32_t>(0x21705905), // HONDA_CORE_NAVI_SW_OPR_MIR_STATUS
+        -:  108:    static_cast<int32_t>(0x21705906), // HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS
+        -:  109:    static_cast<int32_t>(0x21705907), // HONDA_CORE_NAVI_SW_OPR_PTG_STATUS
+        -:  110:};
+        -:  111:constexpr std::size_t kManagedIdCount =
+        -:  112:    sizeof(kManagedIds) / sizeof(kManagedIds[0]);
+        -:  113:
+        -:  114:// Constant table, built once at static initialisation — every lambda
+        -:  115:// below runs before main(). Excluded from the line gate because the
+        -:  116:// std::vector initialisers give gcov an exception-cleanup landing pad
+        -:  117:// on each lambda's closing line that no test can execute.
+        -:  118:// GCOVR_EXCL_START
+        -:  119:const HondaBinding kBindings[] = {
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:  120:    [] {
+        1:  121:      HondaBinding b;
+call    0 returned 1
+        1:  122:      b.propId = static_cast<int32_t>(0x21405902);
+        1:  123:      b.name = "HONDA_CORE_TM_DISPLAYED_GEAR";
+        1:  124:      b.transport = Transport::CAN_SIGNAL;
+        1:  125:      b.logOutputs = kLog_HONDA_CORE_TM_DISPLAYED_GEAR;
+        1:  126:      b.logOutputCount =
+        -:  127:          sizeof(kLog_HONDA_CORE_TM_DISPLAYED_GEAR) / sizeof(kLog_HONDA_CORE_TM_DISPLAYED_GEAR[0]);
+        1:  128:      b.initialValue = -1;
+        1:  129:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1:  130:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:  131:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  132:      b.onDeviceError = ErrorAction::DISCARD;
+        -:  133:      // HAPPI Common CANMsgInterruptionDef: 2000 ms without the frame.
+        1:  134:      b.commLossMs = 2000;
+        1:  135:      return b;
+        -:  136:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE0_clEv called 1 returned 100% blocks executed 100%
+        1:  137:    [] {
+        1:  138:      HondaBinding b;
+call    0 returned 1
+        1:  139:      b.propId = static_cast<int32_t>(0x21405903);
+        1:  140:      b.name = "HONDA_CORE_EAT_TRANS_SPEED";
+        1:  141:      b.transport = Transport::CAN_SIGNAL;
+        1:  142:      b.logOutputs = kLog_HONDA_CORE_EAT_TRANS_SPEED;
+        1:  143:      b.logOutputCount =
+        -:  144:          sizeof(kLog_HONDA_CORE_EAT_TRANS_SPEED) / sizeof(kLog_HONDA_CORE_EAT_TRANS_SPEED[0]);
+        1:  145:      b.initialValue = -1;
+        1:  146:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1:  147:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:  148:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  149:      b.onDeviceError = ErrorAction::DISCARD;
+        -:  150:      // HAPPI Common CANMsgInterruptionDef: 2000 ms without the frame.
+        1:  151:      b.commLossMs = 2000;
+        1:  152:      return b;
+        -:  153:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE1_clEv called 1 returned 100% blocks executed 100%
+        1:  154:    [] {
+        1:  155:      HondaBinding b;
+call    0 returned 1
+        1:  156:      b.propId = static_cast<int32_t>(0x21405908);
+        1:  157:      b.name = "HONDA_CORE_TM_DISPLAYED_GEAR_EXITACTION";
+        1:  158:      b.transport = Transport::CAN_SIGNAL;
+        1:  159:      b.logOutputs = kLog_HONDA_CORE_TM_DISPLAYED_GEAR_EXITACTION;
+        1:  160:      b.logOutputCount =
+        -:  161:          sizeof(kLog_HONDA_CORE_TM_DISPLAYED_GEAR_EXITACTION) /
+        -:  162:          sizeof(kLog_HONDA_CORE_TM_DISPLAYED_GEAR_EXITACTION[0]);
+        1:  163:      b.ignoredRaws = kIgnoredExitActionGear;
+        1:  164:      b.ignoredRawCount = 1U;
+        1:  165:      b.initialValue = -1;
+        1:  166:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1:  167:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:  168:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  169:      b.onDeviceError = ErrorAction::DISCARD;
+        -:  170:      // HAPPI Common CANMsgInterruptionDef: 2000 ms without the frame.
+        1:  171:      b.commLossMs = 2000;
+        1:  172:      return b;
+        -:  173:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE2_clEv called 1 returned 100% blocks executed 71%
+        1:  174:    [] {
+        1:  175:      HondaBinding b;
+call    0 returned 1
+        1:  176:      b.propId = static_cast<int32_t>(0x21705900);
+        1:  177:      b.name = "HONDA_CORE_NAVI_SW_OPR_STATUS";
+        1:  178:      b.transport = Transport::CAN_SIGNAL;
+        1:  179:      b.sendInitialAtStart = true;
+        1:  180:      b.logOutputs = kLog_HONDA_CORE_NAVI_SW_OPR_STATUS;
+        1:  181:      b.logOutputCount =
+        -:  182:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_STATUS) /
+        -:  183:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_STATUS[0]);
+        1:  184:      b.hasRange = true;
+        1:  185:      b.minValue = 0;
+        1:  186:      b.maxValue = 1;
+        1:  187:      b.initialValue = 0;
+        1:  188:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  189:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1:  190:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  191:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  192:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  193:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  194:      return b;
+    =====:  195:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE3_clEv called 1 returned 100% blocks executed 71%
+        1:  196:    [] {
+        1:  197:      HondaBinding b;
+call    0 returned 1
+        1:  198:      b.propId = static_cast<int32_t>(0x21705901);
+        1:  199:      b.name = "HONDA_CORE_NAVI_STATUS";
+        1:  200:      b.transport = Transport::CAN_SIGNAL;
+        1:  201:      b.sendInitialAtStart = true;
+        1:  202:      b.logOutputs = kLog_HONDA_CORE_NAVI_STATUS;
+        1:  203:      b.logOutputCount =
+        -:  204:          sizeof(kLog_HONDA_CORE_NAVI_STATUS) / sizeof(kLog_HONDA_CORE_NAVI_STATUS[0]);
+        1:  205:      b.hasRange = true;
+        1:  206:      b.minValue = 0;
+        1:  207:      b.maxValue = 1;
+        1:  208:      b.initialValue = 0;
+        1:  209:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  210:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1:  211:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  212:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  213:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  214:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  215:      return b;
+    =====:  216:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE4_clEv called 1 returned 100% blocks executed 71%
+        1:  217:    [] {
+        1:  218:      HondaBinding b;
+call    0 returned 1
+        1:  219:      b.propId = static_cast<int32_t>(0x21705904);
+        1:  220:      b.name = "HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS";
+        1:  221:      b.transport = Transport::IPC_OTHER;
+        1:  222:      b.logOutputs = kLog_HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS;
+        1:  223:      b.logOutputCount =
+        -:  224:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS) /
+        -:  225:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_MIR_RETRA_STATUS[0]);
+        1:  226:      b.hasRange = true;
+        1:  227:      b.minValue = 0;
+        1:  228:      b.maxValue = 1;
+        1:  229:      b.initialValue = 0;
+        1:  230:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  231:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1:  232:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  233:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  234:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  235:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  236:      return b;
+    =====:  237:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE5_clEv called 1 returned 100% blocks executed 71%
+        1:  238:    [] {
+        1:  239:      HondaBinding b;
+call    0 returned 1
+        1:  240:      b.propId = static_cast<int32_t>(0x21705905);
+        1:  241:      b.name = "HONDA_CORE_NAVI_SW_OPR_MIR_STATUS";
+        1:  242:      b.transport = Transport::IPC_OTHER;
+        1:  243:      b.logOutputs = kLog_HONDA_CORE_NAVI_SW_OPR_MIR_STATUS;
+        1:  244:      b.logOutputCount =
+        -:  245:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_MIR_STATUS) /
+        -:  246:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_MIR_STATUS[0]);
+        1:  247:      b.hasRange = true;
+        1:  248:      b.minValue = 0;
+        1:  249:      b.maxValue = 1;
+        1:  250:      b.initialValue = 0;
+        1:  251:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  252:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1:  253:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  254:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  255:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  256:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  257:      return b;
+    =====:  258:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE6_clEv called 1 returned 100% blocks executed 71%
+        1:  259:    [] {
+        1:  260:      HondaBinding b;
+call    0 returned 1
+        1:  261:      b.propId = static_cast<int32_t>(0x21705906);
+        1:  262:      b.name = "HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS";
+        1:  263:      b.transport = Transport::IPC_OTHER;
+        1:  264:      b.logOutputs = kLog_HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS;
+        1:  265:      b.logOutputCount =
+        -:  266:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS) /
+        -:  267:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_HDLDFM_STATUS[0]);
+        1:  268:      b.hasRange = true;
+        1:  269:      b.minValue = 0;
+        1:  270:      b.maxValue = 1;
+        1:  271:      b.initialValue = 0;
+        1:  272:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  273:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1:  274:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  275:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  276:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  277:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  278:      return b;
+    =====:  279:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE7_clEv called 1 returned 100% blocks executed 71%
+        1:  280:    [] {
+        1:  281:      HondaBinding b;
+call    0 returned 1
+        1:  282:      b.propId = static_cast<int32_t>(0x21705907);
+        1:  283:      b.name = "HONDA_CORE_NAVI_SW_OPR_PTG_STATUS";
+        1:  284:      b.transport = Transport::CAN_SIGNAL;
+        1:  285:      b.sendInitialAtStart = true;
+        1:  286:      b.logOutputs = kLog_HONDA_CORE_NAVI_SW_OPR_PTG_STATUS;
+        1:  287:      b.logOutputCount =
+        -:  288:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_PTG_STATUS) /
+        -:  289:          sizeof(kLog_HONDA_CORE_NAVI_SW_OPR_PTG_STATUS[0]);
+        1:  290:      b.hasRange = true;
+        1:  291:      b.minValue = 0;
+        1:  292:      b.maxValue = 1;
+        1:  293:      b.initialValue = 0;
+        1:  294:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  295:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1:  296:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  297:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  298:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  299:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  300:      return b;
+    =====:  301:    }(),
+call    0 never executed
+        -:  302:};
+        -:  303:// GCOVR_EXCL_STOP
+        -:  304:constexpr std::size_t kBindingCount = sizeof(kBindings) / sizeof(kBindings[0]);
+        -:  305:
+        -:  306:} // namespace
+        -:  307:
+function _ZN5honda3oem7modules15HondaCoreModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 18 returned 100% blocks executed 100%
+       18:  308:HondaCoreModule::HondaCoreModule(::honda::oem::VehiclePropertyStore *propStore,
+       18:  309:                                 ::honda::oem::IVehicleHardware *vehicleHal)
+       18:  310:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 18
+       25:  311:HondaCoreModule::~HondaCoreModule() = default;
+------------------
+_ZN5honda3oem7modules15HondaCoreModuleD0Ev:
+function _ZN5honda3oem7modules15HondaCoreModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:  311:HondaCoreModule::~HondaCoreModule() = default;
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules15HondaCoreModuleD2Ev:
+function _ZN5honda3oem7modules15HondaCoreModuleD2Ev called 18 returned 100% blocks executed 100%
+       18:  311:HondaCoreModule::~HondaCoreModule() = default;
+call    0 returned 18
+------------------
+        -:  312:
+function _ZN5honda3oem7modules15HondaCoreModule17isManagedPropertyEi called 18 returned 100% blocks executed 100%
+       18:  313:bool HondaCoreModule::isManagedProperty(int32_t propId) {
+       18:  314:  return std::binary_search(kManagedIds, kManagedIds + kManagedIdCount, propId);
+call    0 returned 18
+        -:  315:}
+        -:  316:
+function _ZN5honda3oem7modules15HondaCoreModule8onCreateEv called 9 returned 100% blocks executed 100%
+        9:  317:void HondaCoreModule::onCreate() {
+        -:  318:  // Register this domain's property configs + initial values with the
+        -:  319:  // VehiclePropertyStore (base initStaticConfig), then seed the Honda
+        -:  320:  // semantics table. Registration is first-writer-wins — the base
+        -:  321:  // skips a prop the store already holds — so domain modules must be
+        -:  322:  // registered ahead of the honda_all_porp stopgap for this to own
+        -:  323:  // its slice.
+        9:  324:  initStaticConfig(kHondaConfigCore, kHondaConfigCoreCount);
+call    0 returned 9
+        9:  325:  seedBindings(kBindings, kBindingCount);
+call    0 returned 9
+       36:  326:  for (int32_t propId : kNoFrameWrites) {
+branch  0 taken 27
+branch  1 taken 9 (fallthrough)
+        -:  327:    char line[112];
+       27:  328:    (void)std::snprintf(line, sizeof(line),
+        -:  329:                        "%s: no 26M frame carries it; writes are stored, not sent",
+       27:  330:                        binding(propId)->name);
+call    0 returned 27
+branch  1 taken 27 (fallthrough)
+branch  2 taken 0 (throw)
+       27:  331:    HONDA_CORE_ERROR(logTag(), line);
+call    0 returned 27
+branch  1 taken 27 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 27
+branch  4 taken 27 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  332:  }
+        9:  333:}
+        -:  334:
+function _ZN5honda3oem7modules15HondaCoreModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 2 returned 100% blocks executed 100%
+        2:  335:VehiclePropValuePtr HondaCoreModule::get(const VehiclePropValue &request,
+        -:  336:                                         StatusCode *outStatus) {
+        2:  337:  return handleGet(request, outStatus);
+call    0 returned 2
+        -:  338:}
+        -:  339:
+function _ZN5honda3oem7modules15HondaCoreModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 1 returned 100% blocks executed 100%
+        1:  340:StatusCode HondaCoreModule::set(const VehiclePropValue &value) {
+        1:  341:  return handleSet(value);
+call    0 returned 1
+        -:  342:}
+        -:  343:
+function _ZN5honda3oem7modules15HondaCoreModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 1 returned 100% blocks executed 100%
+        1:  344:bool HondaCoreModule::setPropertyFromVehicle(const VehiclePropValue &value) {
+        1:  345:  return handleInbound(value);
+call    0 returned 1
+        -:  346:}
+        -:  347:
+        -:  348:} // namespace modules
+        -:  349:} // namespace oem
+        -:  350:} // namespace honda

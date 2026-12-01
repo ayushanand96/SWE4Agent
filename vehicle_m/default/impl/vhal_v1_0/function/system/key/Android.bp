@@ -1,0 +1,29 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024
+ */
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_key_defaults",
+    header_libs: [
+        "vendor_vhal_v1_0_impl_key_headers",
+    ],
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-key-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_key_defaults",
+    ],
+    srcs: [
+        "OemVehicleHalKey.cpp",
+    ],
+}
+
+cc_library_headers {
+    name: "vendor_vhal_v1_0_impl_key_headers",
+    vendor: true,
+    export_include_dirs: [
+        ".",
+    ],
+}

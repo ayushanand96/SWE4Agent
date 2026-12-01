@@ -1,0 +1,68 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2025
+ *
+ * Android.bp – build rules for the hvac_Platform VHAL sub-module.
+ *
+ * Location: VHAL/default/impl/vhal_v1_0/function/Platform/
+ *
+ * Produces:
+ *   vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-hvac-platform-lib
+ *     (static library linked into the VHAL service binary)
+ *
+ *   signalconf_hvac_platform.xml
+ *     (installed to /vendor/etc/hvac_platform/)
+ *     Path must match XML_HVAC_PLATFORM_SIGNAL_FILE in OemVehicleHalHvacPlatformXMLParser.h
+ *
+ * Include path from FunctionStore (which sits one level up under function/):
+ *   #include "Platform/OemVehicleHalHvacPlatform.h"
+ *
+ * The parent pasa-vhal-common-lib exports impl/vhal_v1_0/function/ as an include
+ * root, so all sibling modules are addressable by their subdirectory prefix.
+ */
+
+// ── Defaults shared with other VHAL impl modules ─────────────────────────────
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_hvac_platform_defaults",
+    header_libs: [
+        "vendor_vhal_v1_0_impl_hvac_platform_headers",
+    ],
+}
+
+// ── Static library ────────────────────────────────────────────────────────────
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-hvac-platform-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_hvac_platform_defaults",
+    ],
+    srcs: [
+        "OemVehicleHalHvacPlatform.cpp",
+        "OemVehicleHalHvacPlatformXMLParser.cpp",
+        "OemVehicleHalHvacPlatformDataParser.cpp",
+    ],
+    cflags: [
+        "-Wno-unused-parameter",
+    ],
+}
+
+// ── Header export ─────────────────────────────────────────────────────────────
+// export_include_dirs: ["."] exports this directory (Platform/) so that
+// the VHAL service and FunctionStore can #include headers from here directly.
+cc_library_headers {
+    name: "vendor_vhal_v1_0_impl_hvac_platform_headers",
+    vendor: true,
+    export_include_dirs: [
+        ".",
+    ],
+}
+
+// ── XML signal config ─────────────────────────────────────────────────────────
+// Installed to /vendor/etc/hvac_platform/signalconf_hvac_platform.xml
+prebuilt_etc {
+    name: "signalconf_hvac_platform.xml",
+    vendor: true,
+    src: "signal-conf/signalconf_hvac_platform.xml",
+    sub_dir: "hvac_platform",
+    filename_from_src: true,
+}

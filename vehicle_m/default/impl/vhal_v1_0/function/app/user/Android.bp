@@ -1,0 +1,29 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+ */
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_user_defaults",
+    static_libs: [
+        // Use AOSP VHAL implementation for sample implementation of OemVehicleHalUser
+        "FakeUserHal",
+    ],
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-user-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_user_defaults",
+    ],
+    srcs: [
+        "OemVehicleHalUser.cpp",
+        "common/*.cpp",
+        "mcuser/stubpersonalize/*.cpp",
+        "mcuser/user/*.cpp",
+        "mcuser/user_event/*.cpp",
+        "mcuser/user_event/event_state/*.cpp",
+        "mcuser/personalize/*.cpp",
+        "mcuser/personalize/state_machine/*.cpp",
+    ],
+}

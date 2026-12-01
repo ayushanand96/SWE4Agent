@@ -1,0 +1,247 @@
+        -:    0:Source:../honda_modules/domains/bootshutdown/HondaBackupInitializeFlag.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaBackupInitializeFlag.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaBackupInitializeFlag.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaBackupInitializeFlag.cpp — HONDA_BACKUP_INITIALIZE_FLAG (Backup r2.01)
+        -:    3: * in HondaBootshutdownModule.
+        -:    4: *
+        -:    5: *   - TRUE (completed) / FALSE (incomplete): whether the data to be
+        -:    6: *     initialized at +B OFF has been initialized; initial TRUE
+        -:    7: *   - the last value written is kept (IHondaPersistentStore) and published
+        -:    8: *     again at the next start
+        -:    9: *   - plusBOn(): this start follows a +B OFF; the property reads FALSE, and
+        -:   10: *     that is kept until the app writes TRUE
+        -:   11: *   - every get and every accepted set logs the sheet's row
+        -:   12: */
+        -:   13:#ifdef LOG_TAG
+        -:   14:#undef LOG_TAG
+        -:   15:#endif
+        -:   16:#define LOG_TAG "HondaBootshutdownModule"
+        -:   17:
+        -:   18:#include "HondaBootshutdownModule.h"
+        -:   19:
+        -:   20:#include <honda/oem/modules/HondaPersistentStore.h>
+        -:   21:
+        -:   22:#include <cstdio>
+        -:   23:#include <mutex>
+        -:   24:#include <string>
+        -:   25:#include <vector>
+        -:   26:
+        -:   27:#if defined(__ANDROID__)
+        -:   28:#include <log/log.h>
+        -:   29:#define HONDA_BACKUP_ERROR(tag, msg) \
+        -:   30:    ((void)__android_log_print(ANDROID_LOG_ERROR, (tag), "%s", (msg)))
+        -:   31:#else
+        -:   32:#define HONDA_BACKUP_ERROR(tag, msg) ((void)std::fprintf(stderr, "E/%s: %s\n", (tag), (msg)))
+        -:   33:#endif
+        -:   34:
+        -:   35:namespace honda {
+        -:   36:namespace oem {
+        -:   37:namespace modules {
+        -:   38:
+        -:   39:namespace {
+        -:   40:
+        -:   41:constexpr int32_t kBackupInitializeFlag = 0x21202100;
+        -:   42:constexpr int32_t kIncomplete = 0;
+        -:   43:
+        -:   44:// The module plusBOn() acts on, and a +B ON reported before it exists.
+        -:   45:std::mutex gBackupMutex;
+        -:   46:HondaBootshutdownModule *gBackupOwner = nullptr;
+        -:   47:bool gPlusBOnPending = false;
+        -:   48:
+function _ZN5honda3oem7modules12_GLOBAL__N_18flagTextERKSt6vectorIiSaIiEE called 4 returned 100% blocks executed 100%
+        4:   49:const char *flagText(const std::vector<int32_t> &value) {
+        4:   50:  return !value.empty() && value[0] != 0 ? "true" : "false";
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0
+call    3 returned 4
+branch  4 taken 3 (fallthrough)
+branch  5 taken 1
+        -:   51:}
+        -:   52:
+        -:   53:}  // namespace
+        -:   54:
+function _ZN5honda3oem7modules23HondaBootshutdownModule17backupFlagCreatedEv called 7 returned 100% blocks executed 78%
+        7:   55:void HondaBootshutdownModule::backupFlagCreated() {
+        7:   56:  restorePersisted();
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+        7:   57:  std::lock_guard<std::mutex> lock(gBackupMutex);
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+        7:   58:  gBackupOwner = this;
+        7:   59:  if (gPlusBOnPending) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 6
+        1:   60:    gPlusBOnPending = false;
+        1:   61:    markBackupIncomplete();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   62:  }
+        7:   63:}
+call    0 returned 7
+call    1 never executed
+        -:   64:
+function _ZN5honda3oem7modules23HondaBootshutdownModule19backupFlagDestroyedEv called 16 returned 100% blocks executed 100%
+       16:   65:void HondaBootshutdownModule::backupFlagDestroyed() {
+       16:   66:  std::lock_guard<std::mutex> lock(gBackupMutex);
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+       16:   67:  if (gBackupOwner == this) {
+branch  0 taken 7 (fallthrough)
+branch  1 taken 9
+        7:   68:    gBackupOwner = nullptr;
+        -:   69:  }
+       16:   70:}
+call    0 returned 16
+        -:   71:
+function _ZN5honda3oem7modules23HondaBootshutdownModule7plusBOnEv called 3 returned 100% blocks executed 86%
+        3:   72:void HondaBootshutdownModule::plusBOn() {
+        3:   73:  std::lock_guard<std::mutex> lock(gBackupMutex);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:   74:  if (gBackupOwner == nullptr) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 2
+        1:   75:    gPlusBOnPending = true;
+        1:   76:    return;
+        -:   77:  }
+        2:   78:  gBackupOwner->markBackupIncomplete();
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        3:   79:}
+call    0 returned 3
+branch  1 taken 2 (fallthrough)
+branch  2 taken 1
+call    3 never executed
+        -:   80:
+function _ZN5honda3oem7modules23HondaBootshutdownModule20markBackupIncompleteEv called 3 returned 100% blocks executed 87%
+        3:   81:void HondaBootshutdownModule::markBackupIncomplete() {
+        3:   82:  VehiclePropValue value{};
+call    0 returned 3
+call    1 returned 3
+call    2 returned 3
+call    3 returned 3
+call    4 returned 3
+call    5 returned 3
+        3:   83:  value.prop = kBackupInitializeFlag;
+        3:   84:  value.value.int32Values = {kIncomplete};
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:   85:  (void)writeAndNotify(value);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:   86:  IHondaPersistentStore *store = persistentStore();
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:   87:  if (store != nullptr && !store->save(kBackupInitializeFlag, value.value.int32Values)) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 0
+call    2 returned 3
+branch  3 taken 3 (fallthrough)
+branch  4 taken 0 (throw)
+branch  5 taken 1 (fallthrough)
+branch  6 taken 2
+branch  7 taken 1 (fallthrough)
+branch  8 taken 2
+        1:   88:    HONDA_BACKUP_ERROR(logTag(), "HONDA_BACKUP_INITIALIZE_FLAG not kept: the persistent store refused it");
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        -:   89:  }
+        3:   90:}
+call    0 returned 3
+call    1 never executed
+        -:   91:
+function _ZN5honda3oem7modules23HondaBootshutdownModule13logBackupFlagEPKcRKSt6vectorIiSaIiEE called 4 returned 100% blocks executed 100%
+        4:   92:void HondaBootshutdownModule::logBackupFlag(const char *operation,
+        -:   93:                                            const std::vector<int32_t> &value) {
+        -:   94:  // HAPPI Common r26: the same line again from the same thread is not output.
+        4:   95:  static thread_local std::string tlsLastLine;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 3
+call    2 returned 1
+call    3 returned 1
+        -:   96:  char line[64];
+        4:   97:  (void)std::snprintf(line, sizeof(line), "%s HONDA_BACKUP_INITIALIZE_FLAG=%s", operation,
+call    0 returned 4
+        -:   98:                      flagText(value));
+        4:   99:  if (tlsLastLine == line) {
+call    0 returned 4
+branch  1 taken 1 (fallthrough)
+branch  2 taken 3
+        1:  100:    return;
+        -:  101:  }
+        3:  102:  tlsLastLine = line;
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  103:  emitSpecLog(line);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  104:}
+        -:  105:
+function _ZN5honda3oem7modules23HondaBootshutdownModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 3 returned 100% blocks executed 78%
+        3:  106:VehiclePropValuePtr HondaBootshutdownModule::get(const VehiclePropValue &request,
+        -:  107:                                                 StatusCode *outStatus) {
+        3:  108:  VehiclePropValuePtr value = handleGet(request, outStatus);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  109:  std::vector<int32_t> stored;
+call    0 returned 3
+        5:  110:  if (request.prop == kBackupInitializeFlag &&
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 taken 2 (fallthrough)
+branch  3 taken 1
+        2:  111:      readStoredInt32(kBackupInitializeFlag, 0, &stored)) {
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0
+        2:  112:    logBackupFlag("get", stored);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  113:  }
+        6:  114:  return value;
+        3:  115:}
+call    0 returned 3
+call    1 never executed
+call    2 never executed
+        -:  116:
+function _ZN5honda3oem7modules23HondaBootshutdownModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 3 returned 100% blocks executed 100%
+        3:  117:StatusCode HondaBootshutdownModule::set(const VehiclePropValue &value) {
+        3:  118:  const StatusCode status = handleSet(value);
+call    0 returned 3
+        3:  119:  if (value.prop == kBackupInitializeFlag && status == StatusCode::OK) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+        2:  120:    logBackupFlag("set", value.value.int32Values);
+call    0 returned 2
+        -:  121:  }
+        3:  122:  return status;
+        -:  123:}
+        -:  124:
+        -:  125:}  // namespace modules
+        -:  126:}  // namespace oem
+        -:  127:}  // namespace honda

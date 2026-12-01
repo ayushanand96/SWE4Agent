@@ -1,0 +1,65 @@
+        -:    0:Source:../honda_modules/domains/meter/HondaMeterModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaMeterModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaMeterModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * AUTO-GENERATED — DO NOT EDIT
+        -:    3: * HondaMeterModule — Honda FunctionStore module for the
+        -:    4: * Panasonic Honda VHAL, meter domain (Option B —
+        -:    5: * HONDA-DOMAIN-MODULES-LLD).
+        -:    6: *
+        -:    7: * Source:
+        -:    8: * HAPPIDesignSpecification(VendorVehicleProperty-METER(HPA))_r3.05_JA_EN.xlsx
+        -:    9: * Properties: 368 (vendor, hex propIds only)
+        -:   10: *
+        -:   11: * Registered by makeAllHondaModules() BEFORE Panasonic's base module.
+        -:   12: * Business logic only — CAN geometry lives in signalconf_honda.xml;
+        -:   13: * threads / transport / store are Panasonic's.
+        -:   14: */
+        -:   15:#pragma once
+        -:   16:
+        -:   17:#include <honda/oem/modules/HondaModuleBase.h>
+        -:   18:
+        -:   19:#include <string>
+        -:   20:
+        -:   21:namespace honda {
+        -:   22:namespace oem {
+        -:   23:namespace modules {
+        -:   24:
+        -:   25:class HondaMeterModule : public HondaModuleBase {
+        -:   26:public:
+        -:   27:  HondaMeterModule(::honda::oem::VehiclePropertyStore *propStore,
+        -:   28:                   ::honda::oem::IVehicleHardware *vehicleHal);
+        -:   29:  ~HondaMeterModule() override;
+        -:   30:
+function _ZNK5honda3oem7modules16HondaMeterModule7getNameB5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   31:  std::string getName() const override { return "honda_meter"; }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+        -:   32:
+        -:   33:  // Routing — binary search over this domain's sorted propId slice.
+        -:   34:  bool isManagedProperty(int32_t propId) override;
+        -:   35:
+        -:   36:  // Register kConfigs (ConfigDeclaration) + seed kBindings.
+        -:   37:  void onCreate() override;
+        -:   38:
+        -:   39:  // Read: served from the store, gated by PropStatus.
+        -:   40:  VehiclePropValuePtr get(const VehiclePropValue &request,
+        -:   41:                          StatusCode *outStatus) override;
+        -:   42:
+        -:   43:  // Write: dependency + power gate → R08 clamp → encode via
+        -:   44:  // Panasonic DataParser (geometry from signalconf_honda.xml).
+        -:   45:  StatusCode set(const VehiclePropValue &value) override;
+        -:   46:
+        -:   47:  // Inbound decoded CAN update on rx_canDaemonThread: value table →
+        -:   48:  // judge status → writeAndNotify.
+        -:   49:  bool setPropertyFromVehicle(const VehiclePropValue &value) override;
+        -:   50:};
+        -:   51:
+        -:   52:} // namespace modules
+        -:   53:} // namespace oem
+        -:   54:} // namespace honda

@@ -1,0 +1,659 @@
+        -:    0:Source:../honda_modules/domains/bootshutdown/HondaPowerTimerManager.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaPowerTimerManager.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaPowerTimerManager.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaPowerTimerManager.cpp — see HondaPowerTimerManager.h.
+        -:    5: */
+        -:    6:#include "HondaPowerTimerManager.h"
+        -:    7:
+        -:    8:#include <honda/oem/modules/HondaGoldenAidl.h>
+        -:    9:
+        -:   10:#include <cinttypes>
+        -:   11:#include <cstdio>
+        -:   12:#include <limits>
+        -:   13:
+        -:   14:// Tagged liblog calls, not ALOG*: no LOG_TAG define here that could
+        -:   15:// collide with Panasonic's Logger.h.
+        -:   16:#if defined(__ANDROID__)
+        -:   17:#include <log/log.h>
+        -:   18:#define HONDA_TIMER_LOG(...) \
+        -:   19:    ((void)__android_log_print(ANDROID_LOG_INFO, "honda_power_timer", __VA_ARGS__))
+        -:   20:#else
+        -:   21:#define HONDA_TIMER_LOG(...)                               \
+        -:   22:    ((void)std::fprintf(stderr, "I/honda_power_timer: "),  \
+        -:   23:     (void)std::fprintf(stderr, __VA_ARGS__),              \
+        -:   24:     (void)std::fprintf(stderr, "\n"))
+        -:   25:#endif
+        -:   26:
+        -:   27:namespace honda {
+        -:   28:namespace oem {
+        -:   29:namespace modules {
+        -:   30:
+        -:   31:namespace {
+        -:   32:
+        -:   33:namespace g = ::honda::oem::golden;
+        -:   34:
+        -:   35:template <typename E>
+function _ZN5honda3oem7modules12_GLOBAL__N_13rawINS1_9PowerModeEEEiT_ called 18 returned 100% blocks executed 100%
+       18:   36:constexpr int32_t raw(E e) {
+       18:   37:    return static_cast<int32_t>(e);
+        -:   38:}
+        -:   39:
+        -:   40:const int32_t kUnknown[HondaPowerTimerManager::kSlotCount] = {
+        -:   41:        raw(g::KeyOffTimer::UNKNOWN), raw(g::PrepareRunning::UNKNOWN),
+        -:   42:        raw(g::Refresh::UNKNOWN), raw(g::Sleep::UNKNOWN)};
+        -:   43:const int32_t kOff[HondaPowerTimerManager::kSlotCount] = {
+        -:   44:        raw(g::KeyOffTimer::OFF), raw(g::PrepareRunning::OFF),
+        -:   45:        raw(g::Refresh::OFF), raw(g::Sleep::OFF)};
+        -:   46:const int32_t kTimeOut[HondaPowerTimerManager::kSlotCount] = {
+        -:   47:        raw(g::KeyOffTimer::TIME_OUT), raw(g::PrepareRunning::TIME_OUT),
+        -:   48:        raw(g::Refresh::TIME_OUT), raw(g::Sleep::TIME_OUT)};
+        -:   49:
+        -:   50:}  // namespace
+        -:   51:
+function _ZN5honda3oem7modules22HondaPowerTimerManager8instanceEv called 2 returned 100% blocks executed 75%
+        2:   52:HondaPowerTimerManager& HondaPowerTimerManager::instance() {
+function _ZZN5honda3oem7modules22HondaPowerTimerManager8instanceEvENKUlvE_clEv called 1 returned 100% blocks executed 67%
+        1:   53:    static HondaPowerTimerManager* const sInstance = [] {
+        1:   54:        auto* m = new HondaPowerTimerManager();
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+        1:   55:        const PowerMode now = HondaPowerDispatcher::instance().addPowerModeListener(
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 never executed
+function _ZZZN5honda3oem7modules22HondaPowerTimerManager8instanceEvENKUlvE_clEvENKUlNS1_9PowerModeEE_clES4_ called 0 returned 0% blocks executed 0%
+    #####:   56:                [m](PowerMode mode) { m->onPowerMode(mode); });
+call    0 never executed
+        1:   57:        m->seedPowerMode(now);
+call    0 returned 1
+        1:   58:        return m;
+        2:   59:    }();
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 never executed
+branch 10 never executed
+call   11 never executed
+        2:   60:    return *sInstance;
+        -:   61:}
+        -:   62:
+function _ZN5honda3oem7modules22HondaPowerTimerManagerC2Eii called 9 returned 100% blocks executed 53%
+        9:   63:HondaPowerTimerManager::HondaPowerTimerManager(int32_t keyOffTimeoutMs,
+        9:   64:                                               int32_t preOperationTimeoutMs)
+        9:   65:    : mKeyOffTimeoutMs(keyOffTimeoutMs),
+        9:   66:      mPreOperationTimeoutMs(preOperationTimeoutMs),
+        9:   67:      mSlots(kUnknown, kUnknown + kSlotCount) {}
+call    0 returned 9
+call    1 returned 9
+call    2 returned 9
+call    3 returned 9
+call    4 returned 9
+branch  5 taken 9 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 9
+call    8 returned 9
+branch  9 taken 9 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 never executed
+call   12 never executed
+call   13 never executed
+call   14 never executed
+        -:   68:
+function _ZN5honda3oem7modules22HondaPowerTimerManagerD2Ev called 8 returned 100% blocks executed 100%
+        8:   69:HondaPowerTimerManager::~HondaPowerTimerManager() = default;
+call    0 returned 8
+call    1 returned 8
+call    2 returned 8
+call    3 returned 8
+        -:   70:
+function _ZN5honda3oem7modules22HondaPowerTimerManager6attachESt8functionIFbRKSt6vectorIiSaIiEEEES3_IFbvEE called 4 returned 100% blocks executed 83%
+        4:   71:void HondaPowerTimerManager::attach(Publisher publisher, GarageModeEnd endGarageMode) {
+        4:   72:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:   73:    mPublish = std::move(publisher);
+call    0 returned 4
+call    1 returned 4
+        4:   74:    mEndGarageMode = std::move(endGarageMode);
+call    0 returned 4
+call    1 returned 4
+        4:   75:    if (mPublishPending) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 3
+        1:   76:        publish();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   77:    }
+        4:   78:}
+call    0 returned 4
+call    1 never executed
+        -:   79:
+function _ZN5honda3oem7modules22HondaPowerTimerManager6detachEv called 1 returned 100% blocks executed 82%
+        1:   80:void HondaPowerTimerManager::detach() {
+        1:   81:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   82:    cancel(kKeyOffKey);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   83:    cancel(kPreOperationKey);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   84:    cancel(kGarageKey);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   85:    mPublish = nullptr;
+call    0 returned 1
+        1:   86:    mEndGarageMode = nullptr;
+call    0 returned 1
+        1:   87:}
+call    0 returned 1
+call    1 never executed
+        -:   88:
+function _ZN5honda3oem7modules22HondaPowerTimerManager13seedPowerModeENS1_9PowerModeE called 2 returned 100% blocks executed 100%
+        2:   89:void HondaPowerTimerManager::seedPowerMode(PowerMode mode) {
+        -:   90:    {
+        2:   91:        std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:   92:        if (mModeSeen) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        1:   93:            return;
+        -:   94:        }
+        2:   95:    }
+call    0 returned 2
+branch  1 taken 1 (fallthrough)
+branch  2 taken 1
+        1:   96:    onPowerMode(mode);
+call    0 returned 1
+        -:   97:}
+        -:   98:
+function _ZN5honda3oem7modules22HondaPowerTimerManager11onPowerModeENS1_9PowerModeE called 9 returned 100% blocks executed 85%
+        9:   99:void HondaPowerTimerManager::onPowerMode(PowerMode mode) {
+        9:  100:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 9
+branch  1 taken 9 (fallthrough)
+branch  2 taken 0 (throw)
+        9:  101:    const PowerMode was = mMode;
+        9:  102:    mMode = mode;
+        9:  103:    mModeSeen = true;
+        9:  104:    if (was == mode) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 9
+    #####:  105:        return;
+        -:  106:    }
+        9:  107:    HONDA_TIMER_LOG("power mode %d -> %d", raw(was), raw(mode));
+call    0 returned 9
+branch  1 taken 9 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 9
+call    4 returned 9
+call    5 returned 9
+branch  6 taken 9 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 9
+branch  9 taken 9 (fallthrough)
+branch 10 taken 0 (throw)
+        -:  108:
+        9:  109:    if (mode != PowerMode::FULL_OPERATION) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 5
+        4:  110:        cancel(kKeyOffKey);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  111:    }
+        9:  112:    if (was == PowerMode::IDLE) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 7
+        -:  113:        // A new Idle entry decides its own kind and runs its own timer.
+        2:  114:        mIdleKind = IdleKind::kUnknown;
+        2:  115:        mPreOperationDone = false;
+        -:  116:    }
+        9:  117:    if (mode == PowerMode::SUSPEND_TO_RAM || mode == PowerMode::DEEP_SLEEP) {
+branch  0 taken 8 (fallthrough)
+branch  1 taken 1
+branch  2 taken 0 (fallthrough)
+branch  3 taken 8
+        1:  118:        cancel(kGarageKey);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  119:    }
+        9:  120:    evaluatePreOperation();
+call    0 returned 9
+branch  1 taken 9 (fallthrough)
+branch  2 taken 0 (throw)
+        9:  121:}
+call    0 returned 9
+branch  1 taken 9 (fallthrough)
+branch  2 taken 0
+call    3 never executed
+        -:  122:
+function _ZN5honda3oem7modules22HondaPowerTimerManager12onConditionsERKNS2_10ConditionsE called 10 returned 100% blocks executed 87%
+       10:  123:void HondaPowerTimerManager::onConditions(const Conditions& c) {
+       10:  124:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 10
+branch  1 taken 10 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  125:
+       10:  126:    if (!mColdStartDone) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 5
+        5:  127:        mColdStartDone = true;
+       25:  128:        for (std::size_t s = 0; s < kSlotCount; ++s) {
+branch  0 taken 20
+branch  1 taken 5 (fallthrough)
+       20:  129:            if (mSlots[s] == kUnknown[s]) {
+call    0 returned 20
+branch  1 taken 19 (fallthrough)
+branch  2 taken 1
+       19:  130:                mSlots[s] = (s == kSleepSlot) ? kTimeOut[s] : kOff[s];
+branch  0 taken 4 (fallthrough)
+branch  1 taken 15
+call    2 returned 19
+       19:  131:                mPublishPending = true;
+        -:  132:            }
+        -:  133:        }
+        -:  134:    }
+        -:  135:
+       10:  136:    const Acc was = mAcc;
+       10:  137:    mAcc = c.accOn ? Acc::kOn : Acc::kOff;
+branch  0 taken 4 (fallthrough)
+branch  1 taken 6
+       10:  138:    if (mAcc == Acc::kOn) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 6
+        4:  139:        cancel(kKeyOffKey);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        6:  140:    } else if (was == Acc::kOn && mMode == PowerMode::FULL_OPERATION) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 3
+branch  2 taken 3 (fallthrough)
+branch  3 taken 0
+        3:  141:        HONDA_TIMER_LOG("ACC OFF in FullOperation: KeyOffTimer %d ms", mKeyOffTimeoutMs);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 3
+branch  4 taken 3 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 3
+branch  7 taken 3 (fallthrough)
+branch  8 taken 0 (throw)
+        3:  142:        setSlot(kKeyOffSlot, kOff[kKeyOffSlot]);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  143:        arm(kKeyOffKey, mKeyOffTimeoutMs);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  144:    }
+       10:  145:    if (c.welcomeState2) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 9
+        1:  146:        cancel(kKeyOffKey);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  147:    }
+        -:  148:
+      10*:  149:    if (c.preOperationWakeup && mMode == PowerMode::IDLE &&
+branch  0 taken 0 (fallthrough)
+branch  1 taken 10
+branch  2 never executed
+branch  3 never executed
+    #####:  150:        mIdleKind == IdleKind::kUnknown) {
+branch  0 never executed
+branch  1 never executed
+    #####:  151:        mIdleKind = IdleKind::kPreOperation;
+        -:  152:    }
+       10:  153:    evaluatePreOperation();
+call    0 returned 10
+branch  1 taken 10 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  154:
+       10:  155:    if (mPublishPending) {
+branch  0 taken 9 (fallthrough)
+branch  1 taken 1
+        9:  156:        publish();
+call    0 returned 9
+branch  1 taken 9 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  157:    }
+       10:  158:}
+call    0 returned 10
+call    1 never executed
+        -:  159:
+function _ZN5honda3oem7modules22HondaPowerTimerManager15onPowerStateReqENS1_13PowerStateReqEj called 4 returned 100% blocks executed 86%
+        4:  160:void HondaPowerTimerManager::onPowerStateReq(PowerStateReq req,
+        -:  161:                                             uint32_t garageModeTimerSec) {
+        4:  162:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  163:    if (req != PowerStateReq::PREPARE_SUSPEND) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 3
+        1:  164:        cancel(kGarageKey);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  165:        return;
+        -:  166:    }
+        3:  167:    const uint64_t ms = static_cast<uint64_t>(garageModeTimerSec) * 1000U;
+        -:  168:    const int32_t afterMs =
+        3:  169:            ms > static_cast<uint64_t>(std::numeric_limits<int32_t>::max())
+call    0 returned 3
+       3*:  170:                    ? std::numeric_limits<int32_t>::max()
+branch  0 taken 0 (fallthrough)
+branch  1 taken 3
+call    2 never executed
+        3:  171:                    : static_cast<int32_t>(ms);
+        3:  172:    HONDA_TIMER_LOG("PREPARE_SUSPEND: GarageModeTimer %" PRIu32 " s", garageModeTimerSec);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 3
+branch  4 taken 3 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 3
+branch  7 taken 3 (fallthrough)
+branch  8 taken 0 (throw)
+        3:  173:    arm(kGarageKey, afterMs);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  174:}
+call    0 returned 4
+branch  1 taken 3 (fallthrough)
+branch  2 taken 1
+call    3 never executed
+        -:  175:
+function _ZN5honda3oem7modules22HondaPowerTimerManager18onInternalStateReqENS1_16InternalStateReqE called 3 returned 100% blocks executed 80%
+        3:  176:void HondaPowerTimerManager::onInternalStateReq(InternalStateReq req) {
+        3:  177:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  178:    mIdleKind = (req == InternalStateReq::PREPARE_RUNNING) ? IdleKind::kPreOperation
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+        -:  179:                                                           : IdleKind::kPowerSaving;
+        3:  180:    evaluatePreOperation();
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  181:}
+call    0 returned 3
+call    1 never executed
+        -:  182:
+function _ZN5honda3oem7modules22HondaPowerTimerManager22onDeepSleepTimerExpiryEb called 2 returned 100% blocks executed 70%
+        2:  183:void HondaPowerTimerManager::onDeepSleepTimerExpiry(bool expired) {
+        2:  184:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+       2*:  185:    setSlot(kSleepSlot, expired ? kTimeOut[kSleepSlot] : kOff[kSleepSlot]);
+branch  0 taken 0 (fallthrough)
+branch  1 taken 2
+call    2 returned 2
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0 (throw)
+        2:  186:}
+call    0 returned 2
+call    1 never executed
+        -:  187:
+function _ZN5honda3oem7modules22HondaPowerTimerManager20onRefreshTimerExpiryEb called 1 returned 100% blocks executed 70%
+        1:  188:void HondaPowerTimerManager::onRefreshTimerExpiry(bool expired) {
+        1:  189:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+       1*:  190:    setSlot(kRefreshSlot, expired ? kTimeOut[kRefreshSlot] : kOff[kRefreshSlot]);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+        1:  191:}
+call    0 returned 1
+call    1 never executed
+        -:  192:
+function _ZNK5honda3oem7modules22HondaPowerTimerManager5slotsEv called 6 returned 100% blocks executed 78%
+        6:  193:std::vector<int32_t> HondaPowerTimerManager::slots() const {
+        6:  194:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+       12:  195:    return mSlots;
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        6:  196:}
+call    0 returned 6
+call    1 never executed
+        -:  197:
+function _ZNK5honda3oem7modules22HondaPowerTimerManager13keyOffRunningEv called 6 returned 100% blocks executed 100%
+        6:  198:bool HondaPowerTimerManager::keyOffRunning() const {
+        6:  199:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        6:  200:    return mRunning[kKeyOffKey];
+        6:  201:}
+call    0 returned 6
+        -:  202:
+function _ZNK5honda3oem7modules22HondaPowerTimerManager19preOperationRunningEv called 6 returned 100% blocks executed 100%
+        6:  203:bool HondaPowerTimerManager::preOperationRunning() const {
+        6:  204:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        6:  205:    return mRunning[kPreOperationKey];
+        6:  206:}
+call    0 returned 6
+        -:  207:
+function _ZNK5honda3oem7modules22HondaPowerTimerManager13garageRunningEv called 4 returned 100% blocks executed 100%
+        4:  208:bool HondaPowerTimerManager::garageRunning() const {
+        4:  209:    std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  210:    return mRunning[kGarageKey];
+        4:  211:}
+call    0 returned 4
+        -:  212:
+function _ZN5honda3oem7modules22HondaPowerTimerManager20evaluatePreOperationEv called 22 returned 100% blocks executed 100%
+       22:  213:void HondaPowerTimerManager::evaluatePreOperation() {
+       22:  214:    const bool inPreOperation =
+       22:  215:            mMode == PowerMode::IDLE && mIdleKind == IdleKind::kPreOperation;
+branch  0 taken 6 (fallthrough)
+branch  1 taken 16
+branch  2 taken 2 (fallthrough)
+branch  3 taken 4
+       22:  216:    if (inPreOperation && !mRunning[kPreOperationKey] && !mPreOperationDone) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 20
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0
+        2:  217:        HONDA_TIMER_LOG("Idle for pre-operation: PreOperationTimer %d ms",
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+        -:  218:                        mPreOperationTimeoutMs);
+        2:  219:        setSlot(kPreOperationSlot, kOff[kPreOperationSlot]);
+call    0 returned 2
+        2:  220:        arm(kPreOperationKey, mPreOperationTimeoutMs);
+call    0 returned 2
+       20:  221:    } else if (!inPreOperation) {
+branch  0 taken 20 (fallthrough)
+branch  1 taken 0
+       20:  222:        cancel(kPreOperationKey);
+call    0 returned 20
+        -:  223:    }
+       22:  224:}
+        -:  225:
+function _ZN5honda3oem7modules22HondaPowerTimerManager7setSlotENS2_4SlotEi called 10 returned 100% blocks executed 100%
+       10:  226:void HondaPowerTimerManager::setSlot(Slot slot, int32_t value) {
+       10:  227:    if (mSlots[slot] == value) {
+call    0 returned 10
+branch  1 taken 5 (fallthrough)
+branch  2 taken 5
+        5:  228:        return;
+        -:  229:    }
+        5:  230:    mSlots[slot] = value;
+call    0 returned 5
+        5:  231:    mPublishPending = true;
+        5:  232:    publish();
+call    0 returned 5
+        -:  233:}
+        -:  234:
+function _ZN5honda3oem7modules22HondaPowerTimerManager7publishEv called 15 returned 100% blocks executed 100%
+       15:  235:void HondaPowerTimerManager::publish() {
+       15:  236:    if (!mPublish) {
+call    0 returned 15
+branch  1 taken 10 (fallthrough)
+branch  2 taken 5
+       10:  237:        return;  // attach() publishes what is pending
+        -:  238:    }
+        5:  239:    mPublishPending = !mPublish(mSlots);
+call    0 returned 5
+        5:  240:    HONDA_TIMER_LOG("HONDA_POWER_TIMER_EVENT [%d,%d,%d,%d]%s", mSlots[0], mSlots[1],
+call    0 returned 5
+branch  1 taken 1 (fallthrough)
+branch  2 taken 4
+call    3 returned 5
+call    4 returned 5
+call    5 returned 5
+call    6 returned 5
+call    7 returned 5
+call    8 returned 5
+        -:  241:                    mSlots[2], mSlots[3], mPublishPending ? " not stored" : "");
+        -:  242:}
+        -:  243:
+function _ZN5honda3oem7modules22HondaPowerTimerManager3armENS2_8TimerKeyEi called 8 returned 100% blocks executed 62%
+        8:  244:void HondaPowerTimerManager::arm(TimerKey key, int32_t afterMs) {
+        8:  245:    const uint32_t gen = ++mGen[key];
+        8:  246:    mRunning[key] = true;
+function _ZZN5honda3oem7modules22HondaPowerTimerManager3armENS2_8TimerKeyEiENKUlvE_clEv called 3 returned 100% blocks executed 71%
+        8:  247:    mTimer.arm(key, afterMs, [this, key, gen] {
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 8
+branch  4 taken 8 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 8
+call    7 never executed
+        3:  248:        std::lock_guard<std::mutex> lock(mLock);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  249:        expired(key, gen);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  250:    });
+call    0 returned 3
+call    1 never executed
+        8:  251:}
+        -:  252:
+function _ZN5honda3oem7modules22HondaPowerTimerManager6cancelENS2_8TimerKeyE called 34 returned 100% blocks executed 100%
+       34:  253:void HondaPowerTimerManager::cancel(TimerKey key) {
+       34:  254:    if (!mRunning[key]) {
+branch  0 taken 29 (fallthrough)
+branch  1 taken 5
+       29:  255:        return;
+        -:  256:    }
+        5:  257:    ++mGen[key];
+        5:  258:    mRunning[key] = false;
+        5:  259:    mTimer.cancel(key);
+call    0 returned 5
+        -:  260:}
+        -:  261:
+function _ZN5honda3oem7modules22HondaPowerTimerManager7expiredENS2_8TimerKeyEj called 3 returned 100% blocks executed 89%
+        3:  262:void HondaPowerTimerManager::expired(TimerKey key, uint32_t gen) {
+        3:  263:    if (mGen[key] != gen || !mRunning[key]) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 3
+    #####:  264:        return;  // re-armed or cancelled since this callback was handed out
+        -:  265:    }
+        3:  266:    mRunning[key] = false;
+        3:  267:    switch (key) {
+branch  0 taken 1
+branch  1 taken 1
+branch  2 taken 1
+branch  3 taken 0
+        1:  268:        case kKeyOffKey:
+        1:  269:            HONDA_TIMER_LOG("KeyOffTimer expired");
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+        1:  270:            setSlot(kKeyOffSlot, kTimeOut[kKeyOffSlot]);
+call    0 returned 1
+        1:  271:            break;
+        1:  272:        case kPreOperationKey:
+        1:  273:            HONDA_TIMER_LOG("PreOperationTimer expired");
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+        1:  274:            mPreOperationDone = true;
+        1:  275:            setSlot(kPreOperationSlot, kTimeOut[kPreOperationSlot]);
+call    0 returned 1
+        1:  276:            break;
+        1:  277:        case kGarageKey: {
+       1*:  278:            const bool sent = mEndGarageMode && mEndGarageMode();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0
+       1*:  279:            HONDA_TIMER_LOG("GarageModeTimer expired: AP_POWER_STATE_REQ(SHUTDOWN_PREPARE, "
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+call    3 returned 1
+call    4 returned 1
+        -:  280:                            "SLEEP_IMMEDIATELY) %s", sent ? "sent" : "NOT sent");
+        1:  281:            break;
+        -:  282:        }
+        -:  283:    }
+        -:  284:}
+        -:  285:
+        -:  286:}  // namespace modules
+        -:  287:}  // namespace oem
+        -:  288:}  // namespace honda

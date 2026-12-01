@@ -1,0 +1,2809 @@
+        -:    0:Source:honda_modules/test_honda_module_base.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_module_base.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_module_base.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for HondaModuleBase (ASPICE SWE.4)
+        -:    5: */
+        -:    6:#include <gtest/gtest.h>
+        -:    7:#include "test_binding_helpers.h"
+        -:    8:#include <honda/oem/modules/HondaModuleBase.h>
+        -:    9:
+        -:   10:namespace honda {
+        -:   11:namespace oem {
+        -:   12:namespace modules {
+        -:   13:namespace test {
+        -:   14:
+        -:   15:// Test implementation of HondaModuleBase
+        -:   16:class TestHondaModule : public HondaModuleBase {
+        -:   17:public:
+function _ZN5honda3oem7modules4test15TestHondaModuleC2Ev called 11 returned 100% blocks executed 100%
+       11:   18:    TestHondaModule() : HondaModuleBase(nullptr, nullptr) {}
+call    0 returned 11
+call    1 returned 11
+call    2 returned 11
+call    3 returned 11
+call    4 returned 11
+call    5 returned 11
+call    6 returned 11
+call    7 returned 11
+call    8 returned 11
+call    9 returned 11
+call   10 returned 11
+call   11 returned 11
+call   12 returned 11
+      11*:   19:    ~TestHondaModule() override = default;
+------------------
+_ZN5honda3oem7modules4test15TestHondaModuleD0Ev:
+function _ZN5honda3oem7modules4test15TestHondaModuleD0Ev called 0 returned 0% blocks executed 0%
+    #####:   19:    ~TestHondaModule() override = default;
+call    0 never executed
+call    1 never executed
+------------------
+_ZN5honda3oem7modules4test15TestHondaModuleD2Ev:
+function _ZN5honda3oem7modules4test15TestHondaModuleD2Ev called 11 returned 100% blocks executed 100%
+       11:   19:    ~TestHondaModule() override = default;
+call    0 returned 11
+call    1 returned 11
+call    2 returned 11
+------------------
+        -:   20:
+function _ZNK5honda3oem7modules4test15TestHondaModule7getNameB5cxx11Ev called 5 returned 100% blocks executed 75%
+        5:   21:    std::string getName() const override { return "test_honda_module"; }
+call    0 returned 5
+call    1 returned 5
+branch  2 taken 5 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 5
+call    5 never executed
+function _ZN5honda3oem7modules4test15TestHondaModule17isManagedPropertyEi called 0 returned 0% blocks executed 0%
+    #####:   22:    bool isManagedProperty(int32_t propId) override {
+    #####:   23:        return propId == 0x1111;
+        -:   24:    }
+function _ZN5honda3oem7modules4test15TestHondaModule8onCreateEv called 0 returned 0% blocks executed 0%
+    #####:   25:    void onCreate() override {}
+        -:   26:
+        -:   27:    // Expose protected methods for direct unit testing
+        -:   28:    using HondaModuleBase::seedBindings;
+        -:   29:    using HondaModuleBase::binding;
+        -:   30:    using HondaModuleBase::applyValueTable;
+        -:   31:    using HondaModuleBase::rawFromMeaning;
+        -:   32:    using HondaModuleBase::checkDependency;
+        -:   33:    using HondaModuleBase::clampToRange;
+        -:   34:    using HondaModuleBase::setStatus;
+        -:   35:    using HondaModuleBase::getStatus;
+        -:   36:    using HondaModuleBase::handleSet;
+        -:   37:    using HondaModuleBase::handleInbound;
+        -:   38:    using HondaModuleBase::handleGet;
+        -:   39:    using HondaModuleBase::logTag;
+        -:   40:    using HondaModuleBase::logSpecOutputs;
+        -:   41:
+        -:   42:    StatusCode transmitResult = StatusCode::OK;
+        -:   43:    StatusCode gccResult = StatusCode::OK;
+        -:   44:    StatusCode ipcResult = StatusCode::OK;
+        -:   45:    StatusCode writeResult = StatusCode::OK;
+        -:   46:    bool powerAllowed = true;
+        -:   47:    bool peerReadable = false;
+        -:   48:    int32_t peerValue = 0;
+        -:   49:    VehiclePropValue lastTransmitted{};
+        -:   50:    VehiclePropValue lastWritten{};
+        -:   51:    int transmitCalls = 0;
+        -:   52:    int gccCalls = 0;
+        -:   53:    int ipcCalls = 0;
+        -:   54:    int writeCalls = 0;
+        -:   55:
+        -:   56:protected:
+function _ZN5honda3oem7modules4test15TestHondaModule8transmitERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 3 returned 100% blocks executed 100%
+        3:   57:    StatusCode transmit(const VehiclePropValue& value) override {
+        3:   58:        lastTransmitted = value;
+call    0 returned 3
+        3:   59:        ++transmitCalls;
+        3:   60:        return transmitResult;
+        -:   61:    }
+function _ZN5honda3oem7modules4test15TestHondaModule11transmitGccERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 1 returned 100% blocks executed 100%
+        1:   62:    StatusCode transmitGcc(const VehiclePropValue& value) override {
+        1:   63:        lastTransmitted = value;
+call    0 returned 1
+        1:   64:        ++gccCalls;
+        1:   65:        return gccResult;
+        -:   66:    }
+function _ZN5honda3oem7modules4test15TestHondaModule11routeViaIpcERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 1 returned 100% blocks executed 100%
+        1:   67:    StatusCode routeViaIpc(const VehiclePropValue& value) override {
+        1:   68:        lastTransmitted = value;
+call    0 returned 1
+        1:   69:        ++ipcCalls;
+        1:   70:        return ipcResult;
+        -:   71:    }
+function _ZN5honda3oem7modules4test15TestHondaModule14writeAndNotifyERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 5 returned 100% blocks executed 100%
+        5:   72:    StatusCode writeAndNotify(const VehiclePropValue& value) override {
+        5:   73:        lastWritten = value;
+call    0 returned 5
+        5:   74:        ++writeCalls;
+        5:   75:        return writeResult;
+        -:   76:    }
+function _ZNK5honda3oem7modules4test15TestHondaModule8readPeerEiiPi called 3 returned 100% blocks executed 100%
+        3:   77:    bool readPeer(int32_t, int32_t, int32_t* value) const override {
+        3:   78:        if (!peerReadable) return false;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 2
+        2:   79:        *value = peerValue;
+        2:   80:        return true;
+        -:   81:    }
+function _ZNK5honda3oem7modules4test15TestHondaModule11gateByPowerERKNS1_12HondaBindingE called 9 returned 100% blocks executed 100%
+        9:   82:    bool gateByPower(const HondaBinding&) const override { return powerAllowed; }
+        -:   83:};
+        -:   84:
+        -:   85:class HondaModuleBaseTest : public ::testing::Test {
+        -:   86:protected:
+        -:   87:    TestHondaModule module;
+        -:   88:};
+        -:   89:
+        -:   90:// This variant deliberately uses the host VehiclePropertyStore stub and the
+        -:   91:// real default seam implementations.  The recording TestHondaModule above is
+        -:   92:// used for pipeline assertions; this class covers the platform-adapter bodies.
+        -:   93:class PlatformSeamHondaModule : public HondaModuleBase {
+        -:   94:public:
+function _ZN5honda3oem7modules4test23PlatformSeamHondaModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreE called 1 returned 100% blocks executed 100%
+        1:   95:    explicit PlatformSeamHondaModule(::honda::oem::VehiclePropertyStore* store)
+        1:   96:        : HondaModuleBase(store, nullptr) {}
+call    0 returned 1
+function _ZNK5honda3oem7modules4test23PlatformSeamHondaModule7getNameB5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   97:    std::string getName() const override { return "platform_seam_module"; }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+function _ZN5honda3oem7modules4test23PlatformSeamHondaModule17isManagedPropertyEi called 0 returned 0% blocks executed 0%
+    #####:   98:    bool isManagedProperty(int32_t) override { return true; }
+function _ZN5honda3oem7modules4test23PlatformSeamHondaModule8onCreateEv called 0 returned 0% blocks executed 0%
+    #####:   99:    void onCreate() override {}
+        -:  100:
+        -:  101:    using HondaModuleBase::armConfirmationTimer;
+        -:  102:    using HondaModuleBase::gateByPower;
+        -:  103:    using HondaModuleBase::handleGet;
+        -:  104:    using HondaModuleBase::readPeer;
+        -:  105:    using HondaModuleBase::routeViaIpc;
+        -:  106:    using HondaModuleBase::setStatus;
+        -:  107:    using HondaModuleBase::transmit;
+        -:  108:    using HondaModuleBase::transmitGcc;
+        -:  109:    using HondaModuleBase::writeAndNotify;
+        -:  110:};
+        -:  111:
+        -:  112:// UT_BASE_01: Seed Bindings and Binary Lookup
+        3:  113:TEST_F(HondaModuleBaseTest, SeedBindingsAndLookup) {
+        -:  114:    HondaBinding bindings[] = {
+        -:  115:        makeTestBinding(
+        -:  116:            0x1001,
+        -:  117:            "PROP_1001",
+        -:  118:            1.0f,
+        -:  119:            0.0f,
+        -:  120:            nullptr,
+        -:  121:            0,
+        -:  122:            nullptr,
+        -:  123:            0,
+        -:  124:            false,
+        -:  125:            0,
+        -:  126:            0,
+        -:  127:            0,
+        -:  128:            Transport::CAN_SIGNAL,
+        -:  129:            {false, 0, 0, 0},
+        -:  130:            PowerBehavior::NO_ACTION,
+        -:  131:            ErrorAction::DISCARD,
+        -:  132:            ErrorAction::UNKNOWN,
+        -:  133:            ErrorAction::UNKNOWN),
+        -:  134:        makeTestBinding(
+        -:  135:            0x1002,
+        -:  136:            "PROP_1002",
+        -:  137:            1.0f,
+        -:  138:            0.0f,
+        -:  139:            nullptr,
+        -:  140:            0,
+        -:  141:            nullptr,
+        -:  142:            0,
+        -:  143:            true,
+        -:  144:            0,
+        -:  145:            100,
+        -:  146:            10,
+        -:  147:            Transport::IPC_OTHER,
+        -:  148:            {false, 0, 0, 0},
+        -:  149:            PowerBehavior::SET_UNAVAILABLE,
+        -:  150:            ErrorAction::USE_INITIAL_VALUE,
+        -:  151:            ErrorAction::UNKNOWN,
+        -:  152:            ErrorAction::UNKNOWN)
+        3:  153:    };
+        -:  154:
+        1:  155:    module.seedBindings(bindings, 2);
+        -:  156:
+        1:  157:    const HondaBinding* b1 = module.binding(0x1001);
+        1:  158:    ASSERT_NE(b1, nullptr);
+        1:  159:    EXPECT_EQ(b1->propId, 0x1001);
+        1:  160:    EXPECT_EQ(b1->transport, Transport::CAN_SIGNAL);
+        -:  161:
+        1:  162:    const HondaBinding* b2 = module.binding(0x1002);
+        1:  163:    ASSERT_NE(b2, nullptr);
+        1:  164:    EXPECT_EQ(b2->propId, 0x1002);
+        -:  165:
+        1:  166:    EXPECT_EQ(module.binding(0x9999), nullptr);
+        4:  167:}
+------------------
+_ZN5honda3oem7modules4test46HondaModuleBaseTest_SeedBindingsAndLookup_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test46HondaModuleBaseTest_SeedBindingsAndLookup_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:  113:TEST_F(HondaModuleBaseTest, SeedBindingsAndLookup) {
+        -:  114:    HondaBinding bindings[] = {
+        -:  115:        makeTestBinding(
+        -:  116:            0x1001,
+        -:  117:            "PROP_1001",
+        -:  118:            1.0f,
+        -:  119:            0.0f,
+        -:  120:            nullptr,
+        -:  121:            0,
+        -:  122:            nullptr,
+        -:  123:            0,
+        -:  124:            false,
+        -:  125:            0,
+        -:  126:            0,
+        -:  127:            0,
+        -:  128:            Transport::CAN_SIGNAL,
+        -:  129:            {false, 0, 0, 0},
+        -:  130:            PowerBehavior::NO_ACTION,
+        -:  131:            ErrorAction::DISCARD,
+        -:  132:            ErrorAction::UNKNOWN,
+        -:  133:            ErrorAction::UNKNOWN),
+        -:  134:        makeTestBinding(
+        -:  135:            0x1002,
+        -:  136:            "PROP_1002",
+        -:  137:            1.0f,
+        -:  138:            0.0f,
+        -:  139:            nullptr,
+        -:  140:            0,
+        -:  141:            nullptr,
+        -:  142:            0,
+        -:  143:            true,
+        -:  144:            0,
+        -:  145:            100,
+        -:  146:            10,
+        -:  147:            Transport::IPC_OTHER,
+        -:  148:            {false, 0, 0, 0},
+        -:  149:            PowerBehavior::SET_UNAVAILABLE,
+        -:  150:            ErrorAction::USE_INITIAL_VALUE,
+        -:  151:            ErrorAction::UNKNOWN,
+        -:  152:            ErrorAction::UNKNOWN)
+        3:  153:    };
+call    0 returned 1
+call    1 returned 1
+call    2 returned 2
+call    3 never executed
+        -:  154:
+        1:  155:    module.seedBindings(bindings, 2);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  156:
+        1:  157:    const HondaBinding* b1 = module.binding(0x1001);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  158:    ASSERT_NE(b1, nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  159:    EXPECT_EQ(b1->propId, 0x1001);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  160:    EXPECT_EQ(b1->transport, Transport::CAN_SIGNAL);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  161:
+        1:  162:    const HondaBinding* b2 = module.binding(0x1002);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  163:    ASSERT_NE(b2, nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  164:    EXPECT_EQ(b2->propId, 0x1002);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  165:
+        1:  166:    EXPECT_EQ(module.binding(0x9999), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        4:  167:}
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 never executed
+branch  3 never executed
+------------------
+_ZNK5honda3oem7modules4testL52HondaModuleBaseTest_SeedBindingsAndLookup_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL52HondaModuleBaseTest_SeedBindingsAndLookup_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  113:TEST_F(HondaModuleBaseTest, SeedBindingsAndLookup) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL49HondaModuleBaseTest_SeedBindingsAndLookup_FactoryEv:
+function _ZN5honda3oem7modules4testL49HondaModuleBaseTest_SeedBindingsAndLookup_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  113:TEST_F(HondaModuleBaseTest, SeedBindingsAndLookup) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  168:
+        -:  169:// UT_BASE_02: Value Table Translation (Raw -> Meaning)
+        3:  170:TEST_F(HondaModuleBaseTest, ApplyValueTable) {
+        1:  171:    ValueTableEntry valueEntries[] = {
+        -:  172:        {0x00, 10},  // Raw 0 -> Meaning 10
+        -:  173:        {0x01, 20},  // Raw 1 -> Meaning 20
+        -:  174:        {0x02, 30}   // Raw 2 -> Meaning 30
+        -:  175:    };
+        -:  176:
+        -:  177:    HondaBinding bindingTable = makeTestBinding(
+        -:  178:        0x1003,
+        -:  179:        "PROP_1003",
+        -:  180:        1.0f,
+        -:  181:        0.0f,
+        -:  182:        valueEntries,
+        -:  183:        3,
+        -:  184:        nullptr,
+        -:  185:        0,
+        -:  186:        false,
+        -:  187:        0,
+        -:  188:        0,
+        -:  189:        0,
+        -:  190:        Transport::CAN_SIGNAL,
+        -:  191:        {false, 0, 0, 0},
+        -:  192:        PowerBehavior::NO_ACTION,
+        -:  193:        ErrorAction::DISCARD,
+        -:  194:        ErrorAction::UNKNOWN,
+        1:  195:        ErrorAction::UNKNOWN);
+        -:  196:
+        1:  197:    int32_t meaning = 0;
+        -:  198:    // Valid mappings
+        1:  199:    EXPECT_TRUE(module.applyValueTable(bindingTable, 0x00, &meaning));
+        1:  200:    EXPECT_EQ(meaning, 10);
+        -:  201:
+        1:  202:    EXPECT_TRUE(module.applyValueTable(bindingTable, 0x02, &meaning));
+        1:  203:    EXPECT_EQ(meaning, 30);
+        -:  204:
+        -:  205:    // Out of range raw value
+        1:  206:    EXPECT_FALSE(module.applyValueTable(bindingTable, 0xFF, &meaning));
+        -:  207:
+        -:  208:    // Pass-through when valueTable is nullptr
+        -:  209:    HondaBinding passThroughBinding = makeTestBinding(
+        -:  210:        0x1004,
+        -:  211:        "PROP_1004",
+        -:  212:        1.0f,
+        -:  213:        0.0f,
+        -:  214:        nullptr,
+        -:  215:        0,
+        -:  216:        nullptr,
+        -:  217:        0,
+        -:  218:        false,
+        -:  219:        0,
+        -:  220:        0,
+        -:  221:        0,
+        -:  222:        Transport::CAN_SIGNAL,
+        -:  223:        {false, 0, 0, 0},
+        -:  224:        PowerBehavior::NO_ACTION,
+        -:  225:        ErrorAction::DISCARD,
+        -:  226:        ErrorAction::UNKNOWN,
+        1:  227:        ErrorAction::UNKNOWN);
+        1:  228:    EXPECT_TRUE(module.applyValueTable(passThroughBinding, 42, &meaning));
+        1:  229:    EXPECT_EQ(meaning, 42);
+        1:  230:}
+------------------
+_ZN5honda3oem7modules4test40HondaModuleBaseTest_ApplyValueTable_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test40HondaModuleBaseTest_ApplyValueTable_Test8TestBodyEv called 1 returned 100% blocks executed 53%
+        1:  170:TEST_F(HondaModuleBaseTest, ApplyValueTable) {
+        1:  171:    ValueTableEntry valueEntries[] = {
+        -:  172:        {0x00, 10},  // Raw 0 -> Meaning 10
+        -:  173:        {0x01, 20},  // Raw 1 -> Meaning 20
+        -:  174:        {0x02, 30}   // Raw 2 -> Meaning 30
+        -:  175:    };
+        -:  176:
+        -:  177:    HondaBinding bindingTable = makeTestBinding(
+        -:  178:        0x1003,
+        -:  179:        "PROP_1003",
+        -:  180:        1.0f,
+        -:  181:        0.0f,
+        -:  182:        valueEntries,
+        -:  183:        3,
+        -:  184:        nullptr,
+        -:  185:        0,
+        -:  186:        false,
+        -:  187:        0,
+        -:  188:        0,
+        -:  189:        0,
+        -:  190:        Transport::CAN_SIGNAL,
+        -:  191:        {false, 0, 0, 0},
+        -:  192:        PowerBehavior::NO_ACTION,
+        -:  193:        ErrorAction::DISCARD,
+        -:  194:        ErrorAction::UNKNOWN,
+        1:  195:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        -:  196:
+        1:  197:    int32_t meaning = 0;
+        -:  198:    // Valid mappings
+        1:  199:    EXPECT_TRUE(module.applyValueTable(bindingTable, 0x00, &meaning));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  200:    EXPECT_EQ(meaning, 10);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  201:
+        1:  202:    EXPECT_TRUE(module.applyValueTable(bindingTable, 0x02, &meaning));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  203:    EXPECT_EQ(meaning, 30);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  204:
+        -:  205:    // Out of range raw value
+        1:  206:    EXPECT_FALSE(module.applyValueTable(bindingTable, 0xFF, &meaning));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  207:
+        -:  208:    // Pass-through when valueTable is nullptr
+        -:  209:    HondaBinding passThroughBinding = makeTestBinding(
+        -:  210:        0x1004,
+        -:  211:        "PROP_1004",
+        -:  212:        1.0f,
+        -:  213:        0.0f,
+        -:  214:        nullptr,
+        -:  215:        0,
+        -:  216:        nullptr,
+        -:  217:        0,
+        -:  218:        false,
+        -:  219:        0,
+        -:  220:        0,
+        -:  221:        0,
+        -:  222:        Transport::CAN_SIGNAL,
+        -:  223:        {false, 0, 0, 0},
+        -:  224:        PowerBehavior::NO_ACTION,
+        -:  225:        ErrorAction::DISCARD,
+        -:  226:        ErrorAction::UNKNOWN,
+        1:  227:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        1:  228:    EXPECT_TRUE(module.applyValueTable(passThroughBinding, 42, &meaning));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  229:    EXPECT_EQ(meaning, 42);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  230:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL46HondaModuleBaseTest_ApplyValueTable_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL46HondaModuleBaseTest_ApplyValueTable_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  170:TEST_F(HondaModuleBaseTest, ApplyValueTable) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL43HondaModuleBaseTest_ApplyValueTable_FactoryEv:
+function _ZN5honda3oem7modules4testL43HondaModuleBaseTest_ApplyValueTable_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  170:TEST_F(HondaModuleBaseTest, ApplyValueTable) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  231:
+        -:  232:// UT_BASE_03: Value Table Reverse Translation (Meaning -> Raw)
+        3:  233:TEST_F(HondaModuleBaseTest, RawFromMeaning) {
+        1:  234:    ValueTableEntry valueEntries[] = {
+        -:  235:        {0x00, 10},
+        -:  236:        {0x01, 20}
+        -:  237:    };
+        -:  238:
+        -:  239:    HondaBinding bindingTable = makeTestBinding(
+        -:  240:        0x1003,
+        -:  241:        "PROP_1003",
+        -:  242:        1.0f,
+        -:  243:        0.0f,
+        -:  244:        valueEntries,
+        -:  245:        2,
+        -:  246:        nullptr,
+        -:  247:        0,
+        -:  248:        false,
+        -:  249:        0,
+        -:  250:        0,
+        -:  251:        0,
+        -:  252:        Transport::CAN_SIGNAL,
+        -:  253:        {false, 0, 0, 0},
+        -:  254:        PowerBehavior::NO_ACTION,
+        -:  255:        ErrorAction::DISCARD,
+        -:  256:        ErrorAction::UNKNOWN,
+        1:  257:        ErrorAction::UNKNOWN);
+        -:  258:
+        1:  259:    int32_t raw = 0;
+        1:  260:    EXPECT_TRUE(module.rawFromMeaning(bindingTable, 10, &raw));
+        1:  261:    EXPECT_EQ(raw, 0x00);
+        -:  262:
+        1:  263:    EXPECT_TRUE(module.rawFromMeaning(bindingTable, 20, &raw));
+        1:  264:    EXPECT_EQ(raw, 0x01);
+        -:  265:
+        -:  266:    // Unmapped meaning
+        1:  267:    EXPECT_FALSE(module.rawFromMeaning(bindingTable, 999, &raw));
+        1:  268:}
+------------------
+_ZN5honda3oem7modules4test39HondaModuleBaseTest_RawFromMeaning_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test39HondaModuleBaseTest_RawFromMeaning_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:  233:TEST_F(HondaModuleBaseTest, RawFromMeaning) {
+        1:  234:    ValueTableEntry valueEntries[] = {
+        -:  235:        {0x00, 10},
+        -:  236:        {0x01, 20}
+        -:  237:    };
+        -:  238:
+        -:  239:    HondaBinding bindingTable = makeTestBinding(
+        -:  240:        0x1003,
+        -:  241:        "PROP_1003",
+        -:  242:        1.0f,
+        -:  243:        0.0f,
+        -:  244:        valueEntries,
+        -:  245:        2,
+        -:  246:        nullptr,
+        -:  247:        0,
+        -:  248:        false,
+        -:  249:        0,
+        -:  250:        0,
+        -:  251:        0,
+        -:  252:        Transport::CAN_SIGNAL,
+        -:  253:        {false, 0, 0, 0},
+        -:  254:        PowerBehavior::NO_ACTION,
+        -:  255:        ErrorAction::DISCARD,
+        -:  256:        ErrorAction::UNKNOWN,
+        1:  257:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        -:  258:
+        1:  259:    int32_t raw = 0;
+        1:  260:    EXPECT_TRUE(module.rawFromMeaning(bindingTable, 10, &raw));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  261:    EXPECT_EQ(raw, 0x00);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  262:
+        1:  263:    EXPECT_TRUE(module.rawFromMeaning(bindingTable, 20, &raw));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  264:    EXPECT_EQ(raw, 0x01);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  265:
+        -:  266:    // Unmapped meaning
+        1:  267:    EXPECT_FALSE(module.rawFromMeaning(bindingTable, 999, &raw));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  268:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL45HondaModuleBaseTest_RawFromMeaning_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL45HondaModuleBaseTest_RawFromMeaning_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  233:TEST_F(HondaModuleBaseTest, RawFromMeaning) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL42HondaModuleBaseTest_RawFromMeaning_FactoryEv:
+function _ZN5honda3oem7modules4testL42HondaModuleBaseTest_RawFromMeaning_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  233:TEST_F(HondaModuleBaseTest, RawFromMeaning) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  269:
+        -:  270:// UT_BASE_04: Boundary Value Analysis for Range Clamping
+        3:  271:TEST_F(HondaModuleBaseTest, ClampToRange_BoundaryValueAnalysis) {
+        -:  272:    HondaBinding bindingWithRange = makeTestBinding(
+        -:  273:        0x1005,
+        -:  274:        "PROP_1005",
+        -:  275:        1.0f,
+        -:  276:        0.0f,
+        -:  277:        nullptr,
+        -:  278:        0,
+        -:  279:        nullptr,
+        -:  280:        0,
+        -:  281:        true,
+        -:  282:        10,
+        -:  283:        100,
+        -:  284:        50,
+        -:  285:        Transport::CAN_SIGNAL,
+        -:  286:        {false, 0, 0, 0},
+        -:  287:        PowerBehavior::NO_ACTION,
+        -:  288:        ErrorAction::DISCARD,
+        -:  289:        ErrorAction::UNKNOWN,
+        1:  290:        ErrorAction::UNKNOWN);
+        -:  291:
+        1:  292:    int32_t val1 = 5;  // Below min
+        1:  293:    EXPECT_TRUE(module.clampToRange(bindingWithRange, &val1));
+        1:  294:    EXPECT_EQ(val1, 10);
+        -:  295:
+        1:  296:    int32_t val2 = 150;  // Above max
+        1:  297:    EXPECT_TRUE(module.clampToRange(bindingWithRange, &val2));
+        1:  298:    EXPECT_EQ(val2, 100);
+        -:  299:
+        1:  300:    int32_t val3 = 50;  // Nominal inside range
+        1:  301:    EXPECT_FALSE(module.clampToRange(bindingWithRange, &val3));
+        1:  302:    EXPECT_EQ(val3, 50);
+        -:  303:
+        -:  304:    // No range binding
+        -:  305:    HondaBinding bindingNoRange = makeTestBinding(
+        -:  306:        0x1006,
+        -:  307:        "PROP_1006",
+        -:  308:        1.0f,
+        -:  309:        0.0f,
+        -:  310:        nullptr,
+        -:  311:        0,
+        -:  312:        nullptr,
+        -:  313:        0,
+        -:  314:        false,
+        -:  315:        0,
+        -:  316:        0,
+        -:  317:        50,
+        -:  318:        Transport::CAN_SIGNAL,
+        -:  319:        {false, 0, 0, 0},
+        -:  320:        PowerBehavior::NO_ACTION,
+        -:  321:        ErrorAction::DISCARD,
+        -:  322:        ErrorAction::UNKNOWN,
+        1:  323:        ErrorAction::UNKNOWN);
+        1:  324:    int32_t val4 = 9999;
+        1:  325:    EXPECT_FALSE(module.clampToRange(bindingNoRange, &val4));
+        1:  326:    EXPECT_EQ(val4, 9999);
+        1:  327:}
+------------------
+_ZN5honda3oem7modules4test59HondaModuleBaseTest_ClampToRange_BoundaryValueAnalysis_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaModuleBaseTest_ClampToRange_BoundaryValueAnalysis_Test8TestBodyEv called 1 returned 100% blocks executed 53%
+        1:  271:TEST_F(HondaModuleBaseTest, ClampToRange_BoundaryValueAnalysis) {
+        -:  272:    HondaBinding bindingWithRange = makeTestBinding(
+        -:  273:        0x1005,
+        -:  274:        "PROP_1005",
+        -:  275:        1.0f,
+        -:  276:        0.0f,
+        -:  277:        nullptr,
+        -:  278:        0,
+        -:  279:        nullptr,
+        -:  280:        0,
+        -:  281:        true,
+        -:  282:        10,
+        -:  283:        100,
+        -:  284:        50,
+        -:  285:        Transport::CAN_SIGNAL,
+        -:  286:        {false, 0, 0, 0},
+        -:  287:        PowerBehavior::NO_ACTION,
+        -:  288:        ErrorAction::DISCARD,
+        -:  289:        ErrorAction::UNKNOWN,
+        1:  290:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        -:  291:
+        1:  292:    int32_t val1 = 5;  // Below min
+        1:  293:    EXPECT_TRUE(module.clampToRange(bindingWithRange, &val1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  294:    EXPECT_EQ(val1, 10);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  295:
+        1:  296:    int32_t val2 = 150;  // Above max
+        1:  297:    EXPECT_TRUE(module.clampToRange(bindingWithRange, &val2));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  298:    EXPECT_EQ(val2, 100);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  299:
+        1:  300:    int32_t val3 = 50;  // Nominal inside range
+        1:  301:    EXPECT_FALSE(module.clampToRange(bindingWithRange, &val3));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  302:    EXPECT_EQ(val3, 50);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  303:
+        -:  304:    // No range binding
+        -:  305:    HondaBinding bindingNoRange = makeTestBinding(
+        -:  306:        0x1006,
+        -:  307:        "PROP_1006",
+        -:  308:        1.0f,
+        -:  309:        0.0f,
+        -:  310:        nullptr,
+        -:  311:        0,
+        -:  312:        nullptr,
+        -:  313:        0,
+        -:  314:        false,
+        -:  315:        0,
+        -:  316:        0,
+        -:  317:        50,
+        -:  318:        Transport::CAN_SIGNAL,
+        -:  319:        {false, 0, 0, 0},
+        -:  320:        PowerBehavior::NO_ACTION,
+        -:  321:        ErrorAction::DISCARD,
+        -:  322:        ErrorAction::UNKNOWN,
+        1:  323:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        1:  324:    int32_t val4 = 9999;
+        1:  325:    EXPECT_FALSE(module.clampToRange(bindingNoRange, &val4));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  326:    EXPECT_EQ(val4, 9999);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  327:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL65HondaModuleBaseTest_ClampToRange_BoundaryValueAnalysis_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaModuleBaseTest_ClampToRange_BoundaryValueAnalysis_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  271:TEST_F(HondaModuleBaseTest, ClampToRange_BoundaryValueAnalysis) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaModuleBaseTest_ClampToRange_BoundaryValueAnalysis_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaModuleBaseTest_ClampToRange_BoundaryValueAnalysis_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  271:TEST_F(HondaModuleBaseTest, ClampToRange_BoundaryValueAnalysis) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  328:
+        -:  329:// UT_BASE_05: Status Management
+        3:  330:TEST_F(HondaModuleBaseTest, StatusManagement) {
+        1:  331:    int32_t propId = 0x2001;
+        1:  332:    int32_t areaId = 1;
+        -:  333:
+        1:  334:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::NOT_INITIALIZED);
+        -:  335:
+        1:  336:    module.setStatus(propId, areaId, PropStatus::AVAILABLE);
+        1:  337:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::AVAILABLE);
+        -:  338:
+        1:  339:    module.setStatus(propId, areaId, PropStatus::UNAVAILABLE);
+        1:  340:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::UNAVAILABLE);
+        1:  341:}
+------------------
+_ZN5honda3oem7modules4test41HondaModuleBaseTest_StatusManagement_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test41HondaModuleBaseTest_StatusManagement_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  330:TEST_F(HondaModuleBaseTest, StatusManagement) {
+        1:  331:    int32_t propId = 0x2001;
+        1:  332:    int32_t areaId = 1;
+        -:  333:
+        1:  334:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::NOT_INITIALIZED);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  335:
+        1:  336:    module.setStatus(propId, areaId, PropStatus::AVAILABLE);
+call    0 returned 1
+        1:  337:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:  338:
+        1:  339:    module.setStatus(propId, areaId, PropStatus::UNAVAILABLE);
+call    0 returned 1
+        1:  340:    EXPECT_EQ(module.getStatus(propId, areaId), PropStatus::UNAVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  341:}
+------------------
+_ZNK5honda3oem7modules4testL47HondaModuleBaseTest_StatusManagement_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL47HondaModuleBaseTest_StatusManagement_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  330:TEST_F(HondaModuleBaseTest, StatusManagement) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL44HondaModuleBaseTest_StatusManagement_FactoryEv:
+function _ZN5honda3oem7modules4testL44HondaModuleBaseTest_StatusManagement_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  330:TEST_F(HondaModuleBaseTest, StatusManagement) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  342:
+        -:  343:// UT_BASE_06: SET maps, clamps, and transmits through platform seams.
+        3:  344:TEST_F(HondaModuleBaseTest, SetRoutesMapsAndClampsThroughPlatformSeams) {
+        1:  345:    ValueTableEntry table[] = {{10, 100}, {20, 200}};
+        -:  346:    HondaBinding bindings[] = {
+        -:  347:        makeTestBinding(
+        -:  348:            0x21400104,
+        -:  349:            "CAN",
+        -:  350:            1.0f,
+        -:  351:            0.0f,
+        -:  352:            table,
+        -:  353:            2,
+        -:  354:            nullptr,
+        -:  355:            0,
+        -:  356:            true,
+        -:  357:            100,
+        -:  358:            200,
+        -:  359:            100,
+        -:  360:            Transport::CAN_SIGNAL,
+        -:  361:            {false, 0, 0, 0},
+        -:  362:            PowerBehavior::NO_ACTION,
+        -:  363:            ErrorAction::IGNORE,
+        -:  364:            ErrorAction::UNKNOWN,
+        -:  365:            ErrorAction::UNKNOWN),
+        -:  366:        makeTestBinding(
+        -:  367:            0x21400102,
+        -:  368:            "GCC",
+        -:  369:            1.0f,
+        -:  370:            0.0f,
+        -:  371:            nullptr,
+        -:  372:            0,
+        -:  373:            nullptr,
+        -:  374:            0,
+        -:  375:            false,
+        -:  376:            0,
+        -:  377:            0,
+        -:  378:            0,
+        -:  379:            Transport::SETTING_GCC,
+        -:  380:            {false, 0, 0, 0},
+        -:  381:            PowerBehavior::NO_ACTION,
+        -:  382:            ErrorAction::DISCARD,
+        -:  383:            ErrorAction::UNKNOWN,
+        -:  384:            ErrorAction::UNKNOWN),
+        -:  385:        makeTestBinding(
+        -:  386:            0x21414103,
+        -:  387:            "IPC",
+        -:  388:            1.0f,
+        -:  389:            0.0f,
+        -:  390:            nullptr,
+        -:  391:            0,
+        -:  392:            nullptr,
+        -:  393:            0,
+        -:  394:            false,
+        -:  395:            0,
+        -:  396:            0,
+        -:  397:            0,
+        -:  398:            Transport::IPC_OTHER,
+        -:  399:            {false, 0, 0, 0},
+        -:  400:            PowerBehavior::NO_ACTION,
+        -:  401:            ErrorAction::DISCARD,
+        -:  402:            ErrorAction::UNKNOWN,
+        -:  403:            ErrorAction::UNKNOWN)
+        5:  404:    };
+        1:  405:    module.seedBindings(bindings, 3);
+        -:  406:
+        1:  407:    VehiclePropValue value{};
+        1:  408:    value.prop = 0x21400104;
+        1:  409:    value.value.int32Values = {999};  // R08 clamp then meaning -> raw.
+        1:  410:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+        1:  411:    EXPECT_EQ(module.transmitCalls, 1);
+        1:  412:    EXPECT_EQ(module.lastTransmitted.value.int32Values[0], 20);
+        -:  413:
+        1:  414:    value.prop = 0x21400102;
+        1:  415:    value.value.int32Values = {17};
+        1:  416:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+        1:  417:    EXPECT_EQ(module.gccCalls, 1);
+        1:  418:    value.prop = 0x21414103;
+        1:  419:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+        1:  420:    EXPECT_EQ(module.ipcCalls, 1);
+        -:  421:
+        1:  422:    value.prop = 0x21400104;
+        1:  423:    value.value.int32Values = {123};
+        1:  424:    EXPECT_EQ(module.handleSet(value), StatusCode::INVALID_ARG);
+        1:  425:    value.value.int32Values.clear();
+        1:  426:    EXPECT_EQ(module.handleSet(value), StatusCode::INVALID_ARG);
+        6:  427:}
+------------------
+_ZN5honda3oem7modules4test67HondaModuleBaseTest_SetRoutesMapsAndClampsThroughPlatformSeams_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test67HondaModuleBaseTest_SetRoutesMapsAndClampsThroughPlatformSeams_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  344:TEST_F(HondaModuleBaseTest, SetRoutesMapsAndClampsThroughPlatformSeams) {
+        1:  345:    ValueTableEntry table[] = {{10, 100}, {20, 200}};
+        -:  346:    HondaBinding bindings[] = {
+        -:  347:        makeTestBinding(
+        -:  348:            0x21400104,
+        -:  349:            "CAN",
+        -:  350:            1.0f,
+        -:  351:            0.0f,
+        -:  352:            table,
+        -:  353:            2,
+        -:  354:            nullptr,
+        -:  355:            0,
+        -:  356:            true,
+        -:  357:            100,
+        -:  358:            200,
+        -:  359:            100,
+        -:  360:            Transport::CAN_SIGNAL,
+        -:  361:            {false, 0, 0, 0},
+        -:  362:            PowerBehavior::NO_ACTION,
+        -:  363:            ErrorAction::IGNORE,
+        -:  364:            ErrorAction::UNKNOWN,
+        -:  365:            ErrorAction::UNKNOWN),
+        -:  366:        makeTestBinding(
+        -:  367:            0x21400102,
+        -:  368:            "GCC",
+        -:  369:            1.0f,
+        -:  370:            0.0f,
+        -:  371:            nullptr,
+        -:  372:            0,
+        -:  373:            nullptr,
+        -:  374:            0,
+        -:  375:            false,
+        -:  376:            0,
+        -:  377:            0,
+        -:  378:            0,
+        -:  379:            Transport::SETTING_GCC,
+        -:  380:            {false, 0, 0, 0},
+        -:  381:            PowerBehavior::NO_ACTION,
+        -:  382:            ErrorAction::DISCARD,
+        -:  383:            ErrorAction::UNKNOWN,
+        -:  384:            ErrorAction::UNKNOWN),
+        -:  385:        makeTestBinding(
+        -:  386:            0x21414103,
+        -:  387:            "IPC",
+        -:  388:            1.0f,
+        -:  389:            0.0f,
+        -:  390:            nullptr,
+        -:  391:            0,
+        -:  392:            nullptr,
+        -:  393:            0,
+        -:  394:            false,
+        -:  395:            0,
+        -:  396:            0,
+        -:  397:            0,
+        -:  398:            Transport::IPC_OTHER,
+        -:  399:            {false, 0, 0, 0},
+        -:  400:            PowerBehavior::NO_ACTION,
+        -:  401:            ErrorAction::DISCARD,
+        -:  402:            ErrorAction::UNKNOWN,
+        -:  403:            ErrorAction::UNKNOWN)
+        5:  404:    };
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 3
+call    4 never executed
+        1:  405:    module.seedBindings(bindings, 3);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  406:
+        1:  407:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  408:    value.prop = 0x21400104;
+        1:  409:    value.value.int32Values = {999};  // R08 clamp then meaning -> raw.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  410:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  411:    EXPECT_EQ(module.transmitCalls, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  412:    EXPECT_EQ(module.lastTransmitted.value.int32Values[0], 20);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        -:  413:
+        1:  414:    value.prop = 0x21400102;
+        1:  415:    value.value.int32Values = {17};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  416:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  417:    EXPECT_EQ(module.gccCalls, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  418:    value.prop = 0x21414103;
+        1:  419:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  420:    EXPECT_EQ(module.ipcCalls, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  421:
+        1:  422:    value.prop = 0x21400104;
+        1:  423:    value.value.int32Values = {123};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  424:    EXPECT_EQ(module.handleSet(value), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  425:    value.value.int32Values.clear();
+call    0 returned 1
+        1:  426:    EXPECT_EQ(module.handleSet(value), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        6:  427:}
+call    0 returned 1
+branch  1 taken 3 (fallthrough)
+branch  2 taken 1
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+------------------
+_ZNK5honda3oem7modules4testL73HondaModuleBaseTest_SetRoutesMapsAndClampsThroughPlatformSeams_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL73HondaModuleBaseTest_SetRoutesMapsAndClampsThroughPlatformSeams_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  344:TEST_F(HondaModuleBaseTest, SetRoutesMapsAndClampsThroughPlatformSeams) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL70HondaModuleBaseTest_SetRoutesMapsAndClampsThroughPlatformSeams_FactoryEv:
+function _ZN5honda3oem7modules4testL70HondaModuleBaseTest_SetRoutesMapsAndClampsThroughPlatformSeams_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  344:TEST_F(HondaModuleBaseTest, SetRoutesMapsAndClampsThroughPlatformSeams) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  428:
+        -:  429:// UT_BASE_07: SET respects power state and dependency gates.
+        3:  430:TEST_F(HondaModuleBaseTest, SetHonoursPowerAndDependencyGates) {
+        -:  431:    HondaBinding binding = makeTestBinding(
+        -:  432:        0x3101,
+        -:  433:        "DEPENDENT",
+        -:  434:        1.0f,
+        -:  435:        0.0f,
+        -:  436:        nullptr,
+        -:  437:        0,
+        -:  438:        nullptr,
+        -:  439:        0,
+        -:  440:        false,
+        -:  441:        0,
+        -:  442:        0,
+        -:  443:        0,
+        -:  444:        Transport::CAN_SIGNAL,
+        -:  445:        {true, 0x4444, 2, 7},
+        -:  446:        PowerBehavior::NO_ACTION,
+        -:  447:        ErrorAction::DISCARD,
+        -:  448:        ErrorAction::UNKNOWN,
+        1:  449:        ErrorAction::UNKNOWN);
+        1:  450:    module.seedBindings(&binding, 1);
+        1:  451:    VehiclePropValue value{};
+        1:  452:    value.prop = binding.propId;
+        1:  453:    value.value.int32Values = {5};
+        1:  454:    module.powerAllowed = false;
+        1:  455:    EXPECT_EQ(module.handleSet(value), StatusCode::NOT_AVAILABLE);
+        1:  456:    module.powerAllowed = true;
+        1:  457:    module.peerReadable = true;
+        1:  458:    module.peerValue = 6;
+        1:  459:    EXPECT_EQ(module.handleSet(value), StatusCode::NOT_AVAILABLE);
+        1:  460:    module.peerValue = 7;
+        1:  461:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+        -:  462:    // An unreadable peer deliberately fails open during boot.
+        1:  463:    module.peerReadable = false;
+        1:  464:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+        1:  465:}
+------------------
+_ZN5honda3oem7modules4test58HondaModuleBaseTest_SetHonoursPowerAndDependencyGates_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test58HondaModuleBaseTest_SetHonoursPowerAndDependencyGates_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:  430:TEST_F(HondaModuleBaseTest, SetHonoursPowerAndDependencyGates) {
+        -:  431:    HondaBinding binding = makeTestBinding(
+        -:  432:        0x3101,
+        -:  433:        "DEPENDENT",
+        -:  434:        1.0f,
+        -:  435:        0.0f,
+        -:  436:        nullptr,
+        -:  437:        0,
+        -:  438:        nullptr,
+        -:  439:        0,
+        -:  440:        false,
+        -:  441:        0,
+        -:  442:        0,
+        -:  443:        0,
+        -:  444:        Transport::CAN_SIGNAL,
+        -:  445:        {true, 0x4444, 2, 7},
+        -:  446:        PowerBehavior::NO_ACTION,
+        -:  447:        ErrorAction::DISCARD,
+        -:  448:        ErrorAction::UNKNOWN,
+        1:  449:        ErrorAction::UNKNOWN);
+call    0 returned 1
+        1:  450:    module.seedBindings(&binding, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  451:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  452:    value.prop = binding.propId;
+        1:  453:    value.value.int32Values = {5};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  454:    module.powerAllowed = false;
+        1:  455:    EXPECT_EQ(module.handleSet(value), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  456:    module.powerAllowed = true;
+        1:  457:    module.peerReadable = true;
+        1:  458:    module.peerValue = 6;
+        1:  459:    EXPECT_EQ(module.handleSet(value), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  460:    module.peerValue = 7;
+        1:  461:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  462:    // An unreadable peer deliberately fails open during boot.
+        1:  463:    module.peerReadable = false;
+        1:  464:    EXPECT_EQ(module.handleSet(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  465:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL64HondaModuleBaseTest_SetHonoursPowerAndDependencyGates_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL64HondaModuleBaseTest_SetHonoursPowerAndDependencyGates_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  430:TEST_F(HondaModuleBaseTest, SetHonoursPowerAndDependencyGates) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL61HondaModuleBaseTest_SetHonoursPowerAndDependencyGates_FactoryEv:
+function _ZN5honda3oem7modules4testL61HondaModuleBaseTest_SetHonoursPowerAndDependencyGates_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  430:TEST_F(HondaModuleBaseTest, SetHonoursPowerAndDependencyGates) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  466:
+        -:  467:// UT_BASE_08: Inbound values map correctly and apply configured error actions.
+        3:  468:TEST_F(HondaModuleBaseTest, InboundMapsValuesAndHandlesAllErrorActions) {
+        1:  469:    ValueTableEntry table[] = {{1, 101}};
+        -:  470:    HondaBinding bindings[] = {
+        -:  471:        makeTestBinding(
+        -:  472:            0x3201,
+        -:  473:            "VALID",
+        -:  474:            1,
+        -:  475:            0,
+        -:  476:            table,
+        -:  477:            1,
+        -:  478:            nullptr,
+        -:  479:            0,
+        -:  480:            false,
+        -:  481:            0,
+        -:  482:            0,
+        -:  483:            9,
+        -:  484:            Transport::CAN_SIGNAL,
+        -:  485:            {false, 0, 0, 0},
+        -:  486:            PowerBehavior::NO_ACTION,
+        -:  487:            ErrorAction::DISCARD,
+        -:  488:            ErrorAction::UNKNOWN,
+        -:  489:            ErrorAction::UNKNOWN),
+        -:  490:        makeTestBinding(
+        -:  491:            0x3202,
+        -:  492:            "SEED",
+        -:  493:            1,
+        -:  494:            0,
+        -:  495:            table,
+        -:  496:            1,
+        -:  497:            nullptr,
+        -:  498:            0,
+        -:  499:            false,
+        -:  500:            0,
+        -:  501:            0,
+        -:  502:            42,
+        -:  503:            Transport::CAN_SIGNAL,
+        -:  504:            {false, 0, 0, 0},
+        -:  505:            PowerBehavior::NO_ACTION,
+        -:  506:            ErrorAction::USE_INITIAL_VALUE,
+        -:  507:            ErrorAction::UNKNOWN,
+        -:  508:            ErrorAction::UNKNOWN),
+        -:  509:        makeTestBinding(
+        -:  510:            0x3203,
+        -:  511:            "ERROR",
+        -:  512:            1,
+        -:  513:            0,
+        -:  514:            table,
+        -:  515:            1,
+        -:  516:            nullptr,
+        -:  517:            0,
+        -:  518:            false,
+        -:  519:            0,
+        -:  520:            0,
+        -:  521:            0,
+        -:  522:            Transport::CAN_SIGNAL,
+        -:  523:            {false, 0, 0, 0},
+        -:  524:            PowerBehavior::NO_ACTION,
+        -:  525:            ErrorAction::REJECT_WITH_ERROR,
+        -:  526:            ErrorAction::UNKNOWN,
+        -:  527:            ErrorAction::UNKNOWN)
+        5:  528:    };
+        1:  529:    module.seedBindings(bindings, 3);
+        1:  530:    VehiclePropValue value{};
+        1:  531:    value.prop = 0x3201;
+        1:  532:    value.areaId = 4;
+        1:  533:    value.value.int32Values = {1};
+        1:  534:    EXPECT_TRUE(module.handleInbound(value));
+        1:  535:    EXPECT_EQ(module.lastWritten.value.int32Values[0], 101);
+        1:  536:    EXPECT_EQ(module.getStatus(value.prop, 4), PropStatus::AVAILABLE);
+        -:  537:
+        1:  538:    value.prop = 0x3202;
+        1:  539:    value.value.int32Values = {99};
+        1:  540:    EXPECT_TRUE(module.handleInbound(value));
+        1:  541:    EXPECT_EQ(module.lastWritten.value.int32Values[0], 42);
+        1:  542:    EXPECT_EQ(module.getStatus(value.prop, 4), PropStatus::AVAILABLE);
+        1:  543:    value.prop = 0x3203;
+        1:  544:    EXPECT_FALSE(module.handleInbound(value));
+        1:  545:    EXPECT_EQ(module.getStatus(value.prop, 4), PropStatus::ERROR_COMM);
+        1:  546:    value.prop = 0x3201;
+        1:  547:    value.value.int32Values.clear();
+        1:  548:    EXPECT_FALSE(module.handleInbound(value));
+        6:  549:}
+------------------
+_ZN5honda3oem7modules4test67HondaModuleBaseTest_InboundMapsValuesAndHandlesAllErrorActions_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test67HondaModuleBaseTest_InboundMapsValuesAndHandlesAllErrorActions_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  468:TEST_F(HondaModuleBaseTest, InboundMapsValuesAndHandlesAllErrorActions) {
+        1:  469:    ValueTableEntry table[] = {{1, 101}};
+        -:  470:    HondaBinding bindings[] = {
+        -:  471:        makeTestBinding(
+        -:  472:            0x3201,
+        -:  473:            "VALID",
+        -:  474:            1,
+        -:  475:            0,
+        -:  476:            table,
+        -:  477:            1,
+        -:  478:            nullptr,
+        -:  479:            0,
+        -:  480:            false,
+        -:  481:            0,
+        -:  482:            0,
+        -:  483:            9,
+        -:  484:            Transport::CAN_SIGNAL,
+        -:  485:            {false, 0, 0, 0},
+        -:  486:            PowerBehavior::NO_ACTION,
+        -:  487:            ErrorAction::DISCARD,
+        -:  488:            ErrorAction::UNKNOWN,
+        -:  489:            ErrorAction::UNKNOWN),
+        -:  490:        makeTestBinding(
+        -:  491:            0x3202,
+        -:  492:            "SEED",
+        -:  493:            1,
+        -:  494:            0,
+        -:  495:            table,
+        -:  496:            1,
+        -:  497:            nullptr,
+        -:  498:            0,
+        -:  499:            false,
+        -:  500:            0,
+        -:  501:            0,
+        -:  502:            42,
+        -:  503:            Transport::CAN_SIGNAL,
+        -:  504:            {false, 0, 0, 0},
+        -:  505:            PowerBehavior::NO_ACTION,
+        -:  506:            ErrorAction::USE_INITIAL_VALUE,
+        -:  507:            ErrorAction::UNKNOWN,
+        -:  508:            ErrorAction::UNKNOWN),
+        -:  509:        makeTestBinding(
+        -:  510:            0x3203,
+        -:  511:            "ERROR",
+        -:  512:            1,
+        -:  513:            0,
+        -:  514:            table,
+        -:  515:            1,
+        -:  516:            nullptr,
+        -:  517:            0,
+        -:  518:            false,
+        -:  519:            0,
+        -:  520:            0,
+        -:  521:            0,
+        -:  522:            Transport::CAN_SIGNAL,
+        -:  523:            {false, 0, 0, 0},
+        -:  524:            PowerBehavior::NO_ACTION,
+        -:  525:            ErrorAction::REJECT_WITH_ERROR,
+        -:  526:            ErrorAction::UNKNOWN,
+        -:  527:            ErrorAction::UNKNOWN)
+        5:  528:    };
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 3
+call    4 never executed
+        1:  529:    module.seedBindings(bindings, 3);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  530:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  531:    value.prop = 0x3201;
+        1:  532:    value.areaId = 4;
+        1:  533:    value.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  534:    EXPECT_TRUE(module.handleInbound(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  535:    EXPECT_EQ(module.lastWritten.value.int32Values[0], 101);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  536:    EXPECT_EQ(module.getStatus(value.prop, 4), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  537:
+        1:  538:    value.prop = 0x3202;
+        1:  539:    value.value.int32Values = {99};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  540:    EXPECT_TRUE(module.handleInbound(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  541:    EXPECT_EQ(module.lastWritten.value.int32Values[0], 42);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  542:    EXPECT_EQ(module.getStatus(value.prop, 4), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  543:    value.prop = 0x3203;
+        1:  544:    EXPECT_FALSE(module.handleInbound(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  545:    EXPECT_EQ(module.getStatus(value.prop, 4), PropStatus::ERROR_COMM);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  546:    value.prop = 0x3201;
+        1:  547:    value.value.int32Values.clear();
+call    0 returned 1
+        1:  548:    EXPECT_FALSE(module.handleInbound(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        6:  549:}
+call    0 returned 1
+branch  1 taken 3 (fallthrough)
+branch  2 taken 1
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+------------------
+_ZNK5honda3oem7modules4testL73HondaModuleBaseTest_InboundMapsValuesAndHandlesAllErrorActions_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL73HondaModuleBaseTest_InboundMapsValuesAndHandlesAllErrorActions_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  468:TEST_F(HondaModuleBaseTest, InboundMapsValuesAndHandlesAllErrorActions) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL70HondaModuleBaseTest_InboundMapsValuesAndHandlesAllErrorActions_FactoryEv:
+function _ZN5honda3oem7modules4testL70HondaModuleBaseTest_InboundMapsValuesAndHandlesAllErrorActions_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  468:TEST_F(HondaModuleBaseTest, InboundMapsValuesAndHandlesAllErrorActions) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  550:
+        -:  551:// UT_BASE_09: Power changes, reset, and log state update consistently.
+        3:  552:TEST_F(HondaModuleBaseTest, PowerResetAndLoggingBookkeeping) {
+        -:  553:    HondaBinding bindings[] = {
+        -:  554:        makeTestBinding(
+        -:  555:            0x3301,
+        -:  556:            "OFF_ON",
+        -:  557:            1,
+        -:  558:            0,
+        -:  559:            nullptr,
+        -:  560:            0,
+        -:  561:            nullptr,
+        -:  562:            0,
+        -:  563:            false,
+        -:  564:            0,
+        -:  565:            0,
+        -:  566:            11,
+        -:  567:            Transport::CAN_SIGNAL,
+        -:  568:            {false, 0, 0, 0},
+        -:  569:            PowerBehavior::SET_UNAVAILABLE,
+        -:  570:            ErrorAction::DISCARD,
+        -:  571:            ErrorAction::UNKNOWN,
+        -:  572:            ErrorAction::UNKNOWN),
+        -:  573:        makeTestBinding(
+        -:  574:            0x3302,
+        -:  575:            "SEED_ON",
+        -:  576:            1,
+        -:  577:            0,
+        -:  578:            nullptr,
+        -:  579:            0,
+        -:  580:            nullptr,
+        -:  581:            0,
+        -:  582:            false,
+        -:  583:            0,
+        -:  584:            0,
+        -:  585:            22,
+        -:  586:            Transport::CAN_SIGNAL,
+        -:  587:            {false, 0, 0, 0},
+        -:  588:            PowerBehavior::USE_INITIAL_VALUE,
+        -:  589:            ErrorAction::DISCARD,
+        -:  590:            ErrorAction::UNKNOWN,
+        -:  591:            ErrorAction::UNKNOWN)
+        3:  592:    };
+        1:  593:    EXPECT_EQ(std::string(module.logTag()), "honda_vhal");
+        1:  594:    module.seedBindings(bindings, 2);
+        1:  595:    EXPECT_EQ(std::string(module.logTag()), "test_honda_module");
+        1:  596:    module.setStatus(0x3301, 0, PropStatus::AVAILABLE);
+        1:  597:    module.onPowerStateChanged(false);
+        1:  598:    EXPECT_EQ(module.getStatus(0x3301, 0), PropStatus::UNAVAILABLE);
+        1:  599:    module.onPowerStateChanged(true);
+        1:  600:    EXPECT_EQ(module.getStatus(0x3301, 0), PropStatus::NOT_INITIALIZED);
+        1:  601:    EXPECT_EQ(module.lastWritten.prop, 0x3302);
+        1:  602:    EXPECT_EQ(module.lastWritten.value.int32Values[0], 22);
+        1:  603:    module.resetAllProperties();
+        1:  604:    EXPECT_EQ(module.getStatus(0x3301, 0), PropStatus::NOT_INITIALIZED);
+        1:  605:    EXPECT_EQ(module.getStatus(0x3302, 0), PropStatus::NOT_INITIALIZED);
+        4:  606:}
+------------------
+_ZN5honda3oem7modules4test56HondaModuleBaseTest_PowerResetAndLoggingBookkeeping_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaModuleBaseTest_PowerResetAndLoggingBookkeeping_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:  552:TEST_F(HondaModuleBaseTest, PowerResetAndLoggingBookkeeping) {
+        -:  553:    HondaBinding bindings[] = {
+        -:  554:        makeTestBinding(
+        -:  555:            0x3301,
+        -:  556:            "OFF_ON",
+        -:  557:            1,
+        -:  558:            0,
+        -:  559:            nullptr,
+        -:  560:            0,
+        -:  561:            nullptr,
+        -:  562:            0,
+        -:  563:            false,
+        -:  564:            0,
+        -:  565:            0,
+        -:  566:            11,
+        -:  567:            Transport::CAN_SIGNAL,
+        -:  568:            {false, 0, 0, 0},
+        -:  569:            PowerBehavior::SET_UNAVAILABLE,
+        -:  570:            ErrorAction::DISCARD,
+        -:  571:            ErrorAction::UNKNOWN,
+        -:  572:            ErrorAction::UNKNOWN),
+        -:  573:        makeTestBinding(
+        -:  574:            0x3302,
+        -:  575:            "SEED_ON",
+        -:  576:            1,
+        -:  577:            0,
+        -:  578:            nullptr,
+        -:  579:            0,
+        -:  580:            nullptr,
+        -:  581:            0,
+        -:  582:            false,
+        -:  583:            0,
+        -:  584:            0,
+        -:  585:            22,
+        -:  586:            Transport::CAN_SIGNAL,
+        -:  587:            {false, 0, 0, 0},
+        -:  588:            PowerBehavior::USE_INITIAL_VALUE,
+        -:  589:            ErrorAction::DISCARD,
+        -:  590:            ErrorAction::UNKNOWN,
+        -:  591:            ErrorAction::UNKNOWN)
+        3:  592:    };
+call    0 returned 1
+call    1 returned 1
+call    2 returned 2
+call    3 never executed
+        1:  593:    EXPECT_EQ(std::string(module.logTag()), "honda_vhal");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  594:    module.seedBindings(bindings, 2);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  595:    EXPECT_EQ(std::string(module.logTag()), "test_honda_module");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  596:    module.setStatus(0x3301, 0, PropStatus::AVAILABLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  597:    module.onPowerStateChanged(false);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  598:    EXPECT_EQ(module.getStatus(0x3301, 0), PropStatus::UNAVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  599:    module.onPowerStateChanged(true);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  600:    EXPECT_EQ(module.getStatus(0x3301, 0), PropStatus::NOT_INITIALIZED);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  601:    EXPECT_EQ(module.lastWritten.prop, 0x3302);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  602:    EXPECT_EQ(module.lastWritten.value.int32Values[0], 22);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  603:    module.resetAllProperties();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  604:    EXPECT_EQ(module.getStatus(0x3301, 0), PropStatus::NOT_INITIALIZED);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  605:    EXPECT_EQ(module.getStatus(0x3302, 0), PropStatus::NOT_INITIALIZED);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        4:  606:}
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 never executed
+branch  3 never executed
+------------------
+_ZNK5honda3oem7modules4testL62HondaModuleBaseTest_PowerResetAndLoggingBookkeeping_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaModuleBaseTest_PowerResetAndLoggingBookkeeping_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  552:TEST_F(HondaModuleBaseTest, PowerResetAndLoggingBookkeeping) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaModuleBaseTest_PowerResetAndLoggingBookkeeping_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaModuleBaseTest_PowerResetAndLoggingBookkeeping_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  552:TEST_F(HondaModuleBaseTest, PowerResetAndLoggingBookkeeping) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  607:
+        -:  608:// UT_BASE_10: Spec logging handles short vectors, unsigned rows, and repeats.
+        3:  609:TEST_F(HondaModuleBaseTest, SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows) {
+        1:  610:    LogOutput rows[] = {
+        -:  611:        {"signed=%d", 0, false},
+        -:  612:        {"unsigned=%u", 1, true},
+        -:  613:        {nullptr, 0, false},
+        -:  614:        {"missing=%d", 3, false},
+        -:  615:    };
+        1:  616:    HondaBinding binding{};
+        1:  617:    binding.propId = 0x3401;
+        1:  618:    binding.logOutputs = rows;
+        1:  619:    binding.logOutputCount = 4;
+        -:  620:
+        -:  621:    // No rows is a valid no-op; the remaining calls cover the signed and
+        -:  622:    // unsigned formatting paths, short vectors, on-change gate and TLS gate.
+        1:  623:    HondaBinding noRows{};
+        1:  624:    module.logSpecOutputs(noRows, 0, {});
+        1:  625:    module.logSpecOutputs(binding, 2, { -1, 42 });
+        1:  626:    module.logSpecOutputs(binding, 2, { -1, 42 });
+        1:  627:    module.logSpecOutputs(binding, 2, { 3, 43 });
+        -:  628:
+        -:  629:    // A separate property has fresh on-change state but renders the same
+        -:  630:    // text, exercising the thread-local duplicate-message suppression.
+        1:  631:    HondaBinding sameMessage = binding;
+        1:  632:    sameMessage.propId = 0x3402;
+        1:  633:    sameMessage.logOutputs = rows;
+        1:  634:    sameMessage.logOutputCount = 1;
+        1:  635:    module.logSpecOutputs(sameMessage, 2, {3});
+        1:  636:}
+------------------
+_ZN5honda3oem7modules4test76HondaModuleBaseTest_SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test76HondaModuleBaseTest_SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows_Test8TestBodyEv called 1 returned 100% blocks executed 47%
+        1:  609:TEST_F(HondaModuleBaseTest, SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows) {
+        1:  610:    LogOutput rows[] = {
+        -:  611:        {"signed=%d", 0, false},
+        -:  612:        {"unsigned=%u", 1, true},
+        -:  613:        {nullptr, 0, false},
+        -:  614:        {"missing=%d", 3, false},
+        -:  615:    };
+        1:  616:    HondaBinding binding{};
+call    0 returned 1
+call    1 returned 1
+        1:  617:    binding.propId = 0x3401;
+        1:  618:    binding.logOutputs = rows;
+        1:  619:    binding.logOutputCount = 4;
+        -:  620:
+        -:  621:    // No rows is a valid no-op; the remaining calls cover the signed and
+        -:  622:    // unsigned formatting paths, short vectors, on-change gate and TLS gate.
+        1:  623:    HondaBinding noRows{};
+call    0 returned 1
+call    1 returned 1
+        1:  624:    module.logSpecOutputs(noRows, 0, {});
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 never executed
+        1:  625:    module.logSpecOutputs(binding, 2, { -1, 42 });
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 never executed
+call   10 never executed
+        1:  626:    module.logSpecOutputs(binding, 2, { -1, 42 });
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 never executed
+call   10 never executed
+        1:  627:    module.logSpecOutputs(binding, 2, { 3, 43 });
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 never executed
+call   10 never executed
+        -:  628:
+        -:  629:    // A separate property has fresh on-change state but renders the same
+        -:  630:    // text, exercising the thread-local duplicate-message suppression.
+        1:  631:    HondaBinding sameMessage = binding;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  632:    sameMessage.propId = 0x3402;
+        1:  633:    sameMessage.logOutputs = rows;
+        1:  634:    sameMessage.logOutputCount = 1;
+        1:  635:    module.logSpecOutputs(sameMessage, 2, {3});
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 never executed
+call   10 never executed
+        1:  636:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 never executed
+call    4 never executed
+call    5 never executed
+------------------
+_ZNK5honda3oem7modules4testL82HondaModuleBaseTest_SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL82HondaModuleBaseTest_SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  609:TEST_F(HondaModuleBaseTest, SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL79HondaModuleBaseTest_SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows_FactoryEv:
+function _ZN5honda3oem7modules4testL79HondaModuleBaseTest_SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  609:TEST_F(HondaModuleBaseTest, SpecLoggingHandlesEmptyShortUnsignedAndRepeatedRows) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  637:
+        -:  638:// UT_BASE_11: Default platform seams handle a null host store safely.
+        3:  639:TEST_F(HondaModuleBaseTest, DefaultPlatformSeamsUseTheHostStoreSafely) {
+        1:  640:    ::honda::oem::VehiclePropertyStore store;
+        1:  641:    PlatformSeamHondaModule seam(&store);
+        1:  642:    VehiclePropValue value{};
+        1:  643:    value.prop = 0x3501;
+        1:  644:    value.value.int32Values = {8};
+        1:  645:    int32_t peer = 0;
+        1:  646:    HondaBinding binding{};
+        -:  647:
+        1:  648:    EXPECT_TRUE(seam.gateByPower(binding));
+        1:  649:    EXPECT_EQ(seam.transmit(value), StatusCode::OK);
+        1:  650:    EXPECT_EQ(seam.transmitGcc(value), StatusCode::OK);
+        1:  651:    EXPECT_EQ(seam.writeAndNotify(value), StatusCode::OK);
+        1:  652:    EXPECT_EQ(seam.routeViaIpc(value), StatusCode::OK);
+        1:  653:    EXPECT_FALSE(seam.readPeer(value.prop, 0, &peer));
+       1*:  654:    seam.armConfirmationTimer(value.prop, 0, 1, [] {});
+        1:  655:}
+------------------
+_ZN5honda3oem7modules4test66HondaModuleBaseTest_DefaultPlatformSeamsUseTheHostStoreSafely_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test66HondaModuleBaseTest_DefaultPlatformSeamsUseTheHostStoreSafely_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:  639:TEST_F(HondaModuleBaseTest, DefaultPlatformSeamsUseTheHostStoreSafely) {
+        1:  640:    ::honda::oem::VehiclePropertyStore store;
+        1:  641:    PlatformSeamHondaModule seam(&store);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  642:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  643:    value.prop = 0x3501;
+        1:  644:    value.value.int32Values = {8};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  645:    int32_t peer = 0;
+        1:  646:    HondaBinding binding{};
+call    0 returned 1
+call    1 returned 1
+        -:  647:
+        1:  648:    EXPECT_TRUE(seam.gateByPower(binding));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  649:    EXPECT_EQ(seam.transmit(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  650:    EXPECT_EQ(seam.transmitGcc(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  651:    EXPECT_EQ(seam.writeAndNotify(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  652:    EXPECT_EQ(seam.routeViaIpc(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  653:    EXPECT_FALSE(seam.readPeer(value.prop, 0, &peer));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  654:    seam.armConfirmationTimer(value.prop, 0, 1, [] {});
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 never executed
+        1:  655:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 never executed
+call    5 never executed
+call    6 never executed
+call    7 never executed
+------------------
+_ZNK5honda3oem7modules4testL72HondaModuleBaseTest_DefaultPlatformSeamsUseTheHostStoreSafely_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL72HondaModuleBaseTest_DefaultPlatformSeamsUseTheHostStoreSafely_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  639:TEST_F(HondaModuleBaseTest, DefaultPlatformSeamsUseTheHostStoreSafely) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL69HondaModuleBaseTest_DefaultPlatformSeamsUseTheHostStoreSafely_FactoryEv:
+function _ZN5honda3oem7modules4testL69HondaModuleBaseTest_DefaultPlatformSeamsUseTheHostStoreSafely_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  639:TEST_F(HondaModuleBaseTest, DefaultPlatformSeamsUseTheHostStoreSafely) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  656:
+        -:  657:}  // namespace test
+        -:  658:}  // namespace modules
+        -:  659:}  // namespace oem
+        -:  660:}  // namespace honda

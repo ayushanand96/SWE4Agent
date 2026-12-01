@@ -1,0 +1,31 @@
+# ---------------------------------
+# usrcmmd.rc
+#
+# Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024
+#
+# ---------------------------------
+
+# ---------------------------------
+# Start user communication control daemon.
+# ---------------------------------
+# on post-fs
+# Starting early reduces the period during which the user communication controller is unavailable.
+#    start usrcmmd
+
+# ---------------------------------
+# User communication control daemon.
+# ---------------------------------
+# A16: Arch: user for usrcmmd to be decided
+service usrcmmd /vendor/bin/usrcmmd
+    class core
+    user system
+    socket syscmm_upper stream 0660 system system
+    socket sys_app_listen stream 0666 system system
+    socket sys_app_listen_ota stream 0666 system system
+    socket sys_app_listen_sensor stream 0666 system system
+    group root system wakelock
+    disabled
+
+# ---------------------------------
+# End of file
+# ---------------------------------

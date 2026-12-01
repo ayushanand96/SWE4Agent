@@ -1,0 +1,251 @@
+        -:    0:Source:stubs/gtest/gtest.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_int_light_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_int_light_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Minimal GoogleTest (gtest) API Compatible Test Framework for Host Builds
+        -:    3: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    4: */
+        -:    5:#pragma once
+        -:    6:
+        -:    7:#include <iostream>
+        -:    8:#include <string>
+        -:    9:#include <vector>
+        -:   10:#include <sstream>
+        -:   11:#include <cmath>
+        -:   12:
+        -:   13:namespace testing {
+        -:   14:
+        -:   15:class Test {
+        -:   16:public:
+    #####:   17:    virtual ~Test() = default;
+------------------
+_ZN7testing4TestD0Ev:
+function _ZN7testing4TestD0Ev called 0 returned 0% blocks executed 0%
+    #####:   17:    virtual ~Test() = default;
+call    0 never executed
+call    1 never executed
+------------------
+_ZN7testing4TestD2Ev:
+function _ZN7testing4TestD2Ev called 0 returned 0% blocks executed 0%
+    #####:   17:    virtual ~Test() = default;
+------------------
+function _ZN7testing4Test5SetUpEv called 0 returned 0% blocks executed 0%
+    #####:   18:    virtual void SetUp() {}
+function _ZN7testing4Test8TearDownEv called 0 returned 0% blocks executed 0%
+    #####:   19:    virtual void TearDown() {}
+        -:   20:    virtual void TestBody() = 0;
+        -:   21:};
+        -:   22:
+        -:   23:typedef Test* (*TestFactory)();
+        -:   24:
+        -:   25:struct TestInfo {
+        -:   26:    std::string testCaseName;
+        -:   27:    std::string testName;
+        -:   28:    TestFactory factory;
+        -:   29:    bool passed = true;
+        -:   30:    int failureCount = 0;
+        -:   31:};
+        -:   32:
+        -:   33:class UnitTest {
+        -:   34:public:
+function _ZN7testing8UnitTest11GetInstanceEv called 0 returned 0% blocks executed 0%
+    #####:   35:    static UnitTest& GetInstance() {
+    #####:   36:        static UnitTest instance;
+branch  0 never executed
+branch  1 never executed
+call    2 never executed
+branch  3 never executed
+branch  4 never executed
+call    5 never executed
+call    6 never executed
+call    7 never executed
+    #####:   37:        return instance;
+        -:   38:    }
+        -:   39:
+function _ZN7testing8UnitTest12RegisterTestERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEES8_PFPNS_4TestEvE called 0 returned 0% blocks executed 0%
+    #####:   40:    void RegisterTest(const std::string& testCaseName, const std::string& testName, TestFactory factory) {
+    #####:   41:        mTests.push_back({testCaseName, testName, factory, true, 0});
+call    0 never executed
+call    1 never executed
+call    2 never executed
+branch  3 never executed
+branch  4 never executed
+call    5 never executed
+call    6 never executed
+    #####:   42:    }
+        -:   43:
+        -:   44:    int RunAllTests() {
+        -:   45:        int totalTests = static_cast<int>(mTests.size());
+        -:   46:        int passedTests = 0;
+        -:   47:        int failedTests = 0;
+        -:   48:
+        -:   49:        std::cout << "[==========] Running " << totalTests << " tests." << std::endl;
+        -:   50:
+        -:   51:        for (auto& testInfo : mTests) {
+        -:   52:            std::cout << "[ RUN      ] " << testInfo.testCaseName << "." << testInfo.testName << std::endl;
+        -:   53:            mCurrentTest = &testInfo;
+        -:   54:            mCurrentTest->passed = true;
+        -:   55:            mCurrentTest->failureCount = 0;
+        -:   56:
+        -:   57:            Test* testInstance = testInfo.factory();
+        -:   58:            testInstance->SetUp();
+        -:   59:            testInstance->TestBody();
+        -:   60:            testInstance->TearDown();
+        -:   61:            delete testInstance;
+        -:   62:
+        -:   63:            if (mCurrentTest->passed) {
+        -:   64:                std::cout << "[       OK ] " << testInfo.testCaseName << "." << testInfo.testName << std::endl;
+        -:   65:                passedTests++;
+        -:   66:            } else {
+        -:   67:                std::cout << "[  FAILED  ] " << testInfo.testCaseName << "." << testInfo.testName << std::endl;
+        -:   68:                failedTests++;
+        -:   69:            }
+        -:   70:        }
+        -:   71:
+        -:   72:        std::cout << "[==========] " << totalTests << " tests ran." << std::endl;
+        -:   73:        std::cout << "[  PASSED  ] " << passedTests << " tests." << std::endl;
+        -:   74:        if (failedTests > 0) {
+        -:   75:            std::cout << "[  FAILED  ] " << failedTests << " tests." << std::endl;
+        -:   76:            return 1;
+        -:   77:        }
+        -:   78:        return 0;
+        -:   79:    }
+        -:   80:
+function _ZN7testing8UnitTest13RecordFailureERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEiS8_ called 0 returned 0% blocks executed 0%
+    #####:   81:    void RecordFailure(const std::string& file, int line, const std::string& msg) {
+    #####:   82:        if (mCurrentTest) {
+branch  0 never executed
+branch  1 never executed
+    #####:   83:            mCurrentTest->passed = false;
+    #####:   84:            mCurrentTest->failureCount++;
+        -:   85:        }
+    #####:   86:        std::cout << file << ":" << line << ": Failure\n" << msg << std::endl;
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+call    5 never executed
+    #####:   87:    }
+        -:   88:
+        -:   89:private:
+function _ZN7testing8UnitTestC2Ev called 0 returned 0% blocks executed 0%
+    #####:   90:    UnitTest() = default;
+call    0 never executed
+        -:   91:    std::vector<TestInfo> mTests;
+        -:   92:    TestInfo* mCurrentTest = nullptr;
+        -:   93:};
+        -:   94:
+        -:   95:class AssertionResultStream {
+        -:   96:public:
+function _ZN7testing21AssertionResultStreamC2EPKcibRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE called 0 returned 0% blocks executed 0%
+    #####:   97:    AssertionResultStream(const char* file, int line, bool success, const std::string& desc)
+    #####:   98:        : mFile(file), mLine(line), mSuccess(success) {
+call    0 never executed
+    #####:   99:        if (!mSuccess) {
+branch  0 never executed
+branch  1 never executed
+    #####:  100:            mStream << desc;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  101:        }
+    #####:  102:    }
+call    0 never executed
+        -:  103:
+function _ZN7testing21AssertionResultStreamD2Ev called 0 returned 0% blocks executed 0%
+    #####:  104:    ~AssertionResultStream() {
+    #####:  105:        if (!mSuccess) {
+branch  0 never executed
+branch  1 never executed
+    #####:  106:            UnitTest::GetInstance().RecordFailure(mFile, mLine, mStream.str());
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+call    5 never executed
+call    6 never executed
+call    7 never executed
+        -:  107:        }
+    #####:  108:    }
+call    0 never executed
+        -:  109:
+        -:  110:    template<typename T>
+        -:  111:    AssertionResultStream& operator<<(const T& val) {
+        -:  112:        if (!mSuccess) {
+        -:  113:            mStream << val;
+        -:  114:        }
+        -:  115:        return *this;
+        -:  116:    }
+        -:  117:
+        -:  118:private:
+        -:  119:    const char* mFile;
+        -:  120:    int mLine;
+        -:  121:    bool mSuccess;
+        -:  122:    std::ostringstream mStream;
+        -:  123:};
+        -:  124:
+        -:  125:inline int InitGoogleTest(int* argc, char** argv) {
+        -:  126:    (void)argc;
+        -:  127:    (void)argv;
+        -:  128:    return 0;
+        -:  129:}
+        -:  130:
+        -:  131:}  // namespace testing
+        -:  132:
+        -:  133:#define TEST_F(test_fixture, test_name) \
+        -:  134:    class test_fixture##_##test_name##_Test : public test_fixture { \
+        -:  135:    public: \
+        -:  136:        void TestBody() override; \
+        -:  137:    }; \
+        -:  138:    static ::testing::Test* test_fixture##_##test_name##_Factory() { \
+        -:  139:        return new test_fixture##_##test_name##_Test(); \
+        -:  140:    } \
+        -:  141:    static const int test_fixture##_##test_name##_registered = []() { \
+        -:  142:        ::testing::UnitTest::GetInstance().RegisterTest(#test_fixture, #test_name, test_fixture##_##test_name##_Factory); \
+        -:  143:        return 0; \
+        -:  144:    }(); \
+        -:  145:    void test_fixture##_##test_name##_Test::TestBody()
+        -:  146:
+        -:  147:#define TEST(test_case_name, test_name) \
+        -:  148:    TEST_F(test_case_name, test_name)
+        -:  149:
+        -:  150:#define EXPECT_TRUE(cond) \
+        -:  151:    ::testing::AssertionResultStream(__FILE__, __LINE__, static_cast<bool>(cond), "Value of: " #cond "\n  Actual: false\nExpected: true")
+        -:  152:
+        -:  153:#define EXPECT_FALSE(cond) \
+        -:  154:    ::testing::AssertionResultStream(__FILE__, __LINE__, !static_cast<bool>(cond), "Value of: " #cond "\n  Actual: true\nExpected: false")
+        -:  155:
+        -:  156:#define EXPECT_EQ(val1, val2) \
+        -:  157:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) == (val2)), "Expected equality of " #val1 " and " #val2)
+        -:  158:
+        -:  159:#define EXPECT_NE(val1, val2) \
+        -:  160:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) != (val2)), "Expected inequality of " #val1 " and " #val2)
+        -:  161:
+        -:  162:#define ASSERT_NE(val1, val2) \
+        -:  163:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) != (val2)), "Fatal failure: " #val1 " == " #val2)
+        -:  164:
+        -:  165:#define ASSERT_EQ(val1, val2) \
+        -:  166:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) == (val2)), "Fatal failure: Expected " #val1 " == " #val2)
+        -:  167:
+        -:  168:#define ASSERT_TRUE(cond) \
+        -:  169:    ::testing::AssertionResultStream(__FILE__, __LINE__, static_cast<bool>(cond), "Fatal failure: " #cond " is false")
+        -:  170:
+        -:  171:#define ASSERT_FALSE(cond) \
+        -:  172:    ::testing::AssertionResultStream(__FILE__, __LINE__, !static_cast<bool>(cond), "Fatal failure: " #cond " is true")
+        -:  173:
+        -:  174:#define EXPECT_GT(val1, val2) \
+        -:  175:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) > (val2)), "Expected " #val1 " > " #val2)
+        -:  176:
+        -:  177:#define EXPECT_LT(val1, val2) \
+        -:  178:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) < (val2)), "Expected " #val1 " < " #val2)
+        -:  179:
+        -:  180:#define EXPECT_GE(val1, val2) \
+        -:  181:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) >= (val2)), "Expected " #val1 " >= " #val2)
+        -:  182:
+        -:  183:#define EXPECT_LE(val1, val2) \
+        -:  184:    ::testing::AssertionResultStream(__FILE__, __LINE__, ((val1) <= (val2)), "Expected " #val1 " <= " #val2)
+        -:  185:
+        -:  186:#define RUN_ALL_TESTS() ::testing::UnitTest::GetInstance().RunAllTests()

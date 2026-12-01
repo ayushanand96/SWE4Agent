@@ -1,0 +1,21 @@
+# ---------------------------------
+# sham_reboot.rc
+#
+# Copyright(c) 2018 Panasonic Corporation
+#
+# Kenji Masuda <masuda.kenji@kk.jp.panasonic.com>
+#
+# ---------------------------------
+
+# ---------------------------------
+# Sham reboot daemon.
+# ---------------------------------
+service sham_reboot /vendor/bin/sham_reboot
+    class core
+    group root system
+    oneshot
+    disabled
+
+# ---------------------------------
+# End of file
+# ---------------------------------

@@ -1,0 +1,199 @@
+        -:    0:Source:../default/impl/vhal_v1_0/function/system/ipc/utils/ExtendedMessageHandler.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-ExtendedMessageHandler.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-ExtendedMessageHandler.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+        -:    3: */
+        -:    4:#ifndef vendor_panasonic_hardware_automotive_vehicle_V1_0_impl_ipc_utils_ExtendedMessageHandler_H_
+        -:    5:#define vendor_panasonic_hardware_automotive_vehicle_V1_0_impl_ipc_utils_ExtendedMessageHandler_H_
+        -:    6:
+        -:    7:#include <utils/Looper.h>   // for Looper and MessageHandler class
+        -:    8:#include <mutex>
+        -:    9:#include <map>
+        -:   10:
+        -:   11:namespace vendor {
+        -:   12:namespace panasonic {
+        -:   13:namespace hardware {
+        -:   14:namespace automotive {
+        -:   15:namespace vehicle_m {
+        -:   16:namespace V1_0 {
+        -:   17:namespace impl {
+        -:   18:namespace ipc {
+        -:   19:
+        -:   20:using namespace std;
+        -:   21:using namespace android;
+        -:   22:
+        -:   23:struct ExtendedMessage {
+        -:   24:    public:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessageC2Ev called 0 returned 0% blocks executed 0%
+    #####:   25:        ExtendedMessage() { }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessageC2Ei called 0 returned 0% blocks executed 0%
+    #####:   26:        explicit ExtendedMessage(const int32_t w) :
+    #####:   27:            what(w) { }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessageC2Eiii called 0 returned 0% blocks executed 0%
+    #####:   28:        ExtendedMessage(const int32_t w, const int32_t _arg1, const int32_t _arg2) :
+    #####:   29:            what(w),
+    #####:   30:            arg1(_arg1),
+    #####:   31:            arg2(_arg2) { }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessageC2ERKS7_ called 0 returned 0% blocks executed 0%
+    #####:   32:        ExtendedMessage(const ExtendedMessage &m) :
+    #####:   33:            what(m.what),
+    #####:   34:            arg1(m.arg1),
+    #####:   35:            arg2(m.arg2),
+    #####:   36:            stringArg1(m.stringArg1) { }
+call    0 never executed
+        -:   37:        ExtendedMessage(const int32_t w, const string& _stringArg) :
+        -:   38:            what(w),
+        -:   39:            stringArg1(_stringArg) { }
+        -:   40:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessageaSERKS7_ called 0 returned 0% blocks executed 0%
+    #####:   41:        ExtendedMessage& operator=(const ExtendedMessage& message)
+        -:   42:        {
+    #####:   43:            this->what = message.what;
+    #####:   44:            this->arg1 = message.arg1;
+    #####:   45:            this->arg2 = message.arg2;
+    #####:   46:            this->stringArg1 = message.stringArg1;
+call    0 never executed
+    #####:   47:            return *this;
+        -:   48:        }
+        -:   49:        void setWhat(const int32_t msg) {
+        -:   50:            what = msg;
+        -:   51:        }
+        -:   52:        void setArg1(const int32_t arg) {
+        -:   53:            arg1 = arg;
+        -:   54:        }
+        -:   55:        void setArg2(const int32_t arg) {
+        -:   56:            arg2 = arg;
+        -:   57:        }
+        -:   58:        void setStringArg1(const string arg) {
+        -:   59:            stringArg1 = arg;
+        -:   60:        }
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessage7getWhatEv called 0 returned 0% blocks executed 0%
+    #####:   61:        int32_t getWhat() const {
+    #####:   62:            return what;
+        -:   63:        }
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessage7getArg1Ev called 0 returned 0% blocks executed 0%
+    #####:   64:        int32_t getArg1() const {
+    #####:   65:            return arg1;
+        -:   66:        }
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessage7getArg2Ev called 0 returned 0% blocks executed 0%
+    #####:   67:        int32_t getArg2() const {
+    #####:   68:            return arg2;
+        -:   69:        }
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc15ExtendedMessage13getStringArg1B5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   70:        string getStringArg1() const {
+    #####:   71:            return stringArg1;
+call    0 never executed
+        -:   72:        }
+        -:   73:
+        -:   74:    private:
+        -:   75:        // Additional parameter
+        -:   76:        int32_t what = 0;
+        -:   77:        int32_t arg1 = -1;
+        -:   78:        int32_t arg2 = -1;
+        -:   79:        string stringArg1 = "";
+        -:   80:};
+        -:   81:
+        -:   82:class ExtendedMessageHandler : public MessageHandler {
+        -:   83:    private:
+        -:   84:        class ExtendedMessageEnvelope {
+        -:   85:            public:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler23ExtendedMessageEnvelopeC2Ev called 32779 returned 100% blocks executed 100%
+    32779:   86:                ExtendedMessageEnvelope() :
+    32779:   87:                    message(ExtendedMessage()),
+call    0 returned 32779
+    32779:   88:                    id(-1) {}
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler23ExtendedMessageEnvelopeC2ERKNS6_15ExtendedMessageEi called 32774 returned 100% blocks executed 100%
+    32774:   89:                ExtendedMessageEnvelope(const ExtendedMessage &_message, const int32_t _id) :
+    32774:   90:                    message(_message),
+call    0 returned 32774
+    32774:   91:                    id(_id) {}
+        -:   92:                ExtendedMessageEnvelope(const ExtendedMessageEnvelope &envelope) :
+        -:   93:                    message(envelope.message),
+        -:   94:                    id(envelope.id) {}
+        -:   95:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler23ExtendedMessageEnvelopeaSERKS8_ called 32776 returned 100% blocks executed 100%
+    32776:   96:                ExtendedMessageEnvelope& operator=(const ExtendedMessageEnvelope& envelope)
+        -:   97:                {
+    32776:   98:                    this->message = envelope.message;
+call    0 returned 32776
+    32776:   99:                    this->id = envelope.id;
+    32776:  100:                    return *this;
+        -:  101:                }
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler23ExtendedMessageEnvelope10getMessageEv called 2 returned 100% blocks executed 100%
+        2:  102:                ExtendedMessage getMessage() const {
+        2:  103:                    return message;
+call    0 returned 2
+        -:  104:                }
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler23ExtendedMessageEnvelope5getIdEv called 65554 returned 100% blocks executed 100%
+    65554:  105:                int32_t getId() const {
+    65554:  106:                    return id;
+        -:  107:                }
+        -:  108:
+        -:  109:            private:
+        -:  110:                ExtendedMessage message;
+        -:  111:                int32_t id;
+        -:  112:        };
+        -:  113:
+        -:  114:    public:
+        -:  115:        ExtendedMessageHandler(const sp<Looper> looper);
+        -:  116:        ExtendedMessageHandler();
+        -:  117:
+        -:  118:        sp<Looper> getLooper() const;
+        -:  119:
+        -:  120:        ExtendedMessage obtainMessage() const;
+        -:  121:        ExtendedMessage obtainMessage(const int32_t what) const;
+        -:  122:        ExtendedMessage obtainMessage(const int32_t what, const int32_t arg1, const int32_t arg2) const;
+        -:  123:
+        -:  124:        void handleMessage(const Message& message) override;
+        -:  125:        virtual void handleMessage(const ExtendedMessage& message);
+        -:  126:
+        -:  127:        void sendEmptyMessage(const int32_t what);
+        -:  128:        void sendMessage(const ExtendedMessage& message);
+        -:  129:        void sendMessageDelayed(const ExtendedMessage& message, const nsecs_t uptimeDelay);
+        -:  130:
+        -:  131:        void removeMessages(const int32_t what);
+        -:  132:        bool hasMessages(const int32_t what);
+        -:  133:
+        -:  134:        virtual string getMessageString(const int32_t messageId) const;
+        -:  135:
+        -:  136:    private:
+        -:  137:        bool hasMessagesLocked(const int32_t what);
+        -:  138:
+        -:  139:        sp<Looper> mLooper;
+        -:  140:
+        -:  141:        // Extended Message Store
+        -:  142:        std::mutex mMessageStoreLock;
+        -:  143:        std::map<short, std::map<int32_t, ExtendedMessageEnvelope>> mMessageStoreMap;
+        -:  144:        unsigned short mLatestMessageNo = 0U;
+        -:  145:};
+        -:  146:
+        -:  147:}  // namespace ipc
+        -:  148:}  // namespace impl
+        -:  149:}  // namespace V1_0
+        -:  150:}  // namespace vehicle
+        -:  151:}  // namespace automotive
+        -:  152:}  // namespace hardware
+        -:  153:}  // namespace panasonic
+        -:  154:}  // namespace vendor
+        -:  155:
+        -:  156:#endif  // vendor_panasonic_hardware_automotive_vehicle_V1_0_impl_ipc_utils_ExtendedMessageHandler_H_

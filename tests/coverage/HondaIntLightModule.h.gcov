@@ -1,0 +1,60 @@
+        -:    0:Source:../honda_modules/domains/int_light/HondaIntLightModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_int_light_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_int_light_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaIntLightModule.h — VendorVehicleProperty-INT.LIGHT r4.11 on 26M: the
+        -:    3: * 23 properties with signals on the roof module's frames. Registered ahead
+        -:    4: * of honda_all_porp, which keeps the other 20.
+        -:    5: */
+        -:    6:#pragma once
+        -:    7:
+        -:    8:#include <honda/oem/modules/HondaModuleBase.h>
+        -:    9:
+        -:   10:#include <string>
+        -:   11:
+        -:   12:namespace honda {
+        -:   13:namespace oem {
+        -:   14:namespace modules {
+        -:   15:
+        -:   16:class HondaIntLightModule : public HondaModuleBase {
+        -:   17:public:
+        -:   18:  HondaIntLightModule(::honda::oem::VehiclePropertyStore *propStore,
+        -:   19:                      ::honda::oem::IVehicleHardware *vehicleHal);
+        -:   20:  ~HondaIntLightModule() override;
+        -:   21:
+function _ZNK5honda3oem7modules19HondaIntLightModule7getNameB5cxx11Ev called 18 returned 100% blocks executed 75%
+       18:   22:  std::string getName() const override { return "honda_int_light"; }
+call    0 returned 18
+call    1 returned 18
+branch  2 taken 18 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 18
+call    5 never executed
+        -:   23:
+        -:   24:  bool isManagedProperty(int32_t propId) override;
+        -:   25:  void onCreate() override;
+        -:   26:  VehiclePropValuePtr get(const VehiclePropValue &request, StatusCode *outStatus) override;
+        -:   27:  StatusCode set(const VehiclePropValue &value) override;
+        -:   28:  bool setPropertyFromVehicle(const VehiclePropValue &value) override;
+        -:   29:
+        -:   30:private:
+        -:   31:  // The 23 properties with 26M signals, NAVI_10E1AA1C and NAVI_10E1AA1D
+        -:   32:  // (HondaIntLightUnit.cpp).
+        -:   33:  static bool isIntLightInput(int32_t propId);
+        -:   34:  static bool isIntLightRead(int32_t propId);
+        -:   35:  void intLightCreated();
+        -:   36:  void intLightDestroyed();
+        -:   37:  void intLightCycle();
+        -:   38:  void sendLightFrame(int frame);
+        -:   39:  bool takeIntLightInput(const VehiclePropValue &value);
+        -:   40:  void intLightLost(int frame, uint32_t gen);
+        -:   41:  void publishIntLight();
+        -:   42:  void endRequest(int writer);
+        -:   43:  void intLightTimeout(int writer, uint32_t gen);
+        -:   44:  bool intLightWrite(const VehiclePropValue &value, StatusCode *result);
+        -:   45:};
+        -:   46:
+        -:   47:}  // namespace modules
+        -:   48:}  // namespace oem
+        -:   49:}  // namespace honda

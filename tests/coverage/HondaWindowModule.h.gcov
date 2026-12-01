@@ -1,0 +1,69 @@
+        -:    0:Source:../honda_modules/domains/window/HondaWindowModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaWindowModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaWindowModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaWindowModule — Honda FunctionStore module for the Panasonic vehicle_m
+        -:    3: * VHAL, window domain (HAPPI VendorVehicleProperty-WINDOW r2.02: the eleven
+        -:    4: * properties on 26M).
+        -:    5: *
+        -:    6: * Registered by makeAllHondaModules() ahead of honda_all_porp, which
+        -:    7: * declares the same properties with golden AIDL ids.
+        -:    8: */
+        -:    9:#pragma once
+        -:   10:
+        -:   11:#include <honda/oem/modules/HondaModuleBase.h>
+        -:   12:
+        -:   13:#include <string>
+        -:   14:
+        -:   15:namespace honda {
+        -:   16:namespace oem {
+        -:   17:namespace modules {
+        -:   18:
+        -:   19:class HondaWindowModule : public HondaModuleBase {
+        -:   20:public:
+        -:   21:  HondaWindowModule(::honda::oem::VehiclePropertyStore *propStore,
+        -:   22:                    ::honda::oem::IVehicleHardware *vehicleHal);
+        -:   23:  ~HondaWindowModule() override;
+        -:   24:
+function _ZNK5honda3oem7modules17HondaWindowModule7getNameB5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   25:  std::string getName() const override { return "honda_window"; }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+        -:   26:
+        -:   27:  // The eleven properties and the PW inputs module_input_signals.csv wires.
+        -:   28:  bool isManagedProperty(int32_t propId) override;
+        -:   29:
+        -:   30:  void onCreate() override;
+        -:   31:
+        -:   32:  VehiclePropValuePtr get(const VehiclePropValue &request,
+        -:   33:                          StatusCode *outStatus) override;
+        -:   34:  StatusCode set(const VehiclePropValue &value) override;
+        -:   35:  bool setPropertyFromVehicle(const VehiclePropValue &value) override;
+        -:   36:
+        -:   37:  // IG1 is one of the window properties' UNAVAILABLE conditions.
+        -:   38:  void onIg1Changed(bool on) override;
+        -:   39:
+        -:   40:private:
+        -:   41:  // The eleven properties on 26M and NAVI_0DF99A55 (HondaWindowUnit.cpp).
+        -:   42:  static bool isWindowInput(int32_t propId);
+        -:   43:  void windowCreated();
+        -:   44:  void windowDestroyed();
+        -:   45:  void windowCycle();
+        -:   46:  StatusCode sendPwActReq();
+        -:   47:  bool takeWindowInput(const VehiclePropValue &value);
+        -:   48:  void windowLost(int frame, uint32_t gen);
+        -:   49:  void windowIg1(bool on);
+        -:   50:  bool windowUnavailable(int32_t propId, int32_t areaId) const;
+        -:   51:  void publishWindow();
+        -:   52:  bool windowWrite(const VehiclePropValue &value, StatusCode *result);
+        -:   53:  void windowHoldEnded(int target, uint32_t gen);
+        -:   54:};
+        -:   55:
+        -:   56:}  // namespace modules
+        -:   57:}  // namespace oem
+        -:   58:}  // namespace honda

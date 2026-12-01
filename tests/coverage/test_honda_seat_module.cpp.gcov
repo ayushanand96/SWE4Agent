@@ -1,0 +1,2222 @@
+        -:    0:Source:honda_modules/test_honda_seat_module.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_seat_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_seat_module.gcda
+        -:    0:Runs:1
+        -:    1:#include <gtest/gtest.h>
+        -:    2:#include <chrono>
+        -:    3:#include <thread>
+        -:    4:#include "HondaSeatModule.h"
+        -:    5:
+        -:    6:namespace honda::oem::modules::test {
+        -:    7:class TestableHondaSeatModule : public HondaSeatModule {
+        -:    8:public:
+function _ZN5honda3oem7modules4test23TestableHondaSeatModuleC2Ev called 21 returned 100% blocks executed 100%
+       21:    9:    TestableHondaSeatModule() : HondaSeatModule(nullptr, nullptr) {}
+call    0 returned 21
+call    1 returned 21
+call    2 returned 21
+        -:   10:    std::vector<HondaWritePlan> plans;
+        -:   11:    std::vector<VehiclePropValue> writes;
+        -:   12:    int32_t driverSide = 1;
+        -:   13:    int32_t moveTimeout = 30000;
+        -:   14:protected:
+function _ZNK5honda3oem7modules4test23TestableHondaSeatModule12moveAnswerMsEv called 3 returned 100% blocks executed 100%
+        3:   15:    int32_t moveAnswerMs() const override { return moveTimeout; }
+function _ZN5honda3oem7modules4test23TestableHondaSeatModule13transmitMultiERKNS1_15HondaModuleBase14HondaWritePlanE called 29 returned 100% blocks executed 100%
+       29:   16:    StatusCode transmitMulti(const HondaWritePlan& plan) override {
+       29:   17:        plans.push_back(plan); return StatusCode::OK;
+call    0 returned 29
+        -:   18:    }
+function _ZN5honda3oem7modules4test23TestableHondaSeatModule14writeAndNotifyERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 4 returned 100% blocks executed 100%
+        4:   19:    StatusCode writeAndNotify(const VehiclePropValue& value) override {
+        4:   20:        writes.push_back(value); return StatusCode::OK;
+call    0 returned 4
+        -:   21:    }
+function _ZNK5honda3oem7modules4test23TestableHondaSeatModule8readPeerEiiPi called 5 returned 100% blocks executed 75%
+        5:   22:    bool readPeer(int32_t prop, int32_t, int32_t* out) const override {
+       5*:   23:        if (prop != 0x1540010A) return false;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 5
+        5:   24:        *out = driverSide; return true;
+        -:   25:    }
+        -:   26:};
+        -:   27:class HondaSeatModuleTest : public ::testing::Test { protected: TestableHondaSeatModule module; };
+        -:   28:// UT_SEAT_01: Name.
+        3:   29:TEST_F(HondaSeatModuleTest, Name) { EXPECT_EQ(module.getName(), "honda_seat"); }
+------------------
+_ZN5honda3oem7modules4test29HondaSeatModuleTest_Name_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test29HondaSeatModuleTest_Name_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:   29:TEST_F(HondaSeatModuleTest, Name) { EXPECT_EQ(module.getName(), "honda_seat"); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+------------------
+_ZNK5honda3oem7modules4testL35HondaSeatModuleTest_Name_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL35HondaSeatModuleTest_Name_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   29:TEST_F(HondaSeatModuleTest, Name) { EXPECT_EQ(module.getName(), "honda_seat"); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL32HondaSeatModuleTest_Name_FactoryEv:
+function _ZN5honda3oem7modules4testL32HondaSeatModuleTest_Name_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   29:TEST_F(HondaSeatModuleTest, Name) { EXPECT_EQ(module.getName(), "honda_seat"); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   30:// UT_SEAT_02: Owns first property.
+        3:   31:TEST_F(HondaSeatModuleTest, OwnsFirstProperty) { EXPECT_TRUE(module.isManagedProperty(0x254010E1)); }
+------------------
+_ZN5honda3oem7modules4test42HondaSeatModuleTest_OwnsFirstProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test42HondaSeatModuleTest_OwnsFirstProperty_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   31:TEST_F(HondaSeatModuleTest, OwnsFirstProperty) { EXPECT_TRUE(module.isManagedProperty(0x254010E1)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+------------------
+_ZNK5honda3oem7modules4testL48HondaSeatModuleTest_OwnsFirstProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL48HondaSeatModuleTest_OwnsFirstProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   31:TEST_F(HondaSeatModuleTest, OwnsFirstProperty) { EXPECT_TRUE(module.isManagedProperty(0x254010E1)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL45HondaSeatModuleTest_OwnsFirstProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL45HondaSeatModuleTest_OwnsFirstProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   31:TEST_F(HondaSeatModuleTest, OwnsFirstProperty) { EXPECT_TRUE(module.isManagedProperty(0x254010E1)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   32:// UT_SEAT_03: Owns backrest move.
+        3:   33:TEST_F(HondaSeatModuleTest, OwnsBackrestMove) { EXPECT_TRUE(module.isManagedProperty(0x2540A838)); }
+------------------
+_ZN5honda3oem7modules4test41HondaSeatModuleTest_OwnsBackrestMove_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test41HondaSeatModuleTest_OwnsBackrestMove_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   33:TEST_F(HondaSeatModuleTest, OwnsBackrestMove) { EXPECT_TRUE(module.isManagedProperty(0x2540A838)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+------------------
+_ZNK5honda3oem7modules4testL47HondaSeatModuleTest_OwnsBackrestMove_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL47HondaSeatModuleTest_OwnsBackrestMove_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   33:TEST_F(HondaSeatModuleTest, OwnsBackrestMove) { EXPECT_TRUE(module.isManagedProperty(0x2540A838)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL44HondaSeatModuleTest_OwnsBackrestMove_FactoryEv:
+function _ZN5honda3oem7modules4testL44HondaSeatModuleTest_OwnsBackrestMove_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   33:TEST_F(HondaSeatModuleTest, OwnsBackrestMove) { EXPECT_TRUE(module.isManagedProperty(0x2540A838)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   34:// UT_SEAT_04: Owns memory operation.
+        3:   35:TEST_F(HondaSeatModuleTest, OwnsMemoryOperation) { EXPECT_TRUE(module.isManagedProperty(0x2541B080)); }
+------------------
+_ZN5honda3oem7modules4test44HondaSeatModuleTest_OwnsMemoryOperation_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test44HondaSeatModuleTest_OwnsMemoryOperation_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   35:TEST_F(HondaSeatModuleTest, OwnsMemoryOperation) { EXPECT_TRUE(module.isManagedProperty(0x2541B080)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+------------------
+_ZNK5honda3oem7modules4testL50HondaSeatModuleTest_OwnsMemoryOperation_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL50HondaSeatModuleTest_OwnsMemoryOperation_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   35:TEST_F(HondaSeatModuleTest, OwnsMemoryOperation) { EXPECT_TRUE(module.isManagedProperty(0x2541B080)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL47HondaSeatModuleTest_OwnsMemoryOperation_FactoryEv:
+function _ZN5honda3oem7modules4testL47HondaSeatModuleTest_OwnsMemoryOperation_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   35:TEST_F(HondaSeatModuleTest, OwnsMemoryOperation) { EXPECT_TRUE(module.isManagedProperty(0x2541B080)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   36:// UT_SEAT_05: Owns last property.
+        3:   37:TEST_F(HondaSeatModuleTest, OwnsLastProperty) { EXPECT_TRUE(module.isManagedProperty(0x2541B086)); }
+------------------
+_ZN5honda3oem7modules4test41HondaSeatModuleTest_OwnsLastProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test41HondaSeatModuleTest_OwnsLastProperty_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   37:TEST_F(HondaSeatModuleTest, OwnsLastProperty) { EXPECT_TRUE(module.isManagedProperty(0x2541B086)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+------------------
+_ZNK5honda3oem7modules4testL47HondaSeatModuleTest_OwnsLastProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL47HondaSeatModuleTest_OwnsLastProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   37:TEST_F(HondaSeatModuleTest, OwnsLastProperty) { EXPECT_TRUE(module.isManagedProperty(0x2541B086)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL44HondaSeatModuleTest_OwnsLastProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL44HondaSeatModuleTest_OwnsLastProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   37:TEST_F(HondaSeatModuleTest, OwnsLastProperty) { EXPECT_TRUE(module.isManagedProperty(0x2541B086)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   38:// UT_SEAT_06: Rejects adjacent lower id.
+        3:   39:TEST_F(HondaSeatModuleTest, RejectsAdjacentLowerId) { EXPECT_FALSE(module.isManagedProperty(0x254010E0)); }
+------------------
+_ZN5honda3oem7modules4test47HondaSeatModuleTest_RejectsAdjacentLowerId_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test47HondaSeatModuleTest_RejectsAdjacentLowerId_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   39:TEST_F(HondaSeatModuleTest, RejectsAdjacentLowerId) { EXPECT_FALSE(module.isManagedProperty(0x254010E0)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+------------------
+_ZNK5honda3oem7modules4testL53HondaSeatModuleTest_RejectsAdjacentLowerId_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL53HondaSeatModuleTest_RejectsAdjacentLowerId_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   39:TEST_F(HondaSeatModuleTest, RejectsAdjacentLowerId) { EXPECT_FALSE(module.isManagedProperty(0x254010E0)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL50HondaSeatModuleTest_RejectsAdjacentLowerId_FactoryEv:
+function _ZN5honda3oem7modules4testL50HondaSeatModuleTest_RejectsAdjacentLowerId_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   39:TEST_F(HondaSeatModuleTest, RejectsAdjacentLowerId) { EXPECT_FALSE(module.isManagedProperty(0x254010E0)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   40:// UT_SEAT_07: Rejects foreign id.
+        3:   41:TEST_F(HondaSeatModuleTest, RejectsForeignId) { EXPECT_FALSE(module.isManagedProperty(0x21400104)); }
+------------------
+_ZN5honda3oem7modules4test41HondaSeatModuleTest_RejectsForeignId_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test41HondaSeatModuleTest_RejectsForeignId_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   41:TEST_F(HondaSeatModuleTest, RejectsForeignId) { EXPECT_FALSE(module.isManagedProperty(0x21400104)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+------------------
+_ZNK5honda3oem7modules4testL47HondaSeatModuleTest_RejectsForeignId_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL47HondaSeatModuleTest_RejectsForeignId_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   41:TEST_F(HondaSeatModuleTest, RejectsForeignId) { EXPECT_FALSE(module.isManagedProperty(0x21400104)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL44HondaSeatModuleTest_RejectsForeignId_FactoryEv:
+function _ZN5honda3oem7modules4testL44HondaSeatModuleTest_RejectsForeignId_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   41:TEST_F(HondaSeatModuleTest, RejectsForeignId) { EXPECT_FALSE(module.isManagedProperty(0x21400104)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   42:// UT_SEAT_08: Memory signals rejects empty vector.
+        3:   43:TEST_F(HondaSeatModuleTest, MemorySignalsRejectsEmptyVector) { EXPECT_EQ(HondaSeatModule::memorySignals({}).size(), 0u); }
+------------------
+_ZN5honda3oem7modules4test56HondaSeatModuleTest_MemorySignalsRejectsEmptyVector_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaSeatModuleTest_MemorySignalsRejectsEmptyVector_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   43:TEST_F(HondaSeatModuleTest, MemorySignalsRejectsEmptyVector) { EXPECT_EQ(HondaSeatModule::memorySignals({}).size(), 0u); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 never executed
+call   18 never executed
+call   19 never executed
+call   20 never executed
+------------------
+_ZNK5honda3oem7modules4testL62HondaSeatModuleTest_MemorySignalsRejectsEmptyVector_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaSeatModuleTest_MemorySignalsRejectsEmptyVector_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   43:TEST_F(HondaSeatModuleTest, MemorySignalsRejectsEmptyVector) { EXPECT_EQ(HondaSeatModule::memorySignals({}).size(), 0u); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaSeatModuleTest_MemorySignalsRejectsEmptyVector_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaSeatModuleTest_MemorySignalsRejectsEmptyVector_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   43:TEST_F(HondaSeatModuleTest, MemorySignalsRejectsEmptyVector) { EXPECT_EQ(HondaSeatModule::memorySignals({}).size(), 0u); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   44:// UT_SEAT_09: Memory signals creates all four signals.
+        3:   45:TEST_F(HondaSeatModuleTest, MemorySignalsCreatesAllFourSignals) { EXPECT_EQ(HondaSeatModule::memorySignals({0, 0}).size(), 4u); }
+------------------
+_ZN5honda3oem7modules4test59HondaSeatModuleTest_MemorySignalsCreatesAllFourSignals_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaSeatModuleTest_MemorySignalsCreatesAllFourSignals_Test8TestBodyEv called 1 returned 100% blocks executed 50%
+        1:   45:TEST_F(HondaSeatModuleTest, MemorySignalsCreatesAllFourSignals) { EXPECT_EQ(HondaSeatModule::memorySignals({0, 0}).size(), 4u); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 never executed
+call   22 never executed
+call   23 never executed
+call   24 never executed
+call   25 never executed
+------------------
+_ZNK5honda3oem7modules4testL65HondaSeatModuleTest_MemorySignalsCreatesAllFourSignals_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaSeatModuleTest_MemorySignalsCreatesAllFourSignals_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   45:TEST_F(HondaSeatModuleTest, MemorySignalsCreatesAllFourSignals) { EXPECT_EQ(HondaSeatModule::memorySignals({0, 0}).size(), 4u); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaSeatModuleTest_MemorySignalsCreatesAllFourSignals_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaSeatModuleTest_MemorySignalsCreatesAllFourSignals_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   45:TEST_F(HondaSeatModuleTest, MemorySignalsCreatesAllFourSignals) { EXPECT_EQ(HondaSeatModule::memorySignals({0, 0}).size(), 4u); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   46:// UT_SEAT_10: Get rejects unknown property.
+        3:   47:TEST_F(HondaSeatModuleTest, GetRejectsUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; StatusCode s=StatusCode::OK; EXPECT_EQ(module.get(v,&s),nullptr); EXPECT_EQ(s,StatusCode::INVALID_ARG); }
+------------------
+_ZN5honda3oem7modules4test50HondaSeatModuleTest_GetRejectsUnknownProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test50HondaSeatModuleTest_GetRejectsUnknownProperty_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:   47:TEST_F(HondaSeatModuleTest, GetRejectsUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; StatusCode s=StatusCode::OK; EXPECT_EQ(module.get(v,&s),nullptr); EXPECT_EQ(s,StatusCode::INVALID_ARG); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 returned 1
+branch 23 taken 1 (fallthrough)
+branch 24 taken 0 (throw)
+call   25 returned 1
+branch 26 taken 1 (fallthrough)
+branch 27 taken 0 (throw)
+call   28 returned 1
+call   29 returned 1
+call   30 returned 1
+call   31 returned 1
+call   32 never executed
+call   33 never executed
+call   34 never executed
+call   35 never executed
+call   36 never executed
+call   37 never executed
+------------------
+_ZNK5honda3oem7modules4testL56HondaSeatModuleTest_GetRejectsUnknownProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL56HondaSeatModuleTest_GetRejectsUnknownProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   47:TEST_F(HondaSeatModuleTest, GetRejectsUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; StatusCode s=StatusCode::OK; EXPECT_EQ(module.get(v,&s),nullptr); EXPECT_EQ(s,StatusCode::INVALID_ARG); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL53HondaSeatModuleTest_GetRejectsUnknownProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL53HondaSeatModuleTest_GetRejectsUnknownProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   47:TEST_F(HondaSeatModuleTest, GetRejectsUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; StatusCode s=StatusCode::OK; EXPECT_EQ(module.get(v,&s),nullptr); EXPECT_EQ(s,StatusCode::INVALID_ARG); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   48:// UT_SEAT_11: Set and inbound reject unknown property.
+        3:   49:TEST_F(HondaSeatModuleTest, SetAndInboundRejectUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; v.value.int32Values={1}; EXPECT_EQ(module.set(v),StatusCode::INVALID_ARG); EXPECT_FALSE(module.setPropertyFromVehicle(v)); }
+------------------
+_ZN5honda3oem7modules4test59HondaSeatModuleTest_SetAndInboundRejectUnknownProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaSeatModuleTest_SetAndInboundRejectUnknownProperty_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:   49:TEST_F(HondaSeatModuleTest, SetAndInboundRejectUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; v.value.int32Values={1}; EXPECT_EQ(module.set(v),StatusCode::INVALID_ARG); EXPECT_FALSE(module.setPropertyFromVehicle(v)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+branch 14 taken 1 (fallthrough)
+branch 15 taken 0 (throw)
+call   16 returned 1
+branch 17 taken 1 (fallthrough)
+branch 18 taken 0 (throw)
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 returned 1
+call   23 returned 1
+branch 24 taken 1 (fallthrough)
+branch 25 taken 0 (throw)
+call   26 returned 1
+branch 27 taken 1 (fallthrough)
+branch 28 taken 0 (throw)
+call   29 returned 1
+branch 30 taken 1 (fallthrough)
+branch 31 taken 0 (throw)
+call   32 returned 1
+call   33 returned 1
+call   34 returned 1
+call   35 returned 1
+call   36 never executed
+call   37 never executed
+call   38 never executed
+call   39 never executed
+call   40 never executed
+------------------
+_ZNK5honda3oem7modules4testL65HondaSeatModuleTest_SetAndInboundRejectUnknownProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaSeatModuleTest_SetAndInboundRejectUnknownProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   49:TEST_F(HondaSeatModuleTest, SetAndInboundRejectUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; v.value.int32Values={1}; EXPECT_EQ(module.set(v),StatusCode::INVALID_ARG); EXPECT_FALSE(module.setPropertyFromVehicle(v)); }
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaSeatModuleTest_SetAndInboundRejectUnknownProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaSeatModuleTest_SetAndInboundRejectUnknownProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   49:TEST_F(HondaSeatModuleTest, SetAndInboundRejectUnknownProperty) { VehiclePropValue v{}; v.prop=0x7f001234; v.value.int32Values={1}; EXPECT_EQ(module.set(v),StatusCode::INVALID_ARG); EXPECT_FALSE(module.setPropertyFromVehicle(v)); }
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   50:
+        -:   51:// UT_SEAT_12: Memory write builds four signal frame.
+        3:   52:TEST_F(HondaSeatModuleTest, MemoryWriteBuildsFourSignalFrame) {
+        1:   53:    module.onCreate();
+        1:   54:    module.plans.clear();
+        1:   55:    VehiclePropValue v{}; v.prop = 0x2541B080; v.value.int32Values = {2, 0};
+        1:   56:    EXPECT_EQ(module.set(v), StatusCode::OK);
+        1:   57:    ASSERT_EQ(module.plans.size(), 1u);
+        1:   58:    EXPECT_EQ(module.plans[0].frameId, 0x05FA6F55);
+        1:   59:    EXPECT_EQ(module.plans[0].fields.size(), 4u);
+        1:   60:    EXPECT_EQ(module.plans[0].fields[0].raw, 2);
+        1:   61:    EXPECT_EQ(module.plans[0].fields[1].raw, 0);
+        1:   62:}
+------------------
+_ZN5honda3oem7modules4test57HondaSeatModuleTest_MemoryWriteBuildsFourSignalFrame_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test57HondaSeatModuleTest_MemoryWriteBuildsFourSignalFrame_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:   52:TEST_F(HondaSeatModuleTest, MemoryWriteBuildsFourSignalFrame) {
+        1:   53:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   54:    module.plans.clear();
+call    0 returned 1
+        1:   55:    VehiclePropValue v{}; v.prop = 0x2541B080; v.value.int32Values = {2, 0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   56:    EXPECT_EQ(module.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   57:    ASSERT_EQ(module.plans.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   58:    EXPECT_EQ(module.plans[0].frameId, 0x05FA6F55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   59:    EXPECT_EQ(module.plans[0].fields.size(), 4u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:   60:    EXPECT_EQ(module.plans[0].fields[0].raw, 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:   61:    EXPECT_EQ(module.plans[0].fields[1].raw, 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:   62:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL63HondaSeatModuleTest_MemoryWriteBuildsFourSignalFrame_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL63HondaSeatModuleTest_MemoryWriteBuildsFourSignalFrame_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   52:TEST_F(HondaSeatModuleTest, MemoryWriteBuildsFourSignalFrame) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL60HondaSeatModuleTest_MemoryWriteBuildsFourSignalFrame_FactoryEv:
+function _ZN5honda3oem7modules4testL60HondaSeatModuleTest_MemoryWriteBuildsFourSignalFrame_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   52:TEST_F(HondaSeatModuleTest, MemoryWriteBuildsFourSignalFrame) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   63:
+        -:   64:// UT_SEAT_13: Memory write rejects invalid length and range.
+        3:   65:TEST_F(HondaSeatModuleTest, MemoryWriteRejectsInvalidLengthAndRange) {
+        1:   66:    module.onCreate();
+        1:   67:    module.plans.clear();
+        1:   68:    VehiclePropValue v{}; v.prop = 0x2541B080; v.value.int32Values = {1};
+        1:   69:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   70:    v.value.int32Values = {5, 0};
+        1:   71:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   72:    EXPECT_TRUE(module.plans.empty());
+        1:   73:}
+------------------
+_ZN5honda3oem7modules4test64HondaSeatModuleTest_MemoryWriteRejectsInvalidLengthAndRange_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaSeatModuleTest_MemoryWriteRejectsInvalidLengthAndRange_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:   65:TEST_F(HondaSeatModuleTest, MemoryWriteRejectsInvalidLengthAndRange) {
+        1:   66:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   67:    module.plans.clear();
+call    0 returned 1
+        1:   68:    VehiclePropValue v{}; v.prop = 0x2541B080; v.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   69:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   70:    v.value.int32Values = {5, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   71:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   72:    EXPECT_TRUE(module.plans.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   73:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL70HondaSeatModuleTest_MemoryWriteRejectsInvalidLengthAndRange_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaSeatModuleTest_MemoryWriteRejectsInvalidLengthAndRange_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   65:TEST_F(HondaSeatModuleTest, MemoryWriteRejectsInvalidLengthAndRange) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaSeatModuleTest_MemoryWriteRejectsInvalidLengthAndRange_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaSeatModuleTest_MemoryWriteRejectsInvalidLengthAndRange_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   65:TEST_F(HondaSeatModuleTest, MemoryWriteRejectsInvalidLengthAndRange) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   74:
+        -:   75:// UT_SEAT_14: Fob user write uses its own frame.
+        3:   76:TEST_F(HondaSeatModuleTest, FobUserWriteUsesItsOwnFrame) {
+        1:   77:    module.onCreate();
+        1:   78:    module.plans.clear();
+        1:   79:    VehiclePropValue v{}; v.prop = 0x2541B081; v.value.int32Values = {1, 2};
+        1:   80:    EXPECT_EQ(module.set(v), StatusCode::OK);
+        1:   81:    ASSERT_EQ(module.plans.size(), 1u);
+        1:   82:    EXPECT_EQ(module.plans[0].frameId, 0x11FA6E55);
+        1:   83:    EXPECT_EQ(module.plans[0].fields.size(), 2u);
+        1:   84:}
+------------------
+_ZN5honda3oem7modules4test52HondaSeatModuleTest_FobUserWriteUsesItsOwnFrame_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test52HondaSeatModuleTest_FobUserWriteUsesItsOwnFrame_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   76:TEST_F(HondaSeatModuleTest, FobUserWriteUsesItsOwnFrame) {
+        1:   77:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   78:    module.plans.clear();
+call    0 returned 1
+        1:   79:    VehiclePropValue v{}; v.prop = 0x2541B081; v.value.int32Values = {1, 2};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   80:    EXPECT_EQ(module.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   81:    ASSERT_EQ(module.plans.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   82:    EXPECT_EQ(module.plans[0].frameId, 0x11FA6E55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   83:    EXPECT_EQ(module.plans[0].fields.size(), 2u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:   84:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL58HondaSeatModuleTest_FobUserWriteUsesItsOwnFrame_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL58HondaSeatModuleTest_FobUserWriteUsesItsOwnFrame_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   76:TEST_F(HondaSeatModuleTest, FobUserWriteUsesItsOwnFrame) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL55HondaSeatModuleTest_FobUserWriteUsesItsOwnFrame_FactoryEv:
+function _ZN5honda3oem7modules4testL55HondaSeatModuleTest_FobUserWriteUsesItsOwnFrame_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   76:TEST_F(HondaSeatModuleTest, FobUserWriteUsesItsOwnFrame) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   85:
+        -:   86:// UT_SEAT_15: Digi key vector enforces sixteen values.
+        3:   87:TEST_F(HondaSeatModuleTest, DigiKeyVectorEnforcesSixteenValues) {
+        1:   88:    module.onCreate();
+        1:   89:    module.plans.clear();
+        1:   90:    VehiclePropValue v{}; v.prop = 0x2541B086; v.value.int32Values = std::vector<int32_t>(16, 3);
+        1:   91:    EXPECT_EQ(module.set(v), StatusCode::OK);
+        1:   92:    ASSERT_EQ(module.plans.size(), 1u);
+        1:   93:    EXPECT_EQ(module.plans[0].frameId, 0x11FAB555);
+        1:   94:    EXPECT_EQ(module.plans[0].fields.size(), 16u);
+        1:   95:    v.value.int32Values.pop_back();
+        1:   96:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   97:}
+------------------
+_ZN5honda3oem7modules4test59HondaSeatModuleTest_DigiKeyVectorEnforcesSixteenValues_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaSeatModuleTest_DigiKeyVectorEnforcesSixteenValues_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   87:TEST_F(HondaSeatModuleTest, DigiKeyVectorEnforcesSixteenValues) {
+        1:   88:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   89:    module.plans.clear();
+call    0 returned 1
+        1:   90:    VehiclePropValue v{}; v.prop = 0x2541B086; v.value.int32Values = std::vector<int32_t>(16, 3);
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+        1:   91:    EXPECT_EQ(module.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   92:    ASSERT_EQ(module.plans.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   93:    EXPECT_EQ(module.plans[0].frameId, 0x11FAB555);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   94:    EXPECT_EQ(module.plans[0].fields.size(), 16u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:   95:    v.value.int32Values.pop_back();
+call    0 returned 1
+        1:   96:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   97:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL65HondaSeatModuleTest_DigiKeyVectorEnforcesSixteenValues_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaSeatModuleTest_DigiKeyVectorEnforcesSixteenValues_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   87:TEST_F(HondaSeatModuleTest, DigiKeyVectorEnforcesSixteenValues) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaSeatModuleTest_DigiKeyVectorEnforcesSixteenValues_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaSeatModuleTest_DigiKeyVectorEnforcesSixteenValues_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   87:TEST_F(HondaSeatModuleTest, DigiKeyVectorEnforcesSixteenValues) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   98:
+        -:   99:// UT_SEAT_16: Relative move requires arecent answer.
+        3:  100:TEST_F(HondaSeatModuleTest, RelativeMoveRequiresARecentAnswer) {
+        1:  101:    module.onCreate();
+        1:  102:    VehiclePropValue v{}; v.prop = 0x2540A838; v.areaId = 1; v.value.int32Values = {10};
+        1:  103:    EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+        1:  104:}
+------------------
+_ZN5honda3oem7modules4test58HondaSeatModuleTest_RelativeMoveRequiresARecentAnswer_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test58HondaSeatModuleTest_RelativeMoveRequiresARecentAnswer_Test8TestBodyEv called 1 returned 100% blocks executed 67%
+        1:  100:TEST_F(HondaSeatModuleTest, RelativeMoveRequiresARecentAnswer) {
+        1:  101:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  102:    VehiclePropValue v{}; v.prop = 0x2540A838; v.areaId = 1; v.value.int32Values = {10};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  103:    EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  104:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL64HondaSeatModuleTest_RelativeMoveRequiresARecentAnswer_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL64HondaSeatModuleTest_RelativeMoveRequiresARecentAnswer_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  100:TEST_F(HondaSeatModuleTest, RelativeMoveRequiresARecentAnswer) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL61HondaSeatModuleTest_RelativeMoveRequiresARecentAnswer_FactoryEv:
+function _ZN5honda3oem7modules4testL61HondaSeatModuleTest_RelativeMoveRequiresARecentAnswer_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  100:TEST_F(HondaSeatModuleTest, RelativeMoveRequiresARecentAnswer) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  105:
+        -:  106:// UT_SEAT_17: Relative move rejects invalid area and range.
+        3:  107:TEST_F(HondaSeatModuleTest, RelativeMoveRejectsInvalidAreaAndRange) {
+        1:  108:    module.onCreate();
+        1:  109:    VehiclePropValue answer{}; answer.prop = 0x2140F207; answer.value.int32Values = {1};
+        1:  110:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+        1:  111:    VehiclePropValue v{}; v.prop = 0x2540A838; v.areaId = 2; v.value.int32Values = {10};
+        1:  112:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:  113:    v.areaId = 1; v.value.int32Values = {128};
+        1:  114:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:  115:}
+------------------
+_ZN5honda3oem7modules4test63HondaSeatModuleTest_RelativeMoveRejectsInvalidAreaAndRange_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test63HondaSeatModuleTest_RelativeMoveRejectsInvalidAreaAndRange_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:  107:TEST_F(HondaSeatModuleTest, RelativeMoveRejectsInvalidAreaAndRange) {
+        1:  108:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  109:    VehiclePropValue answer{}; answer.prop = 0x2140F207; answer.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  110:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  111:    VehiclePropValue v{}; v.prop = 0x2540A838; v.areaId = 2; v.value.int32Values = {10};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  112:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  113:    v.areaId = 1; v.value.int32Values = {128};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  114:    EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  115:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL69HondaSeatModuleTest_RelativeMoveRejectsInvalidAreaAndRange_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL69HondaSeatModuleTest_RelativeMoveRejectsInvalidAreaAndRange_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  107:TEST_F(HondaSeatModuleTest, RelativeMoveRejectsInvalidAreaAndRange) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL66HondaSeatModuleTest_RelativeMoveRejectsInvalidAreaAndRange_FactoryEv:
+function _ZN5honda3oem7modules4testL66HondaSeatModuleTest_RelativeMoveRejectsInvalidAreaAndRange_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  107:TEST_F(HondaSeatModuleTest, RelativeMoveRejectsInvalidAreaAndRange) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  116:
+        -:  117:// UT_SEAT_18: Driver backrest move encodes direction and completes on status.
+        3:  118:TEST_F(HondaSeatModuleTest, DriverBackrestMoveEncodesDirectionAndCompletesOnStatus) {
+        1:  119:    module.onCreate();
+        1:  120:    VehiclePropValue answer{}; answer.prop = 0x2140F207; answer.value.int32Values = {1};
+        1:  121:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+        1:  122:    VehiclePropValue v{}; v.prop = 0x2540A838; v.areaId = 1; v.value.int32Values = {-5};
+        1:  123:    EXPECT_EQ(module.set(v), StatusCode::OK);
+        1:  124:    ASSERT_TRUE(module.plans.size() >= 3u); // periodic frames plus request
+        1:  125:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2D55);
+        1:  126:    EXPECT_EQ(module.plans.back().fields[0].raw, 1);
+        1:  127:    EXPECT_EQ(module.plans.back().fields[4].raw, 1);
+        1:  128:    EXPECT_EQ(module.plans.back().fields[5].raw, 5);
+        1:  129:    answer.prop = 0x2140F208; answer.value.int32Values = {2};
+        1:  130:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+        1:  131:    EXPECT_EQ(module.writes.back().prop, v.prop);
+        1:  132:    EXPECT_EQ(module.writes.back().value.int32Values[0], -5);
+        1:  133:}
+------------------
+_ZN5honda3oem7modules4test79HondaSeatModuleTest_DriverBackrestMoveEncodesDirectionAndCompletesOnStatus_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test79HondaSeatModuleTest_DriverBackrestMoveEncodesDirectionAndCompletesOnStatus_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:  118:TEST_F(HondaSeatModuleTest, DriverBackrestMoveEncodesDirectionAndCompletesOnStatus) {
+        1:  119:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  120:    VehiclePropValue answer{}; answer.prop = 0x2140F207; answer.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  121:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  122:    VehiclePropValue v{}; v.prop = 0x2540A838; v.areaId = 1; v.value.int32Values = {-5};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  123:    EXPECT_EQ(module.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  124:    ASSERT_TRUE(module.plans.size() >= 3u); // periodic frames plus request
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  125:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2D55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  126:    EXPECT_EQ(module.plans.back().fields[0].raw, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  127:    EXPECT_EQ(module.plans.back().fields[4].raw, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  128:    EXPECT_EQ(module.plans.back().fields[5].raw, 5);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  129:    answer.prop = 0x2140F208; answer.value.int32Values = {2};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  130:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  131:    EXPECT_EQ(module.writes.back().prop, v.prop);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  132:    EXPECT_EQ(module.writes.back().value.int32Values[0], -5);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  133:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL85HondaSeatModuleTest_DriverBackrestMoveEncodesDirectionAndCompletesOnStatus_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL85HondaSeatModuleTest_DriverBackrestMoveEncodesDirectionAndCompletesOnStatus_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  118:TEST_F(HondaSeatModuleTest, DriverBackrestMoveEncodesDirectionAndCompletesOnStatus) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL82HondaSeatModuleTest_DriverBackrestMoveEncodesDirectionAndCompletesOnStatus_FactoryEv:
+function _ZN5honda3oem7modules4testL82HondaSeatModuleTest_DriverBackrestMoveEncodesDirectionAndCompletesOnStatus_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  118:TEST_F(HondaSeatModuleTest, DriverBackrestMoveEncodesDirectionAndCompletesOnStatus) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  134:
+        -:  135:// UT_SEAT_19: Zero move stops without arming arequest.
+        3:  136:TEST_F(HondaSeatModuleTest, ZeroMoveStopsWithoutArmingARequest) {
+        1:  137:    module.onCreate();
+        1:  138:    VehiclePropValue answer{}; answer.prop = 0x2140F207; answer.value.int32Values = {1};
+        1:  139:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+        1:  140:    VehiclePropValue v{}; v.prop = 0x2540D34D; v.areaId = 1; v.value.int32Values = {0};
+        1:  141:    EXPECT_EQ(module.set(v), StatusCode::OK);
+        1:  142:    EXPECT_TRUE(module.plans.size() >= 3u);
+        1:  143:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2D55);
+        9:  144:    for (const auto& field : module.plans.back().fields) EXPECT_EQ(field.raw, 0);
+        1:  145:}
+------------------
+_ZN5honda3oem7modules4test59HondaSeatModuleTest_ZeroMoveStopsWithoutArmingARequest_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaSeatModuleTest_ZeroMoveStopsWithoutArmingARequest_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:  136:TEST_F(HondaSeatModuleTest, ZeroMoveStopsWithoutArmingARequest) {
+        1:  137:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  138:    VehiclePropValue answer{}; answer.prop = 0x2140F207; answer.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  139:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  140:    VehiclePropValue v{}; v.prop = 0x2540D34D; v.areaId = 1; v.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  141:    EXPECT_EQ(module.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  142:    EXPECT_TRUE(module.plans.size() >= 3u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  143:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2D55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        9:  144:    for (const auto& field : module.plans.back().fields) EXPECT_EQ(field.raw, 0);
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 8
+call    4 returned 8
+call    5 returned 8
+branch  6 taken 8 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 8
+branch  9 taken 8 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 8
+call   12 returned 8
+call   13 returned 8
+call   14 returned 8
+call   15 returned 9
+branch 16 taken 8
+branch 17 taken 1 (fallthrough)
+call   18 never executed
+call   19 never executed
+        1:  145:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL65HondaSeatModuleTest_ZeroMoveStopsWithoutArmingARequest_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaSeatModuleTest_ZeroMoveStopsWithoutArmingARequest_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  136:TEST_F(HondaSeatModuleTest, ZeroMoveStopsWithoutArmingARequest) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaSeatModuleTest_ZeroMoveStopsWithoutArmingARequest_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaSeatModuleTest_ZeroMoveStopsWithoutArmingARequest_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  136:TEST_F(HondaSeatModuleTest, ZeroMoveStopsWithoutArmingARequest) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  146:
+        -:  147:// UT_SEAT_20: Passenger move uses passenger frame.
+        3:  148:TEST_F(HondaSeatModuleTest, PassengerMoveUsesPassengerFrame) {
+        1:  149:    module.onCreate();
+        1:  150:    VehiclePropValue answer{}; answer.prop = 0x2140F209; answer.value.int32Values = {1};
+        1:  151:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+        1:  152:    VehiclePropValue v{}; v.prop = 0x254010E1; v.areaId = 4; v.value.int32Values = {7};
+        1:  153:    EXPECT_EQ(module.set(v), StatusCode::OK);
+        1:  154:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2E55);
+        1:  155:    EXPECT_EQ(module.plans.back().fields[6].raw, 1);
+        1:  156:    EXPECT_EQ(module.plans.back().fields[7].raw, 7);
+        1:  157:}
+------------------
+_ZN5honda3oem7modules4test56HondaSeatModuleTest_PassengerMoveUsesPassengerFrame_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaSeatModuleTest_PassengerMoveUsesPassengerFrame_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:  148:TEST_F(HondaSeatModuleTest, PassengerMoveUsesPassengerFrame) {
+        1:  149:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  150:    VehiclePropValue answer{}; answer.prop = 0x2140F209; answer.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  151:    EXPECT_TRUE(module.setPropertyFromVehicle(answer));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  152:    VehiclePropValue v{}; v.prop = 0x254010E1; v.areaId = 4; v.value.int32Values = {7};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  153:    EXPECT_EQ(module.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  154:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2E55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  155:    EXPECT_EQ(module.plans.back().fields[6].raw, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  156:    EXPECT_EQ(module.plans.back().fields[7].raw, 7);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  157:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL62HondaSeatModuleTest_PassengerMoveUsesPassengerFrame_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaSeatModuleTest_PassengerMoveUsesPassengerFrame_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  148:TEST_F(HondaSeatModuleTest, PassengerMoveUsesPassengerFrame) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaSeatModuleTest_PassengerMoveUsesPassengerFrame_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaSeatModuleTest_PassengerMoveUsesPassengerFrame_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  148:TEST_F(HondaSeatModuleTest, PassengerMoveUsesPassengerFrame) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  158:
+        -:  159:// UT_SEAT_21: An unanswered movement request times out and sends a stop frame.
+        3:  160:TEST_F(HondaSeatModuleTest, MovementRequestTimeoutSendsStopFrame) {
+        1:  161:    module.moveTimeout = 10;
+        1:  162:    module.onCreate();
+        1:  163:    VehiclePropValue answer{};
+        1:  164:    answer.prop = 0x2140F207;
+        1:  165:    answer.value.int32Values = {1};
+        1:  166:    ASSERT_TRUE(module.setPropertyFromVehicle(answer));
+        -:  167:
+        1:  168:    VehiclePropValue move{};
+        1:  169:    move.prop = 0x2540A838;
+        1:  170:    move.areaId = 1;
+        1:  171:    move.value.int32Values = {5};
+        1:  172:    ASSERT_EQ(module.set(move), StatusCode::OK);
+        1:  173:    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        -:  174:
+        1:  175:    EXPECT_GE(module.plans.size(), 3u);
+        1:  176:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2D55);
+        9:  177:    for (const auto& field : module.plans.back().fields) {
+        8:  178:        EXPECT_EQ(field.raw, 0);
+        -:  179:    }
+        1:  180:}
+------------------
+_ZN5honda3oem7modules4test61HondaSeatModuleTest_MovementRequestTimeoutSendsStopFrame_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test61HondaSeatModuleTest_MovementRequestTimeoutSendsStopFrame_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:  160:TEST_F(HondaSeatModuleTest, MovementRequestTimeoutSendsStopFrame) {
+        1:  161:    module.moveTimeout = 10;
+        1:  162:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  163:    VehiclePropValue answer{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  164:    answer.prop = 0x2140F207;
+        1:  165:    answer.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  166:    ASSERT_TRUE(module.setPropertyFromVehicle(answer));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  167:
+        1:  168:    VehiclePropValue move{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  169:    move.prop = 0x2540A838;
+        1:  170:    move.areaId = 1;
+        1:  171:    move.value.int32Values = {5};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  172:    ASSERT_EQ(module.set(move), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  173:    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  174:
+        1:  175:    EXPECT_GE(module.plans.size(), 3u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  176:    EXPECT_EQ(module.plans.back().frameId, 0x05FB2D55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        9:  177:    for (const auto& field : module.plans.back().fields) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 8
+call    4 returned 9
+branch  5 taken 8
+branch  6 taken 1 (fallthrough)
+        8:  178:        EXPECT_EQ(field.raw, 0);
+call    0 returned 8
+call    1 returned 8
+branch  2 taken 8 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 8
+branch  5 taken 8 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 8
+call    8 returned 8
+call    9 returned 8
+call   10 returned 8
+call   11 never executed
+call   12 never executed
+        -:  179:    }
+        1:  180:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL67HondaSeatModuleTest_MovementRequestTimeoutSendsStopFrame_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL67HondaSeatModuleTest_MovementRequestTimeoutSendsStopFrame_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  160:TEST_F(HondaSeatModuleTest, MovementRequestTimeoutSendsStopFrame) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL64HondaSeatModuleTest_MovementRequestTimeoutSendsStopFrame_FactoryEv:
+function _ZN5honda3oem7modules4testL64HondaSeatModuleTest_MovementRequestTimeoutSendsStopFrame_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  160:TEST_F(HondaSeatModuleTest, MovementRequestTimeoutSendsStopFrame) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  181:}

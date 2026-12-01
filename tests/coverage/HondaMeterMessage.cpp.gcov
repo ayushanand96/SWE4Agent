@@ -1,0 +1,548 @@
+        -:    0:Source:../honda_modules/src/HondaMeterMessage.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaMeterMessage.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaMeterMessage.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaMeterMessage.cpp — see HondaMeterMessage.h.
+        -:    5: */
+        -:    6:#include <honda/oem/modules/HondaMeterMessage.h>
+        -:    7:
+        -:    8:#include <cstring>
+        -:    9:#include <limits>
+        -:   10:
+        -:   11:namespace honda {
+        -:   12:namespace oem {
+        -:   13:namespace modules {
+        -:   14:
+        -:   15:namespace {
+        -:   16:
+        -:   17:constexpr std::size_t kMaxCount = std::numeric_limits<uint16_t>::max();
+        -:   18:
+        -:   19:template <typename T>
+    #####:   20:void putLe(std::vector<uint8_t>* out, T value) {
+        -:   21:    using U = typename std::make_unsigned<T>::type;
+    #####:   22:    U u = static_cast<U>(value);
+        -:   23:
+    #####:   24:    for (std::size_t i = 0U; i < sizeof(T); ++i) {
+    #####:   25:        out->push_back(static_cast<uint8_t>(u & 0xFFU));
+    #####:   26:        u = static_cast<U>(u >> 8U);
+        -:   27:    }
+    #####:   28:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_15putLeIjEEvPSt6vectorIhSaIhEET_:
+function _ZN5honda3oem7modules12_GLOBAL__N_15putLeIjEEvPSt6vectorIhSaIhEET_ called 0 returned 0% blocks executed 0%
+    #####:   20:void putLe(std::vector<uint8_t>* out, T value) {
+        -:   21:    using U = typename std::make_unsigned<T>::type;
+    #####:   22:    U u = static_cast<U>(value);
+        -:   23:
+    #####:   24:    for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   25:        out->push_back(static_cast<uint8_t>(u & 0xFFU));
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   26:        u = static_cast<U>(u >> 8U);
+        -:   27:    }
+    #####:   28:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_15putLeIlEEvPSt6vectorIhSaIhEET_:
+function _ZN5honda3oem7modules12_GLOBAL__N_15putLeIlEEvPSt6vectorIhSaIhEET_ called 0 returned 0% blocks executed 0%
+    #####:   20:void putLe(std::vector<uint8_t>* out, T value) {
+        -:   21:    using U = typename std::make_unsigned<T>::type;
+    #####:   22:    U u = static_cast<U>(value);
+        -:   23:
+    #####:   24:    for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   25:        out->push_back(static_cast<uint8_t>(u & 0xFFU));
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   26:        u = static_cast<U>(u >> 8U);
+        -:   27:    }
+    #####:   28:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_15putLeIiEEvPSt6vectorIhSaIhEET_:
+function _ZN5honda3oem7modules12_GLOBAL__N_15putLeIiEEvPSt6vectorIhSaIhEET_ called 0 returned 0% blocks executed 0%
+    #####:   20:void putLe(std::vector<uint8_t>* out, T value) {
+        -:   21:    using U = typename std::make_unsigned<T>::type;
+    #####:   22:    U u = static_cast<U>(value);
+        -:   23:
+    #####:   24:    for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   25:        out->push_back(static_cast<uint8_t>(u & 0xFFU));
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   26:        u = static_cast<U>(u >> 8U);
+        -:   27:    }
+    #####:   28:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_15putLeItEEvPSt6vectorIhSaIhEET_:
+function _ZN5honda3oem7modules12_GLOBAL__N_15putLeItEEvPSt6vectorIhSaIhEET_ called 0 returned 0% blocks executed 0%
+    #####:   20:void putLe(std::vector<uint8_t>* out, T value) {
+        -:   21:    using U = typename std::make_unsigned<T>::type;
+    #####:   22:    U u = static_cast<U>(value);
+        -:   23:
+    #####:   24:    for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   25:        out->push_back(static_cast<uint8_t>(u & 0xFFU));
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   26:        u = static_cast<U>(u >> 8U);
+        -:   27:    }
+    #####:   28:}
+------------------
+        -:   29:
+        -:   30:class Reader {
+        -:   31:public:
+function _ZN5honda3oem7modules12_GLOBAL__N_16ReaderC2ERKSt6vectorIhSaIhEE called 0 returned 0% blocks executed 0%
+    #####:   32:    explicit Reader(const std::vector<uint8_t>& in) : mIn(in) {}
+        -:   33:
+        -:   34:    template <typename T>
+    #####:   35:    bool get(T* value) {
+        -:   36:        using U = typename std::make_unsigned<T>::type;
+        -:   37:
+    #####:   38:        if (mIn.size() - mPos < sizeof(T)) {
+    #####:   39:            return false;
+        -:   40:        }
+    #####:   41:        U u = 0;
+    #####:   42:        for (std::size_t i = 0U; i < sizeof(T); ++i) {
+    #####:   43:            u = static_cast<U>(u | (static_cast<U>(mIn[mPos + i]) << (8U * i)));
+        -:   44:        }
+    #####:   45:        mPos += sizeof(T);
+    #####:   46:        *value = static_cast<T>(u);
+    #####:   47:        return true;
+        -:   48:    }
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_16Reader3getIjEEbPT_:
+function _ZN5honda3oem7modules12_GLOBAL__N_16Reader3getIjEEbPT_ called 0 returned 0% blocks executed 0%
+    #####:   35:    bool get(T* value) {
+        -:   36:        using U = typename std::make_unsigned<T>::type;
+        -:   37:
+    #####:   38:        if (mIn.size() - mPos < sizeof(T)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   39:            return false;
+        -:   40:        }
+    #####:   41:        U u = 0;
+    #####:   42:        for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   43:            u = static_cast<U>(u | (static_cast<U>(mIn[mPos + i]) << (8U * i)));
+call    0 never executed
+        -:   44:        }
+    #####:   45:        mPos += sizeof(T);
+    #####:   46:        *value = static_cast<T>(u);
+    #####:   47:        return true;
+        -:   48:    }
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_16Reader3getIlEEbPT_:
+function _ZN5honda3oem7modules12_GLOBAL__N_16Reader3getIlEEbPT_ called 0 returned 0% blocks executed 0%
+    #####:   35:    bool get(T* value) {
+        -:   36:        using U = typename std::make_unsigned<T>::type;
+        -:   37:
+    #####:   38:        if (mIn.size() - mPos < sizeof(T)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   39:            return false;
+        -:   40:        }
+    #####:   41:        U u = 0;
+    #####:   42:        for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   43:            u = static_cast<U>(u | (static_cast<U>(mIn[mPos + i]) << (8U * i)));
+call    0 never executed
+        -:   44:        }
+    #####:   45:        mPos += sizeof(T);
+    #####:   46:        *value = static_cast<T>(u);
+    #####:   47:        return true;
+        -:   48:    }
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_16Reader3getIiEEbPT_:
+function _ZN5honda3oem7modules12_GLOBAL__N_16Reader3getIiEEbPT_ called 0 returned 0% blocks executed 0%
+    #####:   35:    bool get(T* value) {
+        -:   36:        using U = typename std::make_unsigned<T>::type;
+        -:   37:
+    #####:   38:        if (mIn.size() - mPos < sizeof(T)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   39:            return false;
+        -:   40:        }
+    #####:   41:        U u = 0;
+    #####:   42:        for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   43:            u = static_cast<U>(u | (static_cast<U>(mIn[mPos + i]) << (8U * i)));
+call    0 never executed
+        -:   44:        }
+    #####:   45:        mPos += sizeof(T);
+    #####:   46:        *value = static_cast<T>(u);
+    #####:   47:        return true;
+        -:   48:    }
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_16Reader3getItEEbPT_:
+function _ZN5honda3oem7modules12_GLOBAL__N_16Reader3getItEEbPT_ called 0 returned 0% blocks executed 0%
+    #####:   35:    bool get(T* value) {
+        -:   36:        using U = typename std::make_unsigned<T>::type;
+        -:   37:
+    #####:   38:        if (mIn.size() - mPos < sizeof(T)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   39:            return false;
+        -:   40:        }
+    #####:   41:        U u = 0;
+    #####:   42:        for (std::size_t i = 0U; i < sizeof(T); ++i) {
+branch  0 never executed
+branch  1 never executed
+    #####:   43:            u = static_cast<U>(u | (static_cast<U>(mIn[mPos + i]) << (8U * i)));
+call    0 never executed
+        -:   44:        }
+    #####:   45:        mPos += sizeof(T);
+    #####:   46:        *value = static_cast<T>(u);
+    #####:   47:        return true;
+        -:   48:    }
+------------------
+        -:   49:
+function _ZN5honda3oem7modules12_GLOBAL__N_16Reader5bytesEmPPKh called 0 returned 0% blocks executed 0%
+    #####:   50:    bool bytes(std::size_t n, const uint8_t** at) {
+    #####:   51:        if (mIn.size() - mPos < n) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   52:            return false;
+        -:   53:        }
+    #####:   54:        *at = mIn.data() + mPos;
+call    0 never executed
+    #####:   55:        mPos += n;
+    #####:   56:        return true;
+        -:   57:    }
+        -:   58:
+function _ZNK5honda3oem7modules12_GLOBAL__N_16Reader5atEndEv called 0 returned 0% blocks executed 0%
+    #####:   59:    bool atEnd() const { return mPos == mIn.size(); }
+call    0 never executed
+        -:   60:
+        -:   61:private:
+        -:   62:    const std::vector<uint8_t>& mIn;
+        -:   63:    std::size_t mPos = 0U;
+        -:   64:};
+        -:   65:
+        -:   66:}  // namespace
+        -:   67:
+function _ZN5honda3oem7modules18encodeMeterMessageERKNS1_17HondaMeterMessageEPSt6vectorIhSaIhEE called 0 returned 0% blocks executed 0%
+    #####:   68:bool encodeMeterMessage(const HondaMeterMessage& msg, std::vector<uint8_t>* out) {
+    #####:   69:    if (out == nullptr ||
+branch  0 never executed
+branch  1 never executed
+    #####:   70:        msg.int32Values.size() > kMaxCount || msg.int64Values.size() > kMaxCount ||
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+    #####:   71:        msg.floatValues.size() > kMaxCount || msg.byteValues.size() > kMaxCount ||
+branch  0 never executed
+branch  1 never executed
+call    2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 never executed
+branch  8 never executed
+branch  9 never executed
+    #####:   72:        msg.stringValue.size() > kMaxCount) {
+call    0 never executed
+    #####:   73:        return false;
+        -:   74:    }
+    #####:   75:    out->clear();
+call    0 never executed
+    #####:   76:    putLe<uint16_t>(out, kHondaMeterMessageVersion);
+call    0 never executed
+    #####:   77:    putLe<uint16_t>(out, static_cast<uint16_t>(msg.kind));
+call    0 never executed
+    #####:   78:    putLe<int32_t>(out, msg.propId);
+call    0 never executed
+    #####:   79:    putLe<int32_t>(out, msg.areaId);
+call    0 never executed
+    #####:   80:    putLe<int32_t>(out, msg.status);
+call    0 never executed
+    #####:   81:    putLe<int64_t>(out, msg.timestamp);
+call    0 never executed
+        -:   82:
+    #####:   83:    putLe<uint16_t>(out, static_cast<uint16_t>(msg.int32Values.size()));
+call    0 never executed
+call    1 never executed
+    #####:   84:    for (int32_t v : msg.int32Values) {
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+    #####:   85:        putLe<int32_t>(out, v);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   86:    }
+    #####:   87:    putLe<uint16_t>(out, static_cast<uint16_t>(msg.int64Values.size()));
+call    0 never executed
+call    1 never executed
+    #####:   88:    for (int64_t v : msg.int64Values) {
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+    #####:   89:        putLe<int64_t>(out, v);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   90:    }
+    #####:   91:    putLe<uint16_t>(out, static_cast<uint16_t>(msg.floatValues.size()));
+call    0 never executed
+call    1 never executed
+    #####:   92:    for (float v : msg.floatValues) {
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+    #####:   93:        uint32_t bits = 0U;
+        -:   94:
+    #####:   95:        std::memcpy(&bits, &v, sizeof(bits));
+    #####:   96:        putLe<uint32_t>(out, bits);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   97:    }
+    #####:   98:    putLe<uint16_t>(out, static_cast<uint16_t>(msg.byteValues.size()));
+call    0 never executed
+call    1 never executed
+    #####:   99:    out->insert(out->end(), msg.byteValues.begin(), msg.byteValues.end());
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+call    7 never executed
+    #####:  100:    putLe<uint16_t>(out, static_cast<uint16_t>(msg.stringValue.size()));
+call    0 never executed
+call    1 never executed
+    #####:  101:    out->insert(out->end(), msg.stringValue.begin(), msg.stringValue.end());
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+    #####:  102:    return true;
+        -:  103:}
+        -:  104:
+function _ZN5honda3oem7modules18decodeMeterMessageERKSt6vectorIhSaIhEEPNS1_17HondaMeterMessageE called 0 returned 0% blocks executed 0%
+    #####:  105:bool decodeMeterMessage(const std::vector<uint8_t>& in, HondaMeterMessage* out) {
+    #####:  106:    if (out == nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:  107:        return false;
+        -:  108:    }
+    #####:  109:    Reader r(in);
+call    0 never executed
+    #####:  110:    uint16_t version = 0U;
+    #####:  111:    uint16_t kind = 0U;
+    #####:  112:    HondaMeterMessage msg;
+call    0 never executed
+        -:  113:
+    #####:  114:    if (!r.get(&version) || version != kHondaMeterMessageVersion || !r.get(&kind)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+call    5 never executed
+branch  6 never executed
+branch  7 never executed
+branch  8 never executed
+branch  9 never executed
+    #####:  115:        return false;
+        -:  116:    }
+    #####:  117:    if (kind != static_cast<uint16_t>(HondaMeterKind::kSet) &&
+branch  0 never executed
+branch  1 never executed
+    #####:  118:        kind != static_cast<uint16_t>(HondaMeterKind::kUpdate) &&
+branch  0 never executed
+branch  1 never executed
+    #####:  119:        kind != static_cast<uint16_t>(HondaMeterKind::kFrame)) {
+branch  0 never executed
+branch  1 never executed
+    #####:  120:        return false;
+        -:  121:    }
+    #####:  122:    msg.kind = static_cast<HondaMeterKind>(kind);
+    #####:  123:    if (!r.get(&msg.propId) || !r.get(&msg.areaId) || !r.get(&msg.status) ||
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+branch  7 never executed
+branch  8 never executed
+branch  9 never executed
+branch 10 never executed
+    #####:  124:        !r.get(&msg.timestamp)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  125:        return false;
+        -:  126:    }
+        -:  127:
+    #####:  128:    uint16_t n = 0U;
+        -:  129:
+    #####:  130:    if (!r.get(&n)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  131:        return false;
+        -:  132:    }
+    #####:  133:    msg.int32Values.resize(n);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  134:    for (int32_t& v : msg.int32Values) {
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+    #####:  135:        if (!r.get(&v)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  136:            return false;
+        -:  137:        }
+        -:  138:    }
+    #####:  139:    if (!r.get(&n)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  140:        return false;
+        -:  141:    }
+    #####:  142:    msg.int64Values.resize(n);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  143:    for (int64_t& v : msg.int64Values) {
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+    #####:  144:        if (!r.get(&v)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  145:            return false;
+        -:  146:        }
+        -:  147:    }
+    #####:  148:    if (!r.get(&n)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  149:        return false;
+        -:  150:    }
+    #####:  151:    msg.floatValues.resize(n);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  152:    for (float& v : msg.floatValues) {
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+    #####:  153:        uint32_t bits = 0U;
+        -:  154:
+    #####:  155:        if (!r.get(&bits)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  156:            return false;
+        -:  157:        }
+    #####:  158:        std::memcpy(&v, &bits, sizeof(v));
+call    0 never executed
+        -:  159:    }
+        -:  160:
+    #####:  161:    const uint8_t* at = nullptr;
+        -:  162:
+    #####:  163:    if (!r.get(&n) || !r.bytes(n, &at)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 never executed
+    #####:  164:        return false;
+        -:  165:    }
+    #####:  166:    msg.byteValues.assign(at, at + n);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  167:    if (!r.get(&n) || !r.bytes(n, &at)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 never executed
+    #####:  168:        return false;
+        -:  169:    }
+    #####:  170:    msg.stringValue.assign(reinterpret_cast<const char*>(at), n);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  171:    if (!r.atEnd()) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  172:        return false;
+        -:  173:    }
+    #####:  174:    *out = std::move(msg);
+call    0 never executed
+call    1 never executed
+    #####:  175:    return true;
+    #####:  176:}
+call    0 never executed
+call    1 never executed
+        -:  177:
+        -:  178:}  // namespace modules
+        -:  179:}  // namespace oem
+        -:  180:}  // namespace honda

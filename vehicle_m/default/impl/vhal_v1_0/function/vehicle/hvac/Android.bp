@@ -1,0 +1,36 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024-2025
+ */
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_hvac_defaults",
+    header_libs: [
+        "vendor_vhal_v1_0_impl_hvac_headers",
+        "vendor_vhal_v1_0_common_hvac_headers",
+    ],
+    shared_libs: [
+      //  "libcfg",
+    ],
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-hvac-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_hvac_defaults",
+    ],
+    srcs: [
+        "OemVehicleHalHvac.cpp",
+    ],
+    cflags: [
+        "-Wno-unused-parameter",
+    ],
+}
+
+cc_library_headers {
+    name: "vendor_vhal_v1_0_impl_hvac_headers",
+    vendor: true,
+    export_include_dirs: [
+        ".",
+    ],
+}

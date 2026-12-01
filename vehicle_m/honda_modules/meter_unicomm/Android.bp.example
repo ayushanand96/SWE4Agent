@@ -1,0 +1,35 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+// The UniComm link to the METER unit for the Transport::IPC_METER
+// properties. Linked into the VHAL service with whole_static_libs, it
+// defines honda_meter_link_start(), which HondaVehicleHalIpc calls after
+// onCreate(); left out, that call is a no-op and the IPC_METER properties
+// stay store-only.
+//
+// "libunicomm_headers" stands for the header library of Panasonic's UniComm
+// package (inc/unicomm/*.hpp). It pulls Boost.Asio, and libcrypto for the
+// optional AEAD mode; use the module names the package exports.
+cc_library_static {
+    name: "libhonda_vhal_meter_unicomm",
+    vendor: true,
+
+    srcs: ["HondaMeterUniCommLink.cpp"],
+
+    header_libs: [
+        "libhonda_vhal_domain_modules_headers",
+        "libunicomm_headers",
+    ],
+
+    shared_libs: [
+        "liblog",
+        "libcrypto",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    cppflags: ["-fexceptions"],
+}

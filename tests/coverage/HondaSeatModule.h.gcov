@@ -1,0 +1,115 @@
+        -:    0:Source:../honda_modules/domains/seat/HondaSeatModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaSeatModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaSeatModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaSeatModule — Honda FunctionStore module for the Panasonic vehicle_m
+        -:    3: * VHAL, seat domain (HAPPI VendorVehicleProperty-SEAT r3.03).
+        -:    4: *
+        -:    5: * Registered by makeAllHondaModules() ahead of honda_all_porp, which
+        -:    6: * declares the same eight properties with golden AIDL ids.
+        -:    7: *
+        -:    8: * The four CAN writes drive signals HONDA_CUSTOMIZE_DPMS_* (QuickControl)
+        -:    9: * also drives, under the ids signalconf.xml gives them there, so the last
+        -:   10: * write of either property is what goes out. The read signals the two
+        -:   11: * share are defined again over the same bits under ids of this module.
+        -:   12: */
+        -:   13:#pragma once
+        -:   14:
+        -:   15:#include <honda/oem/modules/HondaModuleBase.h>
+        -:   16:
+        -:   17:#include <mutex>
+        -:   18:#include <string>
+        -:   19:#include <vector>
+        -:   20:
+        -:   21:namespace honda {
+        -:   22:namespace oem {
+        -:   23:namespace modules {
+        -:   24:
+        -:   25:class HondaSeatModule : public HondaModuleBase {
+        -:   26:public:
+        -:   27:  HondaSeatModule(::honda::oem::VehiclePropertyStore *propStore,
+        -:   28:                  ::honda::oem::IVehicleHardware *vehicleHal);
+        -:   29:  ~HondaSeatModule() override;
+        -:   30:
+function _ZNK5honda3oem7modules15HondaSeatModule7getNameB5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   31:  std::string getName() const override { return "honda_seat"; }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+        -:   32:
+        -:   33:  bool isManagedProperty(int32_t propId) override;
+        -:   34:
+        -:   35:  // Registers the configs, seeds the bindings and publishes the kept
+        -:   36:  // user ids.
+        -:   37:  void onCreate() override;
+        -:   38:
+        -:   39:  VehiclePropValuePtr get(const VehiclePropValue &request,
+        -:   40:                          StatusCode *outStatus) override;
+        -:   41:  StatusCode set(const VehiclePropValue &value) override;
+        -:   42:  bool setPropertyFromVehicle(const VehiclePropValue &value) override;
+        -:   43:
+        -:   44:  // HONDA_SEAT_MEMORY[0..1] as the four signals the sheet's formula gives:
+        -:   45:  // NAVI_C_POS1_DA, NAVI_C_POS2_DA, NAVI_C_POS_DA_STME, NAVI_C_POS_DA_STRE.
+        -:   46:  static std::vector<int32_t> memorySignals(const std::vector<int32_t> &op);
+        -:   47:
+        -:   48:  // How long an operation stays on NAVI_05FA6F55 before 0 goes out again:
+        -:   49:  // one period of the frame.
+        -:   50:  static constexpr int32_t kMemoryEventMs = 300;
+        -:   51:
+        -:   52:protected:
+        -:   53:  // The CAN writes go out as one frame each through transmitMulti();
+        -:   54:  // the other properties take the base path.
+        -:   55:  StatusCode sendValue(const HondaBinding &b,
+        -:   56:                       const VehiclePropValue &value) override;
+        -:   57:  // How long a relative move waits for its seat's answer: the sheets'
+        -:   58:  // "30 seconds (TBD)".
+function _ZNK5honda3oem7modules15HondaSeatModule12moveAnswerMsEv called 0 returned 0% blocks executed 0%
+    #####:   59:  virtual int32_t moveAnswerMs() const { return 30000; }
+        -:   60:
+        -:   61:private:
+        -:   62:  // BACKREST_ANGLE_1_POS_SET, FORE_AFT_POS_SET, HEIGHT_POS_SET on
+        -:   63:  // NAVI_05FB2D55 / NAVI_05FB2E55 (HondaSeatMove.cpp). Seat 0 is the
+        -:   64:  // driver's, 1 the other.
+        -:   65:  struct MoveRequest {
+        -:   66:    bool active = false;
+        -:   67:    int32_t propId = 0;
+        -:   68:    int32_t areaId = 0;
+        -:   69:    int32_t value = 0;
+        -:   70:    bool timedOut = false;
+        -:   71:    // The answer as last seen while the request runs; a change decides it.
+        -:   72:    int32_t accept = -1;
+        -:   73:    int32_t status = -1;
+        -:   74:    int32_t fields[8] = {};
+        -:   75:    uint32_t gen = 0U;
+        -:   76:  };
+        -:   77:  static constexpr int64_t kMoveKeyCycle = 1;
+        -:   78:  static constexpr int64_t kMoveKeyLoss = 2;    // + seat
+        -:   79:  static constexpr int64_t kMoveKeyAnswer = 4;  // + seat
+        -:   80:  static bool isSeatMove(int32_t propId);
+        -:   81:  static bool isSeatMoveInput(int32_t propId);
+        -:   82:  void seatMoveCreated();
+        -:   83:  void seatMoveDestroyed();
+        -:   84:  void seatMoveCycle();
+        -:   85:  void sendMoveFrame(int seat);
+        -:   86:  int seatOf(int32_t areaId) const;
+        -:   87:  void endMove(int seat, bool success);
+        -:   88:  bool seatMoveWrite(const VehiclePropValue &value, StatusCode *result);
+        -:   89:  void seatMoveTimeout(int seat, uint32_t gen);
+        -:   90:  bool takeSeatMoveInput(const VehiclePropValue &value);
+        -:   91:
+        -:   92:  // Taken by set(), the RX thread and the timer thread, before mTxMutex.
+        -:   93:  std::mutex mMoveMutex;
+        -:   94:  MoveRequest mMove[2];
+        -:   95:  int32_t mAnswer[2][2] = {{-1, -1}, {-1, -1}};  // [seat][ACCEPT, STATUS]
+        -:   96:  bool mAnswerReceived[2] = {false, false};
+        -:   97:  bool mAnswerLost[2] = {false, false};
+        -:   98:  uint32_t mAnswerGen[2] = {0U, 0U};
+        -:   99:};
+        -:  100:
+        -:  101:} // namespace modules
+        -:  102:} // namespace oem
+        -:  103:} // namespace honda

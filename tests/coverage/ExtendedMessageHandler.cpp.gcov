@@ -1,0 +1,706 @@
+        -:    0:Source:../default/impl/vhal_v1_0/function/system/ipc/utils/ExtendedMessageHandler.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-ExtendedMessageHandler.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-ExtendedMessageHandler.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+        -:    3: */
+        -:    4:#define LOG_TAG "ExtendedMessageHandler"
+        -:    5:#include <utils/Looper.h>
+        -:    6:#include <thread>
+        -:    7:#include "ExtendedMessageHandler.h"
+        -:    8:#include "Logger.h"
+        -:    9:
+        -:   10:namespace vendor {
+        -:   11:namespace panasonic {
+        -:   12:namespace hardware {
+        -:   13:namespace automotive {
+        -:   14:namespace vehicle_m {
+        -:   15:namespace V1_0 {
+        -:   16:namespace impl {
+        -:   17:namespace ipc {
+        -:   18:
+        -:   19:/**
+        -:   20: * @fn ExtendedMessageHandler::ExtendedMessageHandler(const sp<Looper> looper)
+        -:   21: * @brief  Constructs an ExtendedMessageHandler with a given Looper.
+        -:   22: * @param  looper[in] : Looper object.
+        -:   23: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandlerC2EN7android2spINS8_6LooperEEE called 6 returned 100% blocks executed 67%
+        6:   24:ExtendedMessageHandler::ExtendedMessageHandler(const sp<Looper> looper) :
+        6:   25:    mLooper(looper)
+call    0 returned 6
+call    1 returned 6
+call    2 returned 6
+        -:   26:{
+        6:   27:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        6:   28:}
+call    0 never executed
+call    1 never executed
+        -:   29:
+        -:   30:/**
+        -:   31: * @fn ExtendedMessageHandler::ExtendedMessageHandler()
+        -:   32: * @brief  Constructs an ExtendedMessageHandler with a default Looper.
+        -:   33: */
+        -:   34:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandlerC2Ev called 2 returned 100% blocks executed 73%
+        2:   35:ExtendedMessageHandler::ExtendedMessageHandler()
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+call    3 returned 2
+        -:   36:{
+        2:   37:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   38:
+        2:   39:    mLooper = getLooper();
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:   40:}
+call    0 never executed
+call    1 never executed
+        -:   41:
+        -:   42:/**
+        -:   43: * @fn sp<Looper> ExtendedMessageHandler::getLooper()
+        -:   44: * @brief  Retrieves a Looper object.
+        -:   45: * @return Shared pointer to a Looper object.
+        -:   46: */
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler9getLooperEv called 2 returned 100% blocks executed 75%
+        2:   47:sp<Looper> ExtendedMessageHandler::getLooper() const {
+function _ZZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler9getLooperEvENKUlvE_clEv called 1 returned 100% blocks executed 69%
+        1:   48:    const static sp<Looper> looper = []() {
+        1:   49:        sp<Looper> looper = new Looper(false); // allowNonCallbacks
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+call    4 returned 1
+        -:   50:
+function _ZZZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler9getLooperEvENKUlvE_clEvENKUlvE_clEv called 1 returned 0% blocks executed 100%
+        2:   51:        std::thread{[&](){
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+call    4 never executed
+        -:   52:            while (true) {
+  6900125:   53:                looper->pollAll(-1); // timeout
+call    0 returned 6900125
+        -:   54:            }
+        1:   55:        }}.detach();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   56:
+        1:   57:        return looper;
+        2:   58:    }();
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 never executed
+branch 10 never executed
+call   11 never executed
+        -:   59:
+        2:   60:    return looper;
+        -:   61:}
+        -:   62:
+        -:   63:/**
+        -:   64: * @fn ExtendedMessage ExtendedMessageHandler::obtainMessage()
+        -:   65: * @brief  Creates a new ExtendedMessage.
+        -:   66: * @return New ExtendedMessage.
+        -:   67: */
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler13obtainMessageEv called 1 returned 100% blocks executed 100%
+        1:   68:ExtendedMessage ExtendedMessageHandler::obtainMessage() const
+        -:   69:{
+        1:   70:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 1
+        -:   71:
+        1:   72:    return ExtendedMessage();
+call    0 returned 1
+        -:   73:}
+        -:   74:
+        -:   75:/**
+        -:   76: * @fn ExtendedMessage ExtendedMessageHandler::obtainMessage(const int what)
+        -:   77: * @brief  Creates a new ExtendedMessage with a specific type.
+        -:   78: * @param  what[in] : Message type.
+        -:   79: * @return New ExtendedMessage.
+        -:   80: */
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler13obtainMessageEi called 1 returned 100% blocks executed 100%
+        1:   81:ExtendedMessage ExtendedMessageHandler::obtainMessage(const int what) const
+        -:   82:{
+        1:   83:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 1
+        -:   84:
+        1:   85:    return ExtendedMessage(what);
+call    0 returned 1
+        -:   86:}
+        -:   87:
+        -:   88:/**
+        -:   89: * @fn ExtendedMessage ExtendedMessageHandler::obtainMessage(const int what, const int arg1, const int arg2)
+        -:   90: * @brief  Creates a new ExtendedMessage with specific type and arguments.
+        -:   91: * @param  what[in] : Message type.
+        -:   92: * @param  arg1[in] : First argument.
+        -:   93: * @param  arg2[in] : Second argument.
+        -:   94: * @return New ExtendedMessage.
+        -:   95: */
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler13obtainMessageEiii called 1 returned 100% blocks executed 100%
+        1:   96:ExtendedMessage ExtendedMessageHandler::obtainMessage(const int what, const int arg1, const int arg2) const
+        -:   97:{
+        1:   98:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 1
+        -:   99:
+        1:  100:    return ExtendedMessage(what, arg1, arg2);
+call    0 returned 1
+        -:  101:}
+        -:  102:
+        -:  103:/**
+        -:  104: * @fn void ExtendedMessageHandler::sendMessage(const ExtendedMessage& message)
+        -:  105: * @brief  Sends an ExtendedMessage.
+        -:  106: * @param  message[in] : Message to be sent.
+        -:  107: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler11sendMessageERKNS6_15ExtendedMessageE called 32773 returned 100% blocks executed 100%
+    32773:  108:void ExtendedMessageHandler::sendMessage(const ExtendedMessage& message)
+        -:  109:{
+    32773:  110:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 32773
+        -:  111:
+    32773:  112:    sendMessageDelayed(message, -1 /*uptimeDelay*/);
+call    0 returned 32773
+    32773:  113:}
+        -:  114:
+        -:  115:/**
+        -:  116: * @fn void ExtendedMessageHandler::sendEmptyMessage(const int what)
+        -:  117: * @brief  Sends an empty ExtendedMessage with a specific type.
+        -:  118: * @param  what[in] : Message type.
+        -:  119: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler16sendEmptyMessageEi called 32771 returned 100% blocks executed 75%
+    32771:  120:void ExtendedMessageHandler::sendEmptyMessage(const int what)
+        -:  121:{
+    32771:  122:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 32771
+        -:  123:
+    32771:  124:    sendMessage(ExtendedMessage(what));
+call    0 returned 32771
+call    1 returned 32771
+branch  2 taken 32771 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 32771
+call    5 never executed
+    32771:  125:}
+        -:  126:
+        -:  127:/**
+        -:  128: * @fn void ExtendedMessageHandler::sendMessageDelayed(const ExtendedMessage& message, const nsecs_t uptimeDelay)
+        -:  129: * @brief  Sends an ExtendedMessage after a specific delay.
+        -:  130: * @param  message[in] : Message to be sent.
+        -:  131: * @param  uptimeDelay[in] : Delay in nanoseconds.
+        -:  132: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler18sendMessageDelayedERKNS6_15ExtendedMessageEl called 32774 returned 100% blocks executed 80%
+    32774:  133:void ExtendedMessageHandler::sendMessageDelayed(const ExtendedMessage& message, const nsecs_t uptimeDelay)
+        -:  134:{
+    32774:  135:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 32774
+        -:  136:
+        -:  137:    {
+    32774:  138:        const std::unique_lock<std::mutex> lock(mMessageStoreLock);
+call    0 returned 32774
+branch  1 taken 32774 (fallthrough)
+branch  2 taken 0 (throw)
+    32774:  139:        const uint32_t messageId_bottom = static_cast<uint32_t>(message.getWhat()) & 0x0000FFFFU;
+call    0 returned 32774
+    32774:  140:        const uint16_t messageStoreId = static_cast<uint16_t>(messageId_bottom);
+    32774:  141:        const uint32_t messageId_top = static_cast<uint32_t>(mLatestMessageNo) << 16U;
+    32774:  142:        const int32_t messageId = static_cast<int32_t>(messageId_top) + static_cast<int32_t>(messageId_bottom);
+        -:  143:        const ExtendedMessageEnvelope messageEnvelope = ExtendedMessageEnvelope(
+        -:  144:                                                        message,
+    32774:  145:                                                        static_cast<int32_t>(messageId));
+call    0 returned 32774
+branch  1 taken 32774 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  146:
+    32774:  147:        mMessageStoreMap[static_cast<int16_t>(messageStoreId)][messageId] = messageEnvelope;
+call    0 returned 32774
+branch  1 taken 32774 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 32774
+branch  4 taken 32774 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 32774
+branch  7 taken 32774 (fallthrough)
+branch  8 taken 0 (throw)
+    32774:  148:        mLatestMessageNo++;
+    32774:  149:        if (mLatestMessageNo > 0x7FFFU) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 32773
+        1:  150:            mLatestMessageNo = 0U;
+        -:  151:        }
+        -:  152:
+    32774:  153:        APLOGD("Sending message...");
+call    0 returned 32774
+    32774:  154:        APLOGD(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+call    0 returned 32774
+    32774:  155:        APLOGD("message id: %d(0x%x)", messageEnvelope.getId(), messageEnvelope.getId());
+call    0 returned 32774
+call    1 returned 32774
+call    2 returned 32774
+branch  3 taken 32774 (fallthrough)
+branch  4 taken 0 (throw)
+    32774:  156:        APLOGD("message.getWhat(): %s(%d)", getMessageString(message.getWhat()).c_str(), message.getWhat());
+call    0 returned 32774
+call    1 returned 32774
+call    2 returned 32774
+branch  3 taken 32774 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 32774
+call    6 returned 32774
+branch  7 taken 32774 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 32774
+call   10 never executed
+    32774:  157:        APLOGD("message.getArg1(): %d", message.getArg1());
+call    0 returned 32774
+call    1 returned 32774
+branch  2 taken 32774 (fallthrough)
+branch  3 taken 0 (throw)
+    32774:  158:        APLOGD("message.getArg2(): %d", message.getArg2());
+call    0 returned 32774
+call    1 returned 32774
+branch  2 taken 32774 (fallthrough)
+branch  3 taken 0 (throw)
+    32774:  159:        APLOGD("message.getStringArg1(): %s", message.getStringArg1().c_str());
+call    0 returned 32774
+branch  1 taken 32774 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 32774
+call    4 returned 32774
+branch  5 taken 32774 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 32774
+call    8 never executed
+    32774:  160:        APLOGD("delay: %ld", static_cast<unsigned long>(uptimeDelay));
+call    0 returned 32774
+branch  1 taken 32774 (fallthrough)
+branch  2 taken 0 (throw)
+    32774:  161:        APLOGD("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+call    0 returned 32774
+        -:  162:
+    32774:  163:        const Message _message = Message(static_cast<int32_t>(messageId));
+call    0 returned 32774
+    32774:  164:        if (uptimeDelay > 0) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 32773
+        1:  165:            mLooper->sendMessageDelayed(uptimeDelay, this, _message);
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+        -:  166:        } else {
+    32773:  167:            mLooper->sendMessage(this, _message);
+call    0 returned 32773
+call    1 returned 32773
+call    2 returned 32773
+        -:  168:        }
+    32774:  169:    }
+call    0 returned 32774
+call    1 returned 32774
+call    2 never executed
+call    3 never executed
+        -:  170:
+    32774:  171:    APLOGD("[%s](%d) EXIT", __func__, __LINE__);
+call    0 returned 32774
+    32774:  172:}
+        -:  173:
+        -:  174:/**
+        -:  175: * @fn void ExtendedMessageHandler::removeMessages(const int what)
+        -:  176: * @brief  Removes all messages of a specific type.
+        -:  177: * @param  what[in] : Message type to be removed.
+        -:  178: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler14removeMessagesEi called 5 returned 100% blocks executed 77%
+        5:  179:void ExtendedMessageHandler::removeMessages(const int what)
+        -:  180:{
+        5:  181:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 5
+        -:  182:
+        -:  183:    {
+        5:  184:        const std::unique_lock<std::mutex> lock(mMessageStoreLock);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  185:
+        5:  186:        const unsigned int messageStoreId_unsigned = static_cast<unsigned int>(what) & 0x0000FFFFU;
+        5:  187:        const short messageStoreId = static_cast<short>(messageStoreId_unsigned);
+        -:  188:
+        5:  189:        APLOGD("[%s](%d) target message store has %lu contents. ", __func__, __LINE__, static_cast<unsigned long>(mMessageStoreMap[messageStoreId].size()));
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 5
+call    4 returned 5
+branch  5 taken 5 (fallthrough)
+branch  6 taken 0 (throw)
+        -:  190:
+        5:  191:        mMessageStoreMap[messageStoreId].clear();
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 5
+        -:  192:
+        -:  193:        // チェック
+        5:  194:        if (mMessageStoreMap[messageStoreId].empty()) {
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 5
+branch  4 taken 5 (fallthrough)
+branch  5 taken 0
+        5:  195:            APLOGD("[%s](%d) target message store is empty. (OK)", __func__, __LINE__);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  196:        } else {
+    #####:  197:            APLOGE("[%s](%d) target message store still has %lu contents. (NG)", __func__, __LINE__, static_cast<unsigned long>(mMessageStoreMap[messageStoreId].size()));
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+        -:  198:        }
+        -:  199:
+        5:  200:        mLooper->removeMessages(this, what);
+call    0 returned 5
+call    1 returned 5
+call    2 returned 5
+        5:  201:    }
+call    0 returned 5
+call    1 never executed
+        5:  202:}
+        -:  203:
+        -:  204:/**
+        -:  205: * @fn bool ExtendedMessageHandler::hasMessages(const int what)
+        -:  206: * @brief  Checks if there are any messages of a specific type.
+        -:  207: * @param  what[in] : Message type to check.
+        -:  208: * @return True if there are any messages of the specified type, false otherwise.
+        -:  209: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler11hasMessagesEi called 10 returned 100% blocks executed 80%
+       10:  210:bool ExtendedMessageHandler::hasMessages(const int what)
+        -:  211:{
+       10:  212:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 10
+        -:  213:
+        -:  214:    {
+       10:  215:        const std::unique_lock<std::mutex> lock(mMessageStoreLock);
+call    0 returned 10
+branch  1 taken 10 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  216:
+       20:  217:        return hasMessagesLocked(what);
+call    0 returned 10
+branch  1 taken 10 (fallthrough)
+branch  2 taken 0 (throw)
+       10:  218:    }
+call    0 returned 10
+call    1 never executed
+        -:  219:}
+        -:  220:
+        -:  221:/**
+        -:  222: * @fn bool ExtendedMessageHandler::hasMessagesLocked(const int what)
+        -:  223: * @brief  Checks if there are any messages of a specific type (thread-safe).
+        -:  224: * @param  what[in] : Message type to check.
+        -:  225: * @return True if there are any messages of the specified type, false otherwise.
+        -:  226: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler17hasMessagesLockedEi called 15 returned 100% blocks executed 100%
+       15:  227:bool ExtendedMessageHandler::hasMessagesLocked(const int what)
+        -:  228:{
+       15:  229:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 15
+branch  1 taken 15 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  230:
+       15:  231:    const short messageStoreId = static_cast<short>(what);
+       15:  232:    if (mMessageStoreMap[messageStoreId].empty()) {
+call    0 returned 15
+branch  1 taken 15 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 15
+branch  4 taken 6 (fallthrough)
+branch  5 taken 9
+        6:  233:        APLOGD("target message store is empty.");
+call    0 returned 6
+        6:  234:        return false;
+        -:  235:    } else {
+        9:  236:        APLOGD("target message store has %lu contents.", static_cast<unsigned long>(mMessageStoreMap[messageStoreId].size()));
+call    0 returned 9
+branch  1 taken 9 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 9
+call    4 returned 9
+branch  5 taken 9 (fallthrough)
+branch  6 taken 0 (throw)
+        9:  237:        return true;
+        -:  238:    }
+        -:  239:}
+        -:  240:
+        -:  241:/**
+        -:  242: * @fn void ExtendedMessageHandler::handleMessage(const Message& _message)
+        -:  243: * @brief  Handles a received message.
+        -:  244: * @param  _message[in] : Message to be handled.
+        -:  245: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler13handleMessageERKN7android7MessageE called 5 returned 100% blocks executed 79%
+        5:  246:void ExtendedMessageHandler::handleMessage(const Message& _message) {
+        5:  247:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  248:
+        5:  249:    APLOGD("message.what: %d(%x)", _message.what, _message.what);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  250:
+        5:  251:    ExtendedMessage message;
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  252:    ExtendedMessageEnvelope messageEnvelope;
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  253:    {
+        5:  254:        const std::unique_lock<std::mutex> lock(mMessageStoreLock);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  255:
+        5:  256:        const unsigned int messageStoreId_unsigned = static_cast<unsigned int>(_message.what) & 0x0000FFFFU;
+        5:  257:        const short messageStoreId = static_cast<short>(messageStoreId_unsigned);
+        5:  258:        if (!hasMessagesLocked(static_cast<int32_t>(messageStoreId))) {
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 2 (fallthrough)
+branch  4 taken 3
+        2:  259:            APLOGE("[%s](%d) message store is empty!", __func__, __LINE__);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  260:            return;
+        -:  261:        }
+        3:  262:        APLOGD("message store id: %d", messageStoreId);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  263:
+        3:  264:        APLOGD("message store size(before): %lu", static_cast<unsigned long>(mMessageStoreMap[messageStoreId].size()));
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 3
+call    4 returned 3
+branch  5 taken 3 (fallthrough)
+branch  6 taken 0 (throw)
+        3:  265:        if (mMessageStoreMap[messageStoreId].find(_message.what) == mMessageStoreMap[messageStoreId].end()) {
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 3
+call    4 returned 3
+branch  5 taken 3 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 3
+branch  8 taken 3 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 3
+branch 11 taken 1 (fallthrough)
+branch 12 taken 2
+        -:  266:            // Mapに該当するキー無し
+        -:  267:            //   removeMessage()後に起こることがある。Looper側のMessageの削除が間に合っていない？)
+        1:  268:            APLOGE("[%s](%d) no message in message store!", __func__, __LINE__);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  269:            return;
+        -:  270:        } else {
+        2:  271:            messageEnvelope = mMessageStoreMap[messageStoreId][_message.what];
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 2
+branch  7 taken 2 (fallthrough)
+branch  8 taken 0 (throw)
+        2:  272:            mMessageStoreMap[messageStoreId].erase(_message.what);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0 (throw)
+        2:  273:            if (messageEnvelope.getId() != _message.what) {
+call    0 returned 2
+branch  1 taken 0 (fallthrough)
+branch  2 taken 2
+        -:  274:                // Mapに該当するキーは見つかったが、メッセージIDが異なるケース
+        -:  275:                //   異常系。通常は起こりえない
+    #####:  276:                APLOGE("[%s](%d) message id invalid!", __func__, __LINE__);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  277:                return;
+        -:  278:            }
+        -:  279:        }
+        2:  280:        APLOGD("message store size(after) : %lu", static_cast<unsigned long>(mMessageStoreMap[messageStoreId].size()));
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+call    4 returned 2
+branch  5 taken 2 (fallthrough)
+branch  6 taken 0 (throw)
+        -:  281:
+        2:  282:        message = messageEnvelope.getMessage();
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 2
+call    7 never executed
+        5:  283:    }
+call    0 returned 5
+branch  1 taken 2 (fallthrough)
+branch  2 taken 3
+call    3 never executed
+        -:  284:
+        2:  285:    APLOGD("Received message...");
+call    0 returned 2
+        2:  286:    APLOGD(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>");
+call    0 returned 2
+        2:  287:    APLOGD("message id:   %d(0x%x)", messageEnvelope.getId(), messageEnvelope.getId());
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0 (throw)
+        2:  288:    APLOGD("message.getWhat(): %s(%d)", getMessageString(message.getWhat()).c_str(), message.getWhat());
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 2
+call    6 returned 2
+branch  7 taken 2 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 2
+call   10 never executed
+        2:  289:    APLOGD("message.getArg1(): %d", message.getArg1());
+call    0 returned 2
+call    1 returned 2
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0 (throw)
+        2:  290:    APLOGD("message.getArg2(): %d", message.getArg2());
+call    0 returned 2
+call    1 returned 2
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0 (throw)
+        2:  291:    APLOGD("message.getStringArg1(): %s", message.getStringArg1().c_str());
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+call    4 returned 2
+branch  5 taken 2 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 2
+call    8 never executed
+        2:  292:    APLOGD("<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<");
+call    0 returned 2
+        -:  293:
+        2:  294:    handleMessage(message);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  295:
+        2:  296:    APLOGD("[%s](%d) EXIT", __func__, __LINE__);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  297:}
+call    0 returned 5
+branch  1 taken 2 (fallthrough)
+branch  2 taken 3
+call    3 returned 5
+branch  4 taken 2 (fallthrough)
+branch  5 taken 3
+call    6 never executed
+call    7 never executed
+        -:  298:
+        -:  299:/**
+        -:  300: * @fn void ExtendedMessageHandler::handleMessage(const ExtendedMessage& message)
+        -:  301: * @brief  Handles a received extended message.
+        -:  302: * @param  message[in] : Extended message to be handled.
+        -:  303: */
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler13handleMessageERKNS6_15ExtendedMessageE called 1 returned 100% blocks executed 100%
+        1:  304:void ExtendedMessageHandler::handleMessage(const ExtendedMessage& message) {
+        1:  305:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 1
+        -:  306:
+        -:  307:    // Should implemented by sub class
+        1:  308:    (void)message.getWhat();
+call    0 returned 1
+        -:  309:
+        1:  310:    APLOGD("[%s](%d) EXIT", __func__, __LINE__);
+call    0 returned 1
+        1:  311:}
+        -:  312:
+        -:  313:/**
+        -:  314: * @fn string ExtendedMessageHandler::getMessageString(const int messageId)
+        -:  315: * @brief  Retrieves the string representation of a message.
+        -:  316: * @param  messageId[in] : ID of the message.
+        -:  317: * @return String representation of the message.
+        -:  318: */
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc22ExtendedMessageHandler16getMessageStringB5cxx11Ei called 32777 returned 100% blocks executed 67%
+    32777:  319:string ExtendedMessageHandler::getMessageString(const int messageId) const {
+    32777:  320:    APLOGD("[%s](%d) ENTER", __func__, __LINE__);
+call    0 returned 32777
+        -:  321:
+        -:  322:    // Should implemented on sub class
+        -:  323:    (void)messageId;
+    32777:  324:    const string ret = "Unknown";
+call    0 returned 32777
+call    1 returned 32777
+branch  2 taken 32777 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+        -:  325:
+    32777:  326:    APLOGD("[%s](%d) EXIT", __func__, __LINE__);
+call    0 returned 32777
+branch  1 taken 32777 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  327:
+    32777:  328:    return ret;
+    =====:  329:}
+call    0 never executed
+        -:  330:
+        -:  331:}  // namespace ipc
+        -:  332:}  // namespace impl
+        -:  333:}  // namespace V1_0
+        -:  334:}  // namespace vehicle
+        -:  335:}  // namespace automotive
+        -:  336:}  // namespace hardware
+        -:  337:}  // namespace panasonic
+        -:  338:}  // namespace vendor

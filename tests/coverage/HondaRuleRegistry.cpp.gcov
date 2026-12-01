@@ -1,0 +1,106 @@
+        -:    0:Source:../honda_modules/src/HondaRuleRegistry.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaRuleRegistry.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaRuleRegistry.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaRuleRegistry.cpp — R02–R13 edge-rule kill switches.
+        -:    5: *
+        -:    6: * Lookup order (first hit wins):
+        -:    7: *   1. Android system property  persist.vendor.honda.vhal.rule.<ID>.enabled
+        -:    8: *      (target builds only — __ANDROID__)
+        -:    9: *   2. Environment variable     HONDA_VHAL_RULE_<ID>_ENABLED
+        -:   10: *      (host builds and unit tests)
+        -:   11: *   3. Default: enabled — a rule must be explicitly switched off.
+        -:   12: *
+        -:   13: * Values 0 / false / off / no (any case) disable the rule; anything
+        -:   14: * else, including an empty value, leaves it enabled.
+        -:   15: */
+        -:   16:#include <honda/oem/modules/HondaRuleRegistry.h>
+        -:   17:
+        -:   18:#include <cstdlib>
+        -:   19:#include <cstring>
+        -:   20:#include <string>
+        -:   21:
+        -:   22:#if defined(__ANDROID__)
+        -:   23:#include <sys/system_properties.h>
+        -:   24:#endif
+        -:   25:
+        -:   26:namespace honda {
+        -:   27:namespace oem {
+        -:   28:namespace modules {
+        -:   29:
+        -:   30:namespace {
+        -:   31:
+function _ZN5honda3oem7modules12_GLOBAL__N_18isFalseyEPKc called 18 returned 100% blocks executed 100%
+       18:   32:bool isFalsey(const char* v) {
+       16:   33:    return std::strcmp(v, "0") == 0 || std::strcmp(v, "false") == 0 ||
+branch  0 taken 15 (fallthrough)
+branch  1 taken 1
+       15:   34:           std::strcmp(v, "FALSE") == 0 || std::strcmp(v, "off") == 0 ||
+branch  0 taken 14 (fallthrough)
+branch  1 taken 1
+branch  2 taken 13 (fallthrough)
+branch  3 taken 1
+       45:   35:           std::strcmp(v, "OFF") == 0 || std::strcmp(v, "no") == 0 ||
+branch  0 taken 16 (fallthrough)
+branch  1 taken 2
+branch  2 taken 12 (fallthrough)
+branch  3 taken 1
+branch  4 taken 11 (fallthrough)
+branch  5 taken 1
+       29:   36:           std::strcmp(v, "NO") == 0;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 10
+        -:   37:}
+        -:   38:
+        -:   39:}  // namespace
+        -:   40:
+function _ZN5honda3oem7modules17HondaRuleRegistry8instanceEv called 145 returned 100% blocks executed 100%
+      145:   41:HondaRuleRegistry& HondaRuleRegistry::instance() {
+        -:   42:    static HondaRuleRegistry sInstance;
+      145:   43:    return sInstance;
+        -:   44:}
+        -:   45:
+function _ZNK5honda3oem7modules17HondaRuleRegistry13isRuleEnabledEPKc called 161 returned 100% blocks executed 75%
+      161:   46:bool HondaRuleRegistry::isRuleEnabled(const char* ruleId) const {
+        -:   47:#if defined(__ANDROID__)
+        -:   48:    std::string sysprop = "persist.vendor.honda.vhal.rule.";
+        -:   49:    sysprop += ruleId;
+        -:   50:    sysprop += ".enabled";
+        -:   51:    char value[PROP_VALUE_MAX] = {};
+        -:   52:    if (__system_property_get(sysprop.c_str(), value) > 0) {
+        -:   53:        return !isFalsey(value);
+        -:   54:    }
+        -:   55:#endif
+      161:   56:    std::string key = "HONDA_VHAL_RULE_";
+call    0 returned 161
+call    1 returned 161
+branch  2 taken 161 (fallthrough)
+branch  3 taken 0 (throw)
+      161:   57:    key += ruleId;
+call    0 returned 161
+branch  1 taken 161 (fallthrough)
+branch  2 taken 0 (throw)
+      161:   58:    key += "_ENABLED";
+call    0 returned 161
+branch  1 taken 161 (fallthrough)
+branch  2 taken 0 (throw)
+      161:   59:    const char* v = std::getenv(key.c_str());
+call    0 returned 161
+call    1 returned 161
+      161:   60:    if (v == nullptr) {
+branch  0 taken 143 (fallthrough)
+branch  1 taken 18
+      143:   61:        return true;  // default: every rule active
+        -:   62:    }
+       18:   63:    return !isFalsey(v);
+call    0 returned 18
+      161:   64:}
+call    0 returned 161
+call    1 never executed
+        -:   65:
+        -:   66:}  // namespace modules
+        -:   67:}  // namespace oem
+        -:   68:}  // namespace honda

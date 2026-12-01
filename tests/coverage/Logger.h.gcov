@@ -1,0 +1,783 @@
+        -:    0:Source:../default/impl/vhal_v1_0/function/system/ipc/utils/Logger.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-ExtendedMessageHandler.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-ExtendedMessageHandler.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+        -:    3: */
+        -:    4:#ifndef vendor_panasonic_hardware_automotive_vehicle_V1_0_impl_ipc_utils_Logger_H_
+        -:    5:#define vendor_panasonic_hardware_automotive_vehicle_V1_0_impl_ipc_utils_Logger_H_
+        -:    6:
+        -:    7:#include <cstring>
+        -:    8:#include <cstdio>
+        -:    9:#include <string>
+        -:   10:#include <stdio.h>
+        -:   11:#include <stdarg.h>
+        -:   12:
+        -:   13:namespace vendor {
+        -:   14:namespace panasonic {
+        -:   15:namespace hardware {
+        -:   16:namespace automotive {
+        -:   17:namespace vehicle_m {
+        -:   18:namespace V1_0 {
+        -:   19:namespace impl {
+        -:   20:namespace ipc {
+        -:   21:
+        -:   22:// log output target (bit assign)
+        -:   23:constexpr u_int8_t TARGET_LOGCAT_MAIN    = 0x01U;
+        -:   24:constexpr u_int8_t TARGET_PANALOG        = 0x02U;
+        -:   25:constexpr u_int8_t TARGET_SYSTEM_HISTORY = 0x04U;
+        -:   26:
+        -:   27:// ----------------------------------------------------------
+        -:   28:// global functions
+        -:   29:// ----------------------------------------------------------
+        -:   30:void setIpcDebugEnable(const bool debug);
+        -:   31:bool isIpcDebugEnable(void);
+        -:   32:void ipcWriteLogV(const u_int8_t target, const char* const msg);
+        -:   33:void ipcWriteLogD(const u_int8_t target, const char* const msg);
+        -:   34:void ipcWriteLogI(const u_int8_t target, const char* const msg);
+        -:   35:void ipcWriteLogW(const u_int8_t target, const char* const msg);
+        -:   36:void ipcWriteLogE(const u_int8_t target, const char* const msg);
+        -:   37:void ipcWriteLogC(const u_int8_t target, const char* const msg);
+        -:   38:
+        -:   39:// ----------------------------------------------------------
+        -:   40:// template functions
+        -:   41:// ----------------------------------------------------------
+        -:   42:// Buffer size for print a log line.
+        -:   43:// Note: following to same define of liblog (/system/logging/liblog/logger_write.cpp)
+        -:   44:inline u_int16_t LOG_BUF_SIZE = 1024U;
+        -:   45:
+        -:   46:// Log Header
+        -:   47:// Note: internal linkage for different value per cpp files
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL12getLogHeaderEv called 3 returned 100% blocks executed 75%
+        3:   48:static inline const std::string getLogHeader() {
+        -:   49:#ifdef LOG_TAG
+        3:   50:    return std::string("<" LOG_TAG ">");
+call    0 returned 3
+call    1 returned 3
+branch  2 taken 3 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 3
+call    5 never executed
+        -:   51:#else   // LOG_TAG
+        -:   52:    return std::string("");
+        -:   53:#endif  // LOG_TAG
+        -:   54:}
+        -:   55:
+        -:   56:// Sequence Log Header
+        -:   57:constexpr char SEQUENCE_LOG_HEADER[] = "<SEQ> ";
+        -:   58:
+        -:   59:// ----------------------------------------------------------
+        -:   60:// common log template
+        -:   61:// ----------------------------------------------------------
+        -:   62:template <typename... Args>
+       3*:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+       3*:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+       6*:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+       3*:   68:    buffer = logHeader;
+        -:   69:
+       3*:   70:    if (format == nullptr) {
+    #####:   71:        safe_format = "";
+       3*:   72:    } else if (format[0] == '\0') {
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+       3*:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+       3*:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+       3*:   85:    buffer += std::string(temp_buffer);
+       6*:   86:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJsEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJsEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_ called 0 returned 0% blocks executed 0%
+    #####:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+    #####:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+    #####:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+    #####:   68:    buffer = logHeader;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   69:
+    #####:   70:    if (format == nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:   71:        safe_format = "";
+    #####:   72:    } else if (format[0] == '\0') {
+branch  0 never executed
+branch  1 never executed
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+    #####:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+    #####:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+    #####:   85:    buffer += std::string(temp_buffer);
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+call    7 never executed
+call    8 never executed
+call    9 never executed
+call   10 never executed
+    #####:   86:}
+call    0 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJPKcimEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESF_S9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJPKcimEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESF_S9_DpKT_ called 0 returned 0% blocks executed 0%
+    #####:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+    #####:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+    #####:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+    #####:   68:    buffer = logHeader;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   69:
+    #####:   70:    if (format == nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:   71:        safe_format = "";
+    #####:   72:    } else if (format[0] == '\0') {
+branch  0 never executed
+branch  1 never executed
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+    #####:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+    #####:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+    #####:   85:    buffer += std::string(temp_buffer);
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+call    7 never executed
+call    8 never executed
+call    9 never executed
+call   10 never executed
+    #####:   86:}
+call    0 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJmEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJmEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_ called 0 returned 0% blocks executed 0%
+    #####:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+    #####:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+    #####:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+    #####:   68:    buffer = logHeader;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   69:
+    #####:   70:    if (format == nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:   71:        safe_format = "";
+    #####:   72:    } else if (format[0] == '\0') {
+branch  0 never executed
+branch  1 never executed
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+    #####:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+    #####:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+    #####:   85:    buffer += std::string(temp_buffer);
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+call    7 never executed
+call    8 never executed
+call    9 never executed
+call   10 never executed
+    #####:   86:}
+call    0 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJPKcEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESF_S9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJPKcEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESF_S9_DpKT_ called 0 returned 0% blocks executed 0%
+    #####:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+    #####:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+    #####:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+    #####:   68:    buffer = logHeader;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   69:
+    #####:   70:    if (format == nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:   71:        safe_format = "";
+    #####:   72:    } else if (format[0] == '\0') {
+branch  0 never executed
+branch  1 never executed
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+    #####:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+    #####:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+    #####:   85:    buffer += std::string(temp_buffer);
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+call    7 never executed
+call    8 never executed
+call    9 never executed
+call   10 never executed
+    #####:   86:}
+call    0 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJiEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJiEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_ called 0 returned 0% blocks executed 0%
+    #####:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+    #####:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+    #####:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+    #####:   68:    buffer = logHeader;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   69:
+    #####:   70:    if (format == nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:   71:        safe_format = "";
+    #####:   72:    } else if (format[0] == '\0') {
+branch  0 never executed
+branch  1 never executed
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+    #####:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+    #####:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+    #####:   85:    buffer += std::string(temp_buffer);
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+call    7 never executed
+call    8 never executed
+call    9 never executed
+call   10 never executed
+    #####:   86:}
+call    0 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJiiEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJiiEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESD_PKcDpKT_ called 0 returned 0% blocks executed 0%
+    #####:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+    #####:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+    #####:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+    #####:   68:    buffer = logHeader;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   69:
+    #####:   70:    if (format == nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:   71:        safe_format = "";
+    #####:   72:    } else if (format[0] == '\0') {
+branch  0 never executed
+branch  1 never executed
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+    #####:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+    #####:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+    #####:   85:    buffer += std::string(temp_buffer);
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+call    7 never executed
+call    8 never executed
+call    9 never executed
+call   10 never executed
+    #####:   86:}
+call    0 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJPKciEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESF_S9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL18snprintfWithHeaderIJPKciEEEvRNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESF_S9_DpKT_ called 3 returned 100% blocks executed 60%
+        3:   63:static inline void snprintfWithHeader(std::string& buffer, const std::string logHeader, const char* const format, const Args... args) {
+        3:   64:    char temp_buffer[LOG_BUF_SIZE];
+        -:   65:    const char* safe_format;
+        -:   66:    size_t availableWriteSize;
+        6:   67:    availableWriteSize = sizeof(temp_buffer) - logHeader.length();
+        3:   68:    buffer = logHeader;
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   69:
+        3:   70:    if (format == nullptr) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 3
+    #####:   71:        safe_format = "";
+        3:   72:    } else if (format[0] == '\0') {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 3
+    #####:   73:        safe_format = "";
+        -:   74:    } else {
+        3:   75:        safe_format = format;
+        -:   76:    }
+        -:   77:
+        -:   78:    if constexpr (sizeof...(Args) > 0U) {
+        3:   79:        (void)snprintf(&(temp_buffer[0]), availableWriteSize, safe_format, args...);
+        -:   80:    } else {
+        -:   81:        // 引数がない場合は単純にコピー
+        -:   82:        (void)strlcpy(&(temp_buffer[0]), safe_format, availableWriteSize);
+        -:   83:    }
+        -:   84:
+        3:   85:    buffer += std::string(temp_buffer);
+call    0 returned 3
+call    1 returned 3
+branch  2 taken 3 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 3
+branch  5 taken 3 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 3
+call    8 returned 3
+call    9 never executed
+call   10 never executed
+        6:   86:}
+call    0 returned 3
+------------------
+        -:   87:
+        -:   88:// ----------------------------------------------------------
+        -:   89:// log template for logcat and panalog
+        -:   90:// ----------------------------------------------------------
+        -:   91:template<typename... Args>
+        -:   92:static inline void APLOGV(const char* const format, const Args... args) {
+        -:   93:    if (isIpcDebugEnable()) {
+        -:   94:        std::string buffer;
+        -:   95:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+        -:   96:        ipcWriteLogV((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:   97:    }
+        -:   98:}
+        -:   99:
+        -:  100:template<typename... Args>
+   393382:  101:static inline void APLOGD(const char* const format, const Args... args) {
+   393382:  102:    if (isIpcDebugEnable()) {
+    #####:  103:        std::string buffer;
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+    #####:  106:    }
+   393382:  107:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJsEEEvPKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJsEEEvPKcDpKT_ called 3 returned 100% blocks executed 24%
+        3:  101:static inline void APLOGD(const char* const format, const Args... args) {
+        3:  102:    if (isIpcDebugEnable()) {
+call    0 returned 3
+branch  1 taken 0 (fallthrough)
+branch  2 taken 3
+    #####:  103:        std::string buffer;
+call    0 never executed
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  106:    }
+call    0 never executed
+call    1 never executed
+        3:  107:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJPKcimEEEvS9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJPKcimEEEvS9_DpKT_ called 5 returned 100% blocks executed 24%
+        5:  101:static inline void APLOGD(const char* const format, const Args... args) {
+        5:  102:    if (isIpcDebugEnable()) {
+call    0 returned 5
+branch  1 taken 0 (fallthrough)
+branch  2 taken 5
+    #####:  103:        std::string buffer;
+call    0 never executed
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  106:    }
+call    0 never executed
+call    1 never executed
+        5:  107:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJmEEEvPKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJmEEEvPKcDpKT_ called 32788 returned 100% blocks executed 24%
+    32788:  101:static inline void APLOGD(const char* const format, const Args... args) {
+    32788:  102:    if (isIpcDebugEnable()) {
+call    0 returned 32788
+branch  1 taken 0 (fallthrough)
+branch  2 taken 32788
+    #####:  103:        std::string buffer;
+call    0 never executed
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  106:    }
+call    0 never executed
+call    1 never executed
+    32788:  107:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJPKcEEEvS9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJPKcEEEvS9_DpKT_ called 32776 returned 100% blocks executed 24%
+    32776:  101:static inline void APLOGD(const char* const format, const Args... args) {
+    32776:  102:    if (isIpcDebugEnable()) {
+call    0 returned 32776
+branch  1 taken 0 (fallthrough)
+branch  2 taken 32776
+    #####:  103:        std::string buffer;
+call    0 never executed
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  106:    }
+call    0 never executed
+call    1 never executed
+    32776:  107:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJiEEEvPKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJiEEEvPKcDpKT_ called 65552 returned 100% blocks executed 24%
+    65552:  101:static inline void APLOGD(const char* const format, const Args... args) {
+    65552:  102:    if (isIpcDebugEnable()) {
+call    0 returned 65552
+branch  1 taken 0 (fallthrough)
+branch  2 taken 65552
+    #####:  103:        std::string buffer;
+call    0 never executed
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  106:    }
+call    0 never executed
+call    1 never executed
+    65552:  107:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJiiEEEvPKcDpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJiiEEEvPKcDpKT_ called 32781 returned 100% blocks executed 24%
+    32781:  101:static inline void APLOGD(const char* const format, const Args... args) {
+    32781:  102:    if (isIpcDebugEnable()) {
+call    0 returned 32781
+branch  1 taken 0 (fallthrough)
+branch  2 taken 32781
+    #####:  103:        std::string buffer;
+call    0 never executed
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  106:    }
+call    0 never executed
+call    1 never executed
+    32781:  107:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJPKciEEEvS9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGDIJPKciEEEvS9_DpKT_ called 229477 returned 100% blocks executed 24%
+   229477:  101:static inline void APLOGD(const char* const format, const Args... args) {
+   229477:  102:    if (isIpcDebugEnable()) {
+call    0 returned 229477
+branch  1 taken 0 (fallthrough)
+branch  2 taken 229477
+    #####:  103:        std::string buffer;
+call    0 never executed
+    #####:  104:        snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  105:        ipcWriteLogD((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  106:    }
+call    0 never executed
+call    1 never executed
+   229477:  107:}
+------------------
+        -:  108:
+        -:  109:template<typename... Args>
+        -:  110:static inline void APLOGI(const char* const format, const Args... args) {
+        -:  111:    std::string buffer;
+        -:  112:    snprintfWithHeader(buffer, getLogHeader(), format, args...);
+        -:  113:    ipcWriteLogI((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:  114:}
+        -:  115:
+        -:  116:template<typename... Args>
+        -:  117:static inline void APLOGW(const char* const format, const Args... args) {
+        -:  118:    std::string buffer;
+        -:  119:    snprintfWithHeader(buffer, getLogHeader(), format, args...);
+        -:  120:    ipcWriteLogW((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:  121:}
+        -:  122:
+        -:  123:template<typename... Args>
+       3*:  124:static inline void APLOGE(const char* const format, const Args... args) {
+       3*:  125:    std::string buffer;
+       3*:  126:    snprintfWithHeader(buffer, getLogHeader(), format, args...);
+       3*:  127:    ipcWriteLogE((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+       3*:  128:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGEIJPKciEEEvS9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGEIJPKciEEEvS9_DpKT_ called 3 returned 100% blocks executed 64%
+        3:  124:static inline void APLOGE(const char* const format, const Args... args) {
+        3:  125:    std::string buffer;
+call    0 returned 3
+        3:  126:    snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 3
+branch  4 taken 3 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 3
+call    7 never executed
+        3:  127:    ipcWriteLogE((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 returned 3
+call    1 returned 3
+branch  2 taken 3 (fallthrough)
+branch  3 taken 0 (throw)
+        3:  128:}
+call    0 returned 3
+call    1 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGEIJPKcimEEEvS9_DpKT_:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipcL6APLOGEIJPKcimEEEvS9_DpKT_ called 0 returned 0% blocks executed 0%
+    #####:  124:static inline void APLOGE(const char* const format, const Args... args) {
+    #####:  125:    std::string buffer;
+call    0 never executed
+    #####:  126:    snprintfWithHeader(buffer, getLogHeader(), format, args...);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+call    6 never executed
+call    7 never executed
+    #####:  127:    ipcWriteLogE((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  128:}
+call    0 never executed
+call    1 never executed
+------------------
+        -:  129:
+        -:  130:template<typename... Args>
+        -:  131:static inline void APLOGF(const char* const format, const Args... args) {
+        -:  132:    std::string buffer;
+        -:  133:    snprintfWithHeader(buffer, getLogHeader(), format, args...);
+        -:  134:    ipcWriteLogE((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:  135:}
+        -:  136:
+        -:  137:// --------------------------------------------------------------------
+        -:  138:// sequence log template for logcat, panalog and system history log
+        -:  139:// --------------------------------------------------------------------
+        -:  140:static inline std::string getFunctionLineSequenceHeader(const std::string base_header, const std::string function, const int line) {
+        -:  141:    std::string functionLineHeader;
+        -:  142:    if (function.empty() || (line < 0)) {
+        -:  143:        functionLineHeader = "";
+        -:  144:    } else {
+        -:  145:        functionLineHeader = "[" + function + "](" + std::to_string(line) + ")";
+        -:  146:    }
+        -:  147:
+        -:  148:    return base_header + functionLineHeader + std::string(SEQUENCE_LOG_HEADER);
+        -:  149:}
+        -:  150:
+        -:  151:// For output logcat and panalog, with function and line number
+        -:  152:template<typename... Args>
+        -:  153:static inline void SEQ_APLOGI(const char* const format, const std::string function, const int line, const Args... args) {
+        -:  154:    std::string buffer;
+        -:  155:    snprintfWithHeader(buffer, getFunctionLineSequenceHeader(getLogHeader(), function, line).c_str(), format, args...);
+        -:  156:    ipcWriteLogI((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:  157:}
+        -:  158:
+        -:  159:// For output logcat, panalog and system history log, with function and line number
+        -:  160:template<typename... Args>
+        -:  161:static inline void SEQ_APHLOGI(const char* const format, const std::string function, const int line, const Args... args) {
+        -:  162:    std::string buffer;
+        -:  163:    // write system history log with sequence header only
+        -:  164:    snprintfWithHeader(buffer, SEQUENCE_LOG_HEADER, format, args...);
+        -:  165:    ipcWriteLogI(TARGET_SYSTEM_HISTORY, buffer.c_str());
+        -:  166:
+        -:  167:    // write logcat and panalog with full header
+        -:  168:    snprintfWithHeader(buffer, getFunctionLineSequenceHeader(getLogHeader(), function, line).c_str(), format, args...);
+        -:  169:    ipcWriteLogI((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:  170:}
+        -:  171:
+        -:  172:template<typename... Args>
+        -:  173:static inline void SEQ_APHLOGE(const char* const format, const std::string function, const int line, const Args... args) {
+        -:  174:    std::string buffer;
+        -:  175:    // write system history log with sequence header only
+        -:  176:    snprintfWithHeader(buffer, SEQUENCE_LOG_HEADER, format, args...);
+        -:  177:    ipcWriteLogE(TARGET_SYSTEM_HISTORY, buffer.c_str());
+        -:  178:
+        -:  179:    // write logcat and panalog with full header
+        -:  180:    snprintfWithHeader(buffer, getFunctionLineSequenceHeader(getLogHeader(), function, line).c_str(), format, args...);
+        -:  181:    ipcWriteLogE((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:  182:}
+        -:  183:
+        -:  184:template<typename... Args>
+        -:  185:static inline void SEQ_APHLOGC(const char* const format, const std::string function, const int line, const Args... args) {
+        -:  186:    std::string buffer;
+        -:  187:    // write system history log with sequence header only
+        -:  188:    snprintfWithHeader(buffer, SEQUENCE_LOG_HEADER, format, args...);
+        -:  189:    ipcWriteLogC(TARGET_SYSTEM_HISTORY, buffer.c_str());
+        -:  190:
+        -:  191:    // write logcat and panalog with full header
+        -:  192:    snprintfWithHeader(buffer, getFunctionLineSequenceHeader(getLogHeader(), function, line).c_str(), format, args...);
+        -:  193:    ipcWriteLogC((TARGET_LOGCAT_MAIN | TARGET_PANALOG), buffer.c_str());
+        -:  194:}
+        -:  195:
+        -:  196:}  // namespace ipc
+        -:  197:}  // namespace impl
+        -:  198:}  // namespace V1_0
+        -:  199:}  // namespace vehicle
+        -:  200:}  // namespace automotive
+        -:  201:}  // namespace hardware
+        -:  202:}  // namespace panasonic
+        -:  203:}  // namespace vendor
+        -:  204:
+        -:  205:#endif  // vendor_panasonic_hardware_automotive_vehicle_V1_0_impl_ipc_utils_Logger_H_

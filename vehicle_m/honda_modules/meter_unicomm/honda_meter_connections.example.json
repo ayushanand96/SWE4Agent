@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "connections": [
+    {
+      "name": "Honda.VHAL.to.Meter.unicomm",
+      "protocol": "connection",
+      "role": "client",
+      "endpoint": {
+        "transport": "vsock",
+        "cid": "host",
+        "port": 0
+      },
+      "options": {
+        "maxPayloadSize": 65536,
+        "maxWriteQueueDepth": 64,
+        "reconnectDelayMs": 500,
+        "maxReconnectAttempts": -1,
+        "integrity": { "algorithm": "crc32c" },
+        "crypto": { "mode": "none" }
+      }
+    }
+  ]
+}

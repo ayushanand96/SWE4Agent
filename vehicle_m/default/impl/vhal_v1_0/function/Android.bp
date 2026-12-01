@@ -1,0 +1,78 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023-2024
+ */
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_function_defaults",
+    defaults: [
+        //HAL function should be added below.
+
+        // System
+        "vendor_vhal_v1_0_impl_base_defaults",
+        "vendor_vhal_v1_0_impl_ipc_defaults",
+        "vendor_vhal_v1_0_impl_can_defaults",
+        "vendor_vhal_v1_0_impl_car_defaults",
+        "vendor_vhal_v1_0_impl_key_defaults",
+
+        // Vehicle
+        "vendor_vhal_v1_0_impl_hvac_defaults",
+        "vendor_vhal_v1_0_impl_hvac_platform_defaults",
+
+        // App
+        "vendor_vhal_v1_0_impl_user_defaults",
+        "vendor_vhal_v1_0_impl_setting_defaults",
+
+        // Sample
+        // // [Note] Activate for building sample implementation of OemVehicleHalSampleIpc START
+        // "vendor_vhal_v1_0_impl_sample_ipc_defaults",
+        // // [Note] Activate for building sample implementation of OemVehicleHalSampleIpc END
+
+        // Connectivity
+        "vendor_vhal_v1_0_impl_splnavilib_defaults",
+    ],
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-function-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_function_defaults",
+    ],
+    
+    header_libs: [
+        "libhonda_vhal_domain_modules_headers",
+    ],
+
+    srcs: [
+        "OemVehicleHalFunctionStore.cpp",
+    ],
+    export_include_dirs: [
+        ".",
+    ],
+/***********************  Removed. All static libs to be added in the main service Android.bp file ******************    
+    whole_static_libs: [
+        //HAL function should be added below.
+
+        // System
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-base-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-ipc-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-can-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-car-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-key-lib",
+        // Vehicle
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-hvac-lib",
+
+        // App
+          "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-user-lib",
+     //   "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-setting-lib",
+
+        // Sample
+        // // [Note] Activate for building sample implementation of OemVehicleHalSampleIpc START
+        // "vendor.panasonic.hardware.automotive.vehicle@1.0-default-impl-sample-ipc-lib",
+        // // [Note] Activate for building sample implementation of OemVehicleHalSampleIpc END
+
+        // Connectivity
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-splnavilib-lib",
+    ],
+************************************************************************************************************************/    
+}

@@ -1,0 +1,465 @@
+        -:    0:Source:../honda_modules/domains/adas_assistant/HondaAdasAssistantModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaAdasAssistantModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaAdasAssistantModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaAdasAssistantModule.cpp — Vehicle_Property-ADAS_Assistant r1.00.
+        -:    3: *
+        -:    4: *   - HONDA_MVC_VIEW_SET TRUE sends NAVI_MVC_SW_STATUS 1 when MVC is not
+        -:    5: *     displayed (MVC_DISP_STATUS 0), and is refused otherwise; FALSE sends
+        -:    6: *     NAVI_MVC_DISP_CANCEL 1.
+        -:    7: *   - HONDA_MVC_VIEW_CHANGE_SET 1-4 (front, rear, side left, side right)
+        -:    8: *     sends NAVI_MVC_DISP_REQ with that value; 0 and anything else is
+        -:    9: *     refused.
+        -:   10: *   - each is one field of NAVI_0B45AA70 sent once, then sent back at 0 one
+        -:   11: *     cycle (40 ms) later; the frame's cycle, alive counter and checksum are
+        -:   12: *     not the module's.
+        -:   13: *   - status from MVC_0B45AA71: UNAVAILABLE until it is received, ERROR
+        -:   14: *     after 2000 ms without it; VIEW_CHANGE_SET also UNAVAILABLE while MVC
+        -:   15: *     is not displayed or view switching is disabled
+        -:   16: *     (MVC_DISP_CHANGE_VALID 0). A write is refused unless AVAILABLE.
+        -:   17: *   - one log row per signal, each when it changes.
+        -:   18: */
+        -:   19:#ifdef LOG_TAG
+        -:   20:#undef LOG_TAG
+        -:   21:#endif
+        -:   22:#define LOG_TAG "HondaAdasAssistantModule"
+        -:   23:
+        -:   24:#include "HondaAdasAssistantModule.h"
+        -:   25:#include "DefaultConfigHondaAdasAssistant.h"
+        -:   26:
+        -:   27:namespace honda {
+        -:   28:namespace oem {
+        -:   29:namespace modules {
+        -:   30:
+        -:   31:namespace {
+        -:   32:
+        -:   33:constexpr int32_t kView = 0x2120F200;    // HONDA_MVC_VIEW_SET
+        -:   34:constexpr int32_t kChange = 0x2140F201;  // HONDA_MVC_VIEW_CHANGE_SET
+        -:   35:
+        -:   36:// Signal ids, module_input_signals.csv / module_output_signals.csv.
+        -:   37:constexpr int32_t kDispStatusIn = 0x2140F202;  // MVC_DISP_STATUS
+        -:   38:constexpr int32_t kChangeValidIn = 0x2140F203; // MVC_DISP_CHANGE_VALID
+        -:   39:constexpr int32_t kSignalOf[] = {kDispStatusIn, kChangeValidIn, 0x2140F204, 0x2140F205,
+        -:   40:                                 0x2140F206};
+        -:   41:constexpr int32_t kFrame = 0x0B45AA70;  // NAVI_0B45AA70
+        -:   42:
+        -:   43:constexpr int32_t kCycleMs = 40;
+        -:   44:constexpr int32_t kLossMs = 2000;  // HAPPI Common: 5 cycles, at least 2000 ms
+        -:   45:
+        -:   46:constexpr LogOutput kLogRows[] = {
+        -:   47:    {"MVC_DISP_STATUS = %d", 0},      {"MVC_DISP_CHANGE_VALID = %d", 1},
+        -:   48:    {"NAVI_MVC_SW_STATUS = %d", 2},   {"NAVI_MVC_DISP_CANCEL = %d", 3},
+        -:   49:    {"NAVI_MVC_DISP_REQ = %d", 4},
+        -:   50:};
+        -:   51:
+        -:   52:const HondaBinding kBindings[] = {
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:   53:    [] {
+        1:   54:      HondaBinding b;
+call    0 returned 1
+        1:   55:      b.propId = kView;
+        1:   56:      b.name = "HONDA_MVC_VIEW_SET";
+        1:   57:      b.transport = Transport::CAN_SIGNAL;
+        1:   58:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   59:      b.logOutputs = kLogRows;
+        1:   60:      b.logOutputCount = sizeof(kLogRows) / sizeof(kLogRows[0]);
+        1:   61:      return b;
+        -:   62:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE0_clEv called 1 returned 100% blocks executed 100%
+        1:   63:    [] {
+        1:   64:      HondaBinding b;
+call    0 returned 1
+        1:   65:      b.propId = kChange;
+        1:   66:      b.name = "HONDA_MVC_VIEW_CHANGE_SET";
+        1:   67:      b.transport = Transport::CAN_SIGNAL;
+        1:   68:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   69:      return b;
+        -:   70:    }(),
+        -:   71:};
+        -:   72:
+        -:   73:}  // namespace
+        -:   74:
+function _ZN5honda3oem7modules24HondaAdasAssistantModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 26 returned 100% blocks executed 100%
+       26:   75:HondaAdasAssistantModule::HondaAdasAssistantModule(::honda::oem::VehiclePropertyStore *propStore,
+       26:   76:                                                   ::honda::oem::IVehicleHardware *vehicleHal)
+       26:   77:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 26
+call    1 returned 26
+        -:   78:
+       33:   79:HondaAdasAssistantModule::~HondaAdasAssistantModule() {
+        -:   80:  // The timers outlive this class's members; cancel what is armed.
+      182:   81:  for (int64_t key = 1; key < int64_t{2} + kRowCount; ++key) {
+      156:   82:    scheduleKeyed(key, 0, {});
+        -:   83:  }
+       33:   84:}
+------------------
+_ZN5honda3oem7modules24HondaAdasAssistantModuleD0Ev:
+function _ZN5honda3oem7modules24HondaAdasAssistantModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:   79:HondaAdasAssistantModule::~HondaAdasAssistantModule() {
+        -:   80:  // The timers outlive this class's members; cancel what is armed.
+        -:   81:  for (int64_t key = 1; key < int64_t{2} + kRowCount; ++key) {
+        -:   82:    scheduleKeyed(key, 0, {});
+        -:   83:  }
+        7:   84:}
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules24HondaAdasAssistantModuleD2Ev:
+function _ZN5honda3oem7modules24HondaAdasAssistantModuleD2Ev called 26 returned 100% blocks executed 100%
+       26:   79:HondaAdasAssistantModule::~HondaAdasAssistantModule() {
+        -:   80:  // The timers outlive this class's members; cancel what is armed.
+      182:   81:  for (int64_t key = 1; key < int64_t{2} + kRowCount; ++key) {
+branch  0 taken 156
+branch  1 taken 26 (fallthrough)
+      156:   82:    scheduleKeyed(key, 0, {});
+call    0 returned 156
+call    1 returned 156
+call    2 returned 156
+        -:   83:  }
+       26:   84:}
+call    0 returned 26
+------------------
+        -:   85:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule17isManagedPropertyEi called 16 returned 100% blocks executed 100%
+       16:   86:bool HondaAdasAssistantModule::isManagedProperty(int32_t propId) {
+       16:   87:  return propId == kView || propId == kChange || propId == kDispStatusIn ||
+branch  0 taken 12 (fallthrough)
+branch  1 taken 4
+branch  2 taken 11 (fallthrough)
+branch  3 taken 1
+branch  4 taken 11 (fallthrough)
+branch  5 taken 0
+branch  6 taken 0 (fallthrough)
+branch  7 taken 11
+       16:   88:         propId == kChangeValidIn;
+        -:   89:}
+        -:   90:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule8onCreateEv called 15 returned 100% blocks executed 100%
+       15:   91:void HondaAdasAssistantModule::onCreate() {
+       15:   92:  initStaticConfig(kHondaConfigAdasAssistant, kHondaConfigAdasAssistantCount);
+call    0 returned 15
+       15:   93:  seedBindings(kBindings, sizeof(kBindings) / sizeof(kBindings[0]));
+call    0 returned 15
+       15:   94:  publish();
+call    0 returned 15
+       15:   95:}
+        -:   96:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 2 returned 100% blocks executed 100%
+        2:   97:VehiclePropValuePtr HondaAdasAssistantModule::get(const VehiclePropValue &request,
+        -:   98:                                                  StatusCode *outStatus) {
+        2:   99:  return handleGet(request, outStatus);
+call    0 returned 2
+        -:  100:}
+        -:  101:
+function _ZNK5honda3oem7modules24HondaAdasAssistantModule10viewStatusEv called 64 returned 100% blocks executed 100%
+       64:  102:PropStatus HondaAdasAssistantModule::viewStatus() const {
+       64:  103:  if (!mReceived) return PropStatus::UNAVAILABLE;
+branch  0 taken 33 (fallthrough)
+branch  1 taken 31
+       31:  104:  return mLost ? PropStatus::ERROR_COMM : PropStatus::AVAILABLE;
+branch  0 taken 2 (fallthrough)
+branch  1 taken 29
+        -:  105:}
+        -:  106:
+function _ZNK5honda3oem7modules24HondaAdasAssistantModule12changeStatusEv called 30 returned 100% blocks executed 100%
+       30:  107:PropStatus HondaAdasAssistantModule::changeStatus() const {
+       30:  108:  const PropStatus s = viewStatus();
+call    0 returned 30
+       30:  109:  if (s != PropStatus::AVAILABLE) return s;
+branch  0 taken 17 (fallthrough)
+branch  1 taken 13
+       13:  110:  const bool showing = mRows[kRowDispStatus] > 0;
+       13:  111:  return showing && mRows[kRowChangeValid] == 1 ? PropStatus::AVAILABLE
+branch  0 taken 7 (fallthrough)
+branch  1 taken 6
+branch  2 taken 2 (fallthrough)
+branch  3 taken 5
+       13:  112:                                                : PropStatus::UNAVAILABLE;
+        -:  113:}
+        -:  114:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule7publishEv called 27 returned 100% blocks executed 79%
+       27:  115:void HondaAdasAssistantModule::publish() {
+       27:  116:  std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 27
+branch  1 taken 27 (fallthrough)
+branch  2 taken 0 (throw)
+       27:  117:  const int32_t props[2] = {kView, kChange};
+       27:  118:  const PropStatus status[2] = {viewStatus(), changeStatus()};
+call    0 returned 27
+call    1 returned 27
+       81:  119:  for (int i = 0; i < 2; ++i) {
+branch  0 taken 54
+branch  1 taken 27 (fallthrough)
+       54:  120:    if (mShown[i] == static_cast<int>(status[i])) continue;
+branch  0 taken 12 (fallthrough)
+branch  1 taken 42
+       42:  121:    mShown[i] = static_cast<int>(status[i]);
+       42:  122:    setStatus(props[i], 0, status[i]);
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       42:  123:    VehiclePropValue v{};
+call    0 returned 42
+call    1 returned 42
+call    2 returned 42
+call    3 returned 42
+call    4 returned 42
+call    5 returned 42
+       42:  124:    v.prop = props[i];
+       42:  125:    v.value.int32Values = {0};
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       42:  126:    v.status = statusFor(status[i]);
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       42:  127:    (void)writeAndNotify(v);
+call    0 returned 42
+branch  1 taken 42 (fallthrough)
+branch  2 taken 0 (throw)
+       42:  128:  }
+call    0 returned 42
+call    1 never executed
+       27:  129:}
+call    0 returned 27
+call    1 never executed
+        -:  130:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 14 returned 100% blocks executed 63%
+       14:  131:bool HondaAdasAssistantModule::setPropertyFromVehicle(const VehiclePropValue &value) {
+       14:  132:  if (value.prop != kDispStatusIn && value.prop != kChangeValidIn) {
+branch  0 taken 6 (fallthrough)
+branch  1 taken 8
+branch  2 taken 3 (fallthrough)
+branch  3 taken 3
+        3:  133:    return handleInbound(value);
+call    0 returned 3
+        -:  134:  }
+       11:  135:  uint32_t gen = 0U;
+        -:  136:  {
+       11:  137:    std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 11
+branch  1 taken 11 (fallthrough)
+branch  2 taken 0 (throw)
+       11:  138:    const Row row = value.prop == kDispStatusIn ? kRowDispStatus : kRowChangeValid;
+      11*:  139:    mRows[row] = value.value.int32Values.empty() ? -1 : value.value.int32Values[0];
+call    0 returned 11
+branch  1 taken 0 (fallthrough)
+branch  2 taken 11
+call    3 returned 11
+       11:  140:    mReceived = true;
+       11:  141:    mLost = false;
+       11:  142:    gen = ++mLossGen;
+       11:  143:    logSpecOutputs(kBindings[0], 0, std::vector<int32_t>(mRows, mRows + kRowCount), row);
+call    0 returned 11
+call    1 returned 11
+branch  2 taken 11 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 11
+branch  5 taken 11 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 11
+call    8 returned 11
+call    9 never executed
+call   10 never executed
+       11:  144:  }
+call    0 returned 11
+call    1 never executed
+function _ZZN5honda3oem7modules24HondaAdasAssistantModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE_clEv called 1 returned 100% blocks executed 100%
+       12:  145:  scheduleKeyed(1, kLossMs, [this, gen] { lost(gen); });
+call    0 returned 11
+call    1 returned 11
+branch  2 taken 11 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 11
+call    5 never executed
+call    6 returned 1
+       11:  146:  publish();
+call    0 returned 11
+       11:  147:  return true;
+        -:  148:}
+        -:  149:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule4lostEj called 1 returned 100% blocks executed 82%
+        1:  150:void HondaAdasAssistantModule::lost(uint32_t gen) {
+        -:  151:  {
+        1:  152:    std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  153:    if (mLossGen != gen) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:  154:      return;  // GCOVR_EXCL_LINE: received again as the timer fired
+        -:  155:    }
+        1:  156:    mLost = true;
+        1:  157:  }
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+        1:  158:  publish();
+call    0 returned 1
+        -:  159:}
+        -:  160:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 17 returned 100% blocks executed 94%
+       17:  161:StatusCode HondaAdasAssistantModule::set(const VehiclePropValue &value) {
+       17:  162:  if (value.prop != kView && value.prop != kChange) {
+branch  0 taken 9 (fallthrough)
+branch  1 taken 8
+branch  2 taken 3 (fallthrough)
+branch  3 taken 6
+        3:  163:    return handleSet(value);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  164:  }
+       14:  165:  if (value.value.int32Values.empty()) {
+call    0 returned 14
+branch  1 taken 2 (fallthrough)
+branch  2 taken 12
+        2:  166:    return StatusCode::INVALID_ARG;
+        -:  167:  }
+       12:  168:  const int32_t want = value.value.int32Values[0];
+call    0 returned 12
+       12:  169:  std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 12
+branch  1 taken 12 (fallthrough)
+branch  2 taken 0 (throw)
+       12:  170:  if (value.prop == kChange) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 7
+        5:  171:    if (want < 1 || want > 4) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 3
+        2:  172:      return StatusCode::INVALID_ARG;
+        -:  173:    }
+        3:  174:    if (changeStatus() != PropStatus::AVAILABLE) {
+call    0 returned 3
+branch  1 taken 2 (fallthrough)
+branch  2 taken 1
+        2:  175:      return StatusCode::NOT_AVAILABLE;
+        -:  176:    }
+        1:  177:    return pulse(kRowReq, want);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  178:  }
+        7:  179:  if (viewStatus() != PropStatus::AVAILABLE) {
+call    0 returned 7
+branch  1 taken 2 (fallthrough)
+branch  2 taken 5
+        2:  180:    return StatusCode::NOT_AVAILABLE;
+        -:  181:  }
+        5:  182:  if (want == 0) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        1:  183:    return pulse(kRowCancel, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  184:  }
+        -:  185:  // MVC on only from "not displayed"; otherwise unable to set.
+        4:  186:  return mRows[kRowDispStatus] == 0 ? pulse(kRowSw, 1) : StatusCode::NOT_AVAILABLE;
+branch  0 taken 3 (fallthrough)
+branch  1 taken 1
+call    2 returned 3
+branch  3 taken 3 (fallthrough)
+branch  4 taken 0 (throw)
+       12:  187:}
+call    0 returned 12
+call    1 never executed
+        -:  188:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule5pulseENS2_3RowEi called 5 returned 100% blocks executed 58%
+        5:  189:StatusCode HondaAdasAssistantModule::pulse(Row row, int32_t raw) {
+        5:  190:  HondaWritePlan plan;
+call    0 returned 5
+        5:  191:  plan.frameId = kFrame;
+        5:  192:  plan.fields = {{kSignalOf[row], raw}};
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  193:  const StatusCode sent = transmitMulti(plan);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  194:  if (sent != StatusCode::OK) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        1:  195:    return sent;
+        -:  196:  }
+        4:  197:  mRows[row] = raw;
+        4:  198:  logSpecOutputs(kBindings[0], 0, std::vector<int32_t>(mRows, mRows + kRowCount), row);
+call    0 returned 4
+call    1 returned 4
+branch  2 taken 4 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 4
+branch  5 taken 4 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 4
+call    8 returned 4
+call    9 never executed
+call   10 never executed
+        4:  199:  const uint32_t gen = ++mPulseGen[row];
+function _ZZN5honda3oem7modules24HondaAdasAssistantModule5pulseENS2_3RowEiENKUlvE_clEv called 1 returned 100% blocks executed 100%
+        5:  200:  scheduleKeyed(int64_t{2} + row, kCycleMs, [this, row, gen] { endPulse(row, gen); });
+call    0 returned 4
+call    1 returned 4
+branch  2 taken 4 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 4
+call    5 never executed
+call    6 returned 1
+        4:  201:  return StatusCode::OK;
+        5:  202:}
+call    0 returned 5
+call    1 never executed
+        -:  203:
+function _ZN5honda3oem7modules24HondaAdasAssistantModule8endPulseENS2_3RowEj called 1 returned 100% blocks executed 58%
+        1:  204:void HondaAdasAssistantModule::endPulse(Row row, uint32_t gen) {
+        1:  205:  std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  206:  if (mPulseGen[row] != gen) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:  207:    return;  // GCOVR_EXCL_LINE: written again since; that write's end is armed
+        -:  208:  }
+        1:  209:  HondaWritePlan plan;
+call    0 returned 1
+        1:  210:  plan.frameId = kFrame;
+        1:  211:  plan.fields = {{kSignalOf[row], 0}};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  212:  (void)transmitMulti(plan);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  213:  mRows[row] = 0;
+        1:  214:  logSpecOutputs(kBindings[0], 0, std::vector<int32_t>(mRows, mRows + kRowCount), row);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 never executed
+call   10 never executed
+        1:  215:}
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+call    4 never executed
+call    5 never executed
+        -:  216:
+        -:  217:}  // namespace modules
+        -:  218:}  // namespace oem
+        -:  219:}  // namespace honda

@@ -1,0 +1,1519 @@
+        -:    0:Source:ipc_utils/test_extended_message_handler.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-test_extended_message_handler.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/ipc_utils_swe4_tests-test_extended_message_handler.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (C) Panasonic Automotive Systems Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for ExtendedMessage and ExtendedMessageHandler (ASPICE SWE.4)
+        -:    5: */
+        -:    6:#include <gtest/gtest.h>
+        -:    7:#include "ExtendedMessageHandler.h" 
+        -:    8:
+        -:    9:namespace vendor {
+        -:   10:namespace panasonic {
+        -:   11:namespace hardware {
+        -:   12:namespace automotive {
+        -:   13:namespace vehicle_m {
+        -:   14:namespace V1_0 {
+        -:   15:namespace impl {
+        -:   16:namespace ipc {
+        -:   17:namespace test {
+        -:   18:
+        -:   19:// Concrete Handler subclass for testing
+        -:   20:class TestExtendedMessageHandler : public ExtendedMessageHandler {
+        -:   21:public:
+        -:   22:    using ExtendedMessageHandler::ExtendedMessageHandler;
+        -:   23:    using ExtendedMessageHandler::handleMessage;
+        -:   24:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test26TestExtendedMessageHandler13handleMessageERKNS6_15ExtendedMessageE called 2 returned 100% blocks executed 100%
+        2:   25:    void handleMessage(const ExtendedMessage& message) override {
+        2:   26:        lastReceivedMessage = message;
+call    0 returned 2
+        2:   27:        handledCount++;
+        2:   28:    }
+        -:   29:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test26TestExtendedMessageHandler16getMessageStringB5cxx11Ei called 32778 returned 100% blocks executed 80%
+    32778:   30:    std::string getMessageString(const int32_t messageId) const override {
+    32778:   31:        if (messageId == 100) return "MSG_TEST_100";
+branch  0 taken 1 (fallthrough)
+branch  1 taken 32777
+call    2 returned 1
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 1
+call    7 never executed
+    32777:   32:        return ExtendedMessageHandler::getMessageString(messageId);
+call    0 returned 32777
+        -:   33:    }
+        -:   34:
+        -:   35:    ExtendedMessage lastReceivedMessage;
+        -:   36:    int handledCount = 0;
+        -:   37:};
+        -:   38:
+        -:   39:class ExtendedMessageHandlerTest : public ::testing::Test {
+        -:   40:protected:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test26ExtendedMessageHandlerTest5SetUpEv called 9 returned 100% blocks executed 100%
+        9:   41:    void SetUp() override {}
+        -:   42:};
+        -:   43:
+        -:   44:// A caller-supplied Looper has no background polling thread.  This makes
+        -:   45:// delivery deterministic and lets the tests exercise the envelope path.
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL14makeTestLooperEv called 6 returned 100% blocks executed 100%
+        6:   46:static sp<Looper> makeTestLooper() {
+        6:   47:    return new Looper(false /* allowNonCallbacks */);
+call    0 returned 6
+call    1 returned 6
+call    2 returned 6
+        -:   48:}
+        -:   49:
+        -:   50:// UT_MSG_01: ExtendedMessage Constructors & Getters/Setters
+        3:   51:TEST_F(ExtendedMessageHandlerTest, ExtendedMessage_ConstructorsAndAccessors) {
+        -:   52:    // Default ctor
+        1:   53:    ExtendedMessage msg1;
+        1:   54:    EXPECT_EQ(msg1.getWhat(), 0);
+        1:   55:    EXPECT_EQ(msg1.getArg1(), -1);
+        1:   56:    EXPECT_EQ(msg1.getArg2(), -1);
+        1:   57:    EXPECT_EQ(msg1.getStringArg1(), "");
+        -:   58:
+        -:   59:    // Parameterized ctor (what)
+        1:   60:    ExtendedMessage msg2(42);
+        1:   61:    EXPECT_EQ(msg2.getWhat(), 42);
+        -:   62:
+        -:   63:    // Parameterized ctor (what, arg1, arg2)
+        1:   64:    ExtendedMessage msg3(10, 20, 30);
+        1:   65:    EXPECT_EQ(msg3.getWhat(), 10);
+        1:   66:    EXPECT_EQ(msg3.getArg1(), 20);
+        1:   67:    EXPECT_EQ(msg3.getArg2(), 30);
+        -:   68:
+        -:   69:    // Parameterized ctor (what, stringArg)
+        2:   70:    ExtendedMessage msg4(100, "hello");
+        1:   71:    EXPECT_EQ(msg4.getWhat(), 100);
+        1:   72:    EXPECT_EQ(msg4.getStringArg1(), "hello");
+        -:   73:
+        -:   74:    // Copy ctor & assignment
+        1:   75:    ExtendedMessage msg5 = msg4;
+        1:   76:    EXPECT_EQ(msg5.getWhat(), 100);
+        1:   77:    EXPECT_EQ(msg5.getStringArg1(), "hello");
+        -:   78:
+        -:   79:    // Setters
+        1:   80:    msg1.setWhat(500);
+        1:   81:    msg1.setArg1(1);
+        1:   82:    msg1.setArg2(2);
+        1:   83:    msg1.setStringArg1("world");
+        1:   84:    EXPECT_EQ(msg1.getWhat(), 500);
+        1:   85:    EXPECT_EQ(msg1.getArg1(), 1);
+        1:   86:    EXPECT_EQ(msg1.getArg2(), 2);
+        1:   87:    EXPECT_EQ(msg1.getStringArg1(), "world");
+        1:   88:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test72ExtendedMessageHandlerTest_ExtendedMessage_ConstructorsAndAccessors_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test72ExtendedMessageHandlerTest_ExtendedMessage_ConstructorsAndAccessors_Test8TestBodyEv called 1 returned 100% blocks executed 53%
+        1:   51:TEST_F(ExtendedMessageHandlerTest, ExtendedMessage_ConstructorsAndAccessors) {
+        -:   52:    // Default ctor
+        1:   53:    ExtendedMessage msg1;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   54:    EXPECT_EQ(msg1.getWhat(), 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   55:    EXPECT_EQ(msg1.getArg1(), -1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   56:    EXPECT_EQ(msg1.getArg2(), -1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   57:    EXPECT_EQ(msg1.getStringArg1(), "");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        -:   58:
+        -:   59:    // Parameterized ctor (what)
+        1:   60:    ExtendedMessage msg2(42);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   61:    EXPECT_EQ(msg2.getWhat(), 42);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        -:   62:
+        -:   63:    // Parameterized ctor (what, arg1, arg2)
+        1:   64:    ExtendedMessage msg3(10, 20, 30);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   65:    EXPECT_EQ(msg3.getWhat(), 10);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   66:    EXPECT_EQ(msg3.getArg1(), 20);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   67:    EXPECT_EQ(msg3.getArg2(), 30);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        -:   68:
+        -:   69:    // Parameterized ctor (what, stringArg)
+        2:   70:    ExtendedMessage msg4(100, "hello");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+        1:   71:    EXPECT_EQ(msg4.getWhat(), 100);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   72:    EXPECT_EQ(msg4.getStringArg1(), "hello");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        -:   73:
+        -:   74:    // Copy ctor & assignment
+        1:   75:    ExtendedMessage msg5 = msg4;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   76:    EXPECT_EQ(msg5.getWhat(), 100);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   77:    EXPECT_EQ(msg5.getStringArg1(), "hello");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        -:   78:
+        -:   79:    // Setters
+        1:   80:    msg1.setWhat(500);
+call    0 returned 1
+        1:   81:    msg1.setArg1(1);
+call    0 returned 1
+        1:   82:    msg1.setArg2(2);
+call    0 returned 1
+        1:   83:    msg1.setStringArg1("world");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 never executed
+call   10 never executed
+        1:   84:    EXPECT_EQ(msg1.getWhat(), 500);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   85:    EXPECT_EQ(msg1.getArg1(), 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   86:    EXPECT_EQ(msg1.getArg2(), 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   87:    EXPECT_EQ(msg1.getStringArg1(), "world");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   88:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 never executed
+call    6 never executed
+call    7 never executed
+call    8 never executed
+call    9 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL78ExtendedMessageHandlerTest_ExtendedMessage_ConstructorsAndAccessors_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL78ExtendedMessageHandlerTest_ExtendedMessage_ConstructorsAndAccessors_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   51:TEST_F(ExtendedMessageHandlerTest, ExtendedMessage_ConstructorsAndAccessors) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL75ExtendedMessageHandlerTest_ExtendedMessage_ConstructorsAndAccessors_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL75ExtendedMessageHandlerTest_ExtendedMessage_ConstructorsAndAccessors_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   51:TEST_F(ExtendedMessageHandlerTest, ExtendedMessage_ConstructorsAndAccessors) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   89:
+        -:   90:// UT_MSG_02: obtainMessage Factory Functions
+        3:   91:TEST_F(ExtendedMessageHandlerTest, ObtainMessageFactory) {
+        1:   92:    TestExtendedMessageHandler handler;
+        -:   93:
+        1:   94:    ExtendedMessage msg1 = handler.obtainMessage();
+        1:   95:    EXPECT_EQ(msg1.getWhat(), 0);
+        -:   96:
+        1:   97:    ExtendedMessage msg2 = handler.obtainMessage(77);
+        1:   98:    EXPECT_EQ(msg2.getWhat(), 77);
+        -:   99:
+        1:  100:    ExtendedMessage msg3 = handler.obtainMessage(88, 100, 200);
+        1:  101:    EXPECT_EQ(msg3.getWhat(), 88);
+        1:  102:    EXPECT_EQ(msg3.getArg1(), 100);
+        1:  103:    EXPECT_EQ(msg3.getArg2(), 200);
+        1:  104:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test52ExtendedMessageHandlerTest_ObtainMessageFactory_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test52ExtendedMessageHandlerTest_ObtainMessageFactory_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   91:TEST_F(ExtendedMessageHandlerTest, ObtainMessageFactory) {
+        1:   92:    TestExtendedMessageHandler handler;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   93:
+        1:   94:    ExtendedMessage msg1 = handler.obtainMessage();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   95:    EXPECT_EQ(msg1.getWhat(), 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        -:   96:
+        1:   97:    ExtendedMessage msg2 = handler.obtainMessage(77);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   98:    EXPECT_EQ(msg2.getWhat(), 77);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        -:   99:
+        1:  100:    ExtendedMessage msg3 = handler.obtainMessage(88, 100, 200);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  101:    EXPECT_EQ(msg3.getWhat(), 88);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  102:    EXPECT_EQ(msg3.getArg1(), 100);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  103:    EXPECT_EQ(msg3.getArg2(), 200);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  104:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 never executed
+call    5 never executed
+call    6 never executed
+call    7 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL58ExtendedMessageHandlerTest_ObtainMessageFactory_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL58ExtendedMessageHandlerTest_ObtainMessageFactory_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   91:TEST_F(ExtendedMessageHandlerTest, ObtainMessageFactory) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL55ExtendedMessageHandlerTest_ObtainMessageFactory_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL55ExtendedMessageHandlerTest_ObtainMessageFactory_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   91:TEST_F(ExtendedMessageHandlerTest, ObtainMessageFactory) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  105:
+        -:  106:// UT_MSG_03: Message Store Management & Removal
+        3:  107:TEST_F(ExtendedMessageHandlerTest, MessageStoreAndRemoval) {
+        1:  108:    TestExtendedMessageHandler handler(makeTestLooper());
+        -:  109:
+        1:  110:    int messageType = 0x101;
+        1:  111:    EXPECT_FALSE(handler.hasMessages(messageType));
+        -:  112:
+        -:  113:    // Send empty message (puts message in store)
+        1:  114:    handler.sendEmptyMessage(messageType);
+        1:  115:    EXPECT_TRUE(handler.hasMessages(messageType));
+        -:  116:
+        -:  117:    // Remove messages
+        1:  118:    handler.removeMessages(messageType);
+        1:  119:    EXPECT_FALSE(handler.hasMessages(messageType));
+        1:  120:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test54ExtendedMessageHandlerTest_MessageStoreAndRemoval_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test54ExtendedMessageHandlerTest_MessageStoreAndRemoval_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:  107:TEST_F(ExtendedMessageHandlerTest, MessageStoreAndRemoval) {
+        1:  108:    TestExtendedMessageHandler handler(makeTestLooper());
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  109:
+        1:  110:    int messageType = 0x101;
+        1:  111:    EXPECT_FALSE(handler.hasMessages(messageType));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  112:
+        -:  113:    // Send empty message (puts message in store)
+        1:  114:    handler.sendEmptyMessage(messageType);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  115:    EXPECT_TRUE(handler.hasMessages(messageType));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  116:
+        -:  117:    // Remove messages
+        1:  118:    handler.removeMessages(messageType);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  119:    EXPECT_FALSE(handler.hasMessages(messageType));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  120:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL60ExtendedMessageHandlerTest_MessageStoreAndRemoval_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL60ExtendedMessageHandlerTest_MessageStoreAndRemoval_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  107:TEST_F(ExtendedMessageHandlerTest, MessageStoreAndRemoval) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL57ExtendedMessageHandlerTest_MessageStoreAndRemoval_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL57ExtendedMessageHandlerTest_MessageStoreAndRemoval_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  107:TEST_F(ExtendedMessageHandlerTest, MessageStoreAndRemoval) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  121:
+        3:  122:TEST_F(ExtendedMessageHandlerTest, SendAndDispatchPreservesAllMessageFields) {
+        1:  123:    const sp<Looper> looper = makeTestLooper();
+        1:  124:    TestExtendedMessageHandler handler(looper);
+        1:  125:    ExtendedMessage message(0x1234, 7, 9);
+        1:  126:    message.setStringArg1("payload");
+        -:  127:
+        1:  128:    handler.sendMessage(message);
+        1:  129:    EXPECT_TRUE(handler.hasMessages(message.getWhat()));
+        -:  130:
+        -:  131:    // The first generated envelope id has sequence number zero, so it is
+        -:  132:    // equal to what.  Dispatch it directly to avoid timing-dependent loops.
+        1:  133:    handler.handleMessage(Message(message.getWhat()));
+        1:  134:    EXPECT_EQ(handler.handledCount, 1);
+        1:  135:    EXPECT_EQ(handler.lastReceivedMessage.getWhat(), 0x1234);
+        1:  136:    EXPECT_EQ(handler.lastReceivedMessage.getArg1(), 7);
+        1:  137:    EXPECT_EQ(handler.lastReceivedMessage.getArg2(), 9);
+        1:  138:    EXPECT_EQ(handler.lastReceivedMessage.getStringArg1(), "payload");
+        1:  139:    EXPECT_FALSE(handler.hasMessages(message.getWhat()));
+        1:  140:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test72ExtendedMessageHandlerTest_SendAndDispatchPreservesAllMessageFields_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test72ExtendedMessageHandlerTest_SendAndDispatchPreservesAllMessageFields_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:  122:TEST_F(ExtendedMessageHandlerTest, SendAndDispatchPreservesAllMessageFields) {
+        1:  123:    const sp<Looper> looper = makeTestLooper();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  124:    TestExtendedMessageHandler handler(looper);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  125:    ExtendedMessage message(0x1234, 7, 9);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  126:    message.setStringArg1("payload");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 never executed
+call   10 never executed
+        -:  127:
+        1:  128:    handler.sendMessage(message);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  129:    EXPECT_TRUE(handler.hasMessages(message.getWhat()));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 never executed
+call   15 never executed
+        -:  130:
+        -:  131:    // The first generated envelope id has sequence number zero, so it is
+        -:  132:    // equal to what.  Dispatch it directly to avoid timing-dependent loops.
+        1:  133:    handler.handleMessage(Message(message.getWhat()));
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+        1:  134:    EXPECT_EQ(handler.handledCount, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  135:    EXPECT_EQ(handler.lastReceivedMessage.getWhat(), 0x1234);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  136:    EXPECT_EQ(handler.lastReceivedMessage.getArg1(), 7);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  137:    EXPECT_EQ(handler.lastReceivedMessage.getArg2(), 9);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  138:    EXPECT_EQ(handler.lastReceivedMessage.getStringArg1(), "payload");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  139:    EXPECT_FALSE(handler.hasMessages(message.getWhat()));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 never executed
+call   15 never executed
+        1:  140:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL78ExtendedMessageHandlerTest_SendAndDispatchPreservesAllMessageFields_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL78ExtendedMessageHandlerTest_SendAndDispatchPreservesAllMessageFields_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  122:TEST_F(ExtendedMessageHandlerTest, SendAndDispatchPreservesAllMessageFields) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL75ExtendedMessageHandlerTest_SendAndDispatchPreservesAllMessageFields_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL75ExtendedMessageHandlerTest_SendAndDispatchPreservesAllMessageFields_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  122:TEST_F(ExtendedMessageHandlerTest, SendAndDispatchPreservesAllMessageFields) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  141:
+        3:  142:TEST_F(ExtendedMessageHandlerTest, EmptyAndMissingEnvelopePathsAreSafe) {
+        1:  143:    TestExtendedMessageHandler handler(makeTestLooper());
+        -:  144:
+        -:  145:    // A Looper delivery can race a remove; the handler must simply drop it.
+        1:  146:    handler.handleMessage(Message(0x4567));
+        1:  147:    EXPECT_EQ(handler.handledCount, 0);
+        -:  148:
+        1:  149:    handler.sendEmptyMessage(0x4567);
+        1:  150:    handler.removeMessages(0x4567);
+        1:  151:    handler.handleMessage(Message(0x4567));
+        1:  152:    EXPECT_EQ(handler.handledCount, 0);
+        1:  153:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test67ExtendedMessageHandlerTest_EmptyAndMissingEnvelopePathsAreSafe_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test67ExtendedMessageHandlerTest_EmptyAndMissingEnvelopePathsAreSafe_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:  142:TEST_F(ExtendedMessageHandlerTest, EmptyAndMissingEnvelopePathsAreSafe) {
+        1:  143:    TestExtendedMessageHandler handler(makeTestLooper());
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  144:
+        -:  145:    // A Looper delivery can race a remove; the handler must simply drop it.
+        1:  146:    handler.handleMessage(Message(0x4567));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  147:    EXPECT_EQ(handler.handledCount, 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  148:
+        1:  149:    handler.sendEmptyMessage(0x4567);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  150:    handler.removeMessages(0x4567);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  151:    handler.handleMessage(Message(0x4567));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  152:    EXPECT_EQ(handler.handledCount, 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  153:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL73ExtendedMessageHandlerTest_EmptyAndMissingEnvelopePathsAreSafe_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL73ExtendedMessageHandlerTest_EmptyAndMissingEnvelopePathsAreSafe_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  142:TEST_F(ExtendedMessageHandlerTest, EmptyAndMissingEnvelopePathsAreSafe) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL70ExtendedMessageHandlerTest_EmptyAndMissingEnvelopePathsAreSafe_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL70ExtendedMessageHandlerTest_EmptyAndMissingEnvelopePathsAreSafe_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  142:TEST_F(ExtendedMessageHandlerTest, EmptyAndMissingEnvelopePathsAreSafe) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  154:
+        3:  155:TEST_F(ExtendedMessageHandlerTest, DelayedAndSequenceNumberedMessagesCanBeDelivered) {
+        1:  156:    TestExtendedMessageHandler handler(makeTestLooper());
+        1:  157:    const int what = 0x55AA;
+        1:  158:    handler.sendMessageDelayed(ExtendedMessage(what), 1);
+        1:  159:    handler.sendMessage(ExtendedMessage(what, 1, 2));
+        1:  160:    EXPECT_TRUE(handler.hasMessages(what));
+        -:  161:
+        -:  162:    // The second envelope has sequence number one in its high 16 bits.
+        1:  163:    handler.handleMessage(Message(0x00010000 | what));
+        1:  164:    EXPECT_EQ(handler.handledCount, 1);
+        1:  165:    EXPECT_EQ(handler.lastReceivedMessage.getArg1(), 1);
+        -:  166:    // The delayed first envelope remains in the store until removed.
+        1:  167:    EXPECT_TRUE(handler.hasMessages(what));
+        1:  168:    handler.removeMessages(what);
+        1:  169:    EXPECT_FALSE(handler.hasMessages(what));
+        1:  170:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test80ExtendedMessageHandlerTest_DelayedAndSequenceNumberedMessagesCanBeDelivered_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test80ExtendedMessageHandlerTest_DelayedAndSequenceNumberedMessagesCanBeDelivered_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:  155:TEST_F(ExtendedMessageHandlerTest, DelayedAndSequenceNumberedMessagesCanBeDelivered) {
+        1:  156:    TestExtendedMessageHandler handler(makeTestLooper());
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  157:    const int what = 0x55AA;
+        1:  158:    handler.sendMessageDelayed(ExtendedMessage(what), 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 1
+call    7 never executed
+        1:  159:    handler.sendMessage(ExtendedMessage(what, 1, 2));
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 1
+call    7 never executed
+        1:  160:    EXPECT_TRUE(handler.hasMessages(what));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  161:
+        -:  162:    // The second envelope has sequence number one in its high 16 bits.
+        1:  163:    handler.handleMessage(Message(0x00010000 | what));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  164:    EXPECT_EQ(handler.handledCount, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  165:    EXPECT_EQ(handler.lastReceivedMessage.getArg1(), 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        -:  166:    // The delayed first envelope remains in the store until removed.
+        1:  167:    EXPECT_TRUE(handler.hasMessages(what));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  168:    handler.removeMessages(what);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  169:    EXPECT_FALSE(handler.hasMessages(what));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  170:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL86ExtendedMessageHandlerTest_DelayedAndSequenceNumberedMessagesCanBeDelivered_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL86ExtendedMessageHandlerTest_DelayedAndSequenceNumberedMessagesCanBeDelivered_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  155:TEST_F(ExtendedMessageHandlerTest, DelayedAndSequenceNumberedMessagesCanBeDelivered) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL83ExtendedMessageHandlerTest_DelayedAndSequenceNumberedMessagesCanBeDelivered_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL83ExtendedMessageHandlerTest_DelayedAndSequenceNumberedMessagesCanBeDelivered_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  155:TEST_F(ExtendedMessageHandlerTest, DelayedAndSequenceNumberedMessagesCanBeDelivered) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  171:
+        3:  172:TEST_F(ExtendedMessageHandlerTest, HandlesStaleEnvelopeAndBaseImplementation) {
+        1:  173:    TestExtendedMessageHandler handler(makeTestLooper());
+        1:  174:    const int what = 0x6789;
+        1:  175:    handler.sendEmptyMessage(what);
+        -:  176:
+        -:  177:    // Same store bucket but no matching envelope id: this is the documented
+        -:  178:    // stale-Looper-message race path.
+        1:  179:    handler.handleMessage(Message(0x00010000 | what));
+        1:  180:    EXPECT_EQ(handler.handledCount, 0);
+        -:  181:
+        -:  182:    // The default virtual body is intentionally a no-op and must be safe.
+        1:  183:    handler.ExtendedMessageHandler::handleMessage(ExtendedMessage(what));
+        1:  184:    EXPECT_EQ(handler.handledCount, 0);
+        1:  185:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test73ExtendedMessageHandlerTest_HandlesStaleEnvelopeAndBaseImplementation_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test73ExtendedMessageHandlerTest_HandlesStaleEnvelopeAndBaseImplementation_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  172:TEST_F(ExtendedMessageHandlerTest, HandlesStaleEnvelopeAndBaseImplementation) {
+        1:  173:    TestExtendedMessageHandler handler(makeTestLooper());
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  174:    const int what = 0x6789;
+        1:  175:    handler.sendEmptyMessage(what);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  176:
+        -:  177:    // Same store bucket but no matching envelope id: this is the documented
+        -:  178:    // stale-Looper-message race path.
+        1:  179:    handler.handleMessage(Message(0x00010000 | what));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  180:    EXPECT_EQ(handler.handledCount, 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:  181:
+        -:  182:    // The default virtual body is intentionally a no-op and must be safe.
+        1:  183:    handler.ExtendedMessageHandler::handleMessage(ExtendedMessage(what));
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 1
+call    7 never executed
+        1:  184:    EXPECT_EQ(handler.handledCount, 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  185:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL79ExtendedMessageHandlerTest_HandlesStaleEnvelopeAndBaseImplementation_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL79ExtendedMessageHandlerTest_HandlesStaleEnvelopeAndBaseImplementation_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  172:TEST_F(ExtendedMessageHandlerTest, HandlesStaleEnvelopeAndBaseImplementation) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL76ExtendedMessageHandlerTest_HandlesStaleEnvelopeAndBaseImplementation_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL76ExtendedMessageHandlerTest_HandlesStaleEnvelopeAndBaseImplementation_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  172:TEST_F(ExtendedMessageHandlerTest, HandlesStaleEnvelopeAndBaseImplementation) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  186:
+        3:  187:TEST_F(ExtendedMessageHandlerTest, SequenceNumberWrapsAfterIts16BitRange) {
+        1:  188:    TestExtendedMessageHandler handler(makeTestLooper());
+        -:  189:    // mLatestMessageNo is a 15-bit sequence.  Sending 0x8000 messages covers
+        -:  190:    // its wrap guard without requiring a background Looper thread.
+    32769:  191:    for (int i = 0; i <= 0x7FFF; ++i) {
+    32768:  192:        handler.sendEmptyMessage(0x7000 + (i & 1));
+        -:  193:    }
+        1:  194:    EXPECT_TRUE(handler.hasMessages(0x7000));
+        1:  195:    EXPECT_TRUE(handler.hasMessages(0x7001));
+        1:  196:    handler.removeMessages(0x7000);
+        1:  197:    handler.removeMessages(0x7001);
+        1:  198:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test69ExtendedMessageHandlerTest_SequenceNumberWrapsAfterIts16BitRange_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test69ExtendedMessageHandlerTest_SequenceNumberWrapsAfterIts16BitRange_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:  187:TEST_F(ExtendedMessageHandlerTest, SequenceNumberWrapsAfterIts16BitRange) {
+        1:  188:    TestExtendedMessageHandler handler(makeTestLooper());
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  189:    // mLatestMessageNo is a 15-bit sequence.  Sending 0x8000 messages covers
+        -:  190:    // its wrap guard without requiring a background Looper thread.
+    32769:  191:    for (int i = 0; i <= 0x7FFF; ++i) {
+branch  0 taken 32768
+branch  1 taken 1 (fallthrough)
+    32768:  192:        handler.sendEmptyMessage(0x7000 + (i & 1));
+call    0 returned 32768
+branch  1 taken 32768 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  193:    }
+        1:  194:    EXPECT_TRUE(handler.hasMessages(0x7000));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  195:    EXPECT_TRUE(handler.hasMessages(0x7001));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  196:    handler.removeMessages(0x7000);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  197:    handler.removeMessages(0x7001);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  198:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL75ExtendedMessageHandlerTest_SequenceNumberWrapsAfterIts16BitRange_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL75ExtendedMessageHandlerTest_SequenceNumberWrapsAfterIts16BitRange_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  187:TEST_F(ExtendedMessageHandlerTest, SequenceNumberWrapsAfterIts16BitRange) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL72ExtendedMessageHandlerTest_SequenceNumberWrapsAfterIts16BitRange_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL72ExtendedMessageHandlerTest_SequenceNumberWrapsAfterIts16BitRange_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  187:TEST_F(ExtendedMessageHandlerTest, SequenceNumberWrapsAfterIts16BitRange) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  199:
+        -:  200:// UT_MSG_04: Message String Mapping
+        3:  201:TEST_F(ExtendedMessageHandlerTest, GetMessageString) {
+        1:  202:    TestExtendedMessageHandler handler;
+        1:  203:    EXPECT_EQ(handler.getMessageString(100), "MSG_TEST_100");
+        1:  204:    EXPECT_EQ(handler.getMessageString(999), "Unknown");
+        1:  205:}
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test48ExtendedMessageHandlerTest_GetMessageString_Test8TestBodyEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4test48ExtendedMessageHandlerTest_GetMessageString_Test8TestBodyEv called 1 returned 100% blocks executed 52%
+        1:  201:TEST_F(ExtendedMessageHandlerTest, GetMessageString) {
+        1:  202:    TestExtendedMessageHandler handler;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  203:    EXPECT_EQ(handler.getMessageString(100), "MSG_TEST_100");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  204:    EXPECT_EQ(handler.getMessageString(999), "Unknown");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  205:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL54ExtendedMessageHandlerTest_GetMessageString_registeredMUlvE_clEv:
+function _ZNK6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL54ExtendedMessageHandlerTest_GetMessageString_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  201:TEST_F(ExtendedMessageHandlerTest, GetMessageString) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL51ExtendedMessageHandlerTest_GetMessageString_FactoryEv:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc4testL51ExtendedMessageHandlerTest_GetMessageString_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  201:TEST_F(ExtendedMessageHandlerTest, GetMessageString) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  206:
+        -:  207:}  // namespace test
+        -:  208:}  // namespace ipc
+        -:  209:}  // namespace impl
+        -:  210:}  // namespace V1_0
+        -:  211:}  // namespace vehicle_m
+        -:  212:}  // namespace automotive
+        -:  213:}  // namespace hardware
+        -:  214:}  // namespace panasonic
+        -:  215:}  // namespace vendor

@@ -1,0 +1,757 @@
+        -:    0:Source:../honda_modules/domains/seat/HondaSeatModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaSeatModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaSeatModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaSeatModule — seat domain module for the Panasonic vehicle_m VHAL.
+        -:    3: *
+        -:    4: * Source: HAPPIDesignSpecification(VendorVehicleProperty-SEAT)_r3.03_JA_EN.xlsx
+        -:    5: *
+        -:    6: *   HONDA_SEAT_MEMORY       NAVI_05FA6F55, the sheet's formula; an operation
+        -:    7: *                           is on the frame for kMemoryEventMs, then 0
+        -:    8: *   HONDA_FOB_USERID        NAVI_11FA6E55
+        -:    9: *   HONDA_USER_ID           NAVI_05FA7055
+        -:   10: *   HONDA_DIGIKEY_USERID    NAVI_11FAB555
+        -:   11: *                           the last value written is kept across +B off
+        -:   12: *                           and sent at start and resume; a data reset
+        -:   13: *                           clears it
+        -:   14: *   HONDA_SEAT_MEMORY_RESULT, _FOB_RECALL_STATUS, _MANUAL_STATUS,
+        -:   15: *   _LAST_POSITION          read from MSC_11F8A895 / MSC_11FA7195; 2000 ms
+        -:   16: *                           without the frame shows the initial value
+        -:   17: *   HONDA_SEAT_BACKREST_ANGLE_1_POS_SET, _FORE_AFT_POS_SET, _HEIGHT_POS_SET
+        -:   18: *                           NAVI_05FB2D55 / NAVI_05FB2E55 and their answer
+        -:   19: *                           (HondaSeatMove.cpp)
+        -:   20: */
+        -:   21:#ifdef LOG_TAG
+        -:   22:#undef LOG_TAG
+        -:   23:#endif
+        -:   24:#define LOG_TAG "HondaSeatModule"
+        -:   25:
+        -:   26:#include "HondaSeatModule.h"
+        -:   27:#include "DefaultConfigHondaSeat.h"
+        -:   28:
+        -:   29:#include <algorithm>
+        -:   30:
+        -:   31:namespace honda {
+        -:   32:namespace oem {
+        -:   33:namespace modules {
+        -:   34:
+        -:   35:namespace {
+        -:   36:
+        -:   37:constexpr int32_t kSeatMemory = static_cast<int32_t>(0x2541B080);
+        -:   38:constexpr int32_t kCommLossMs = 2000;
+        -:   39:
+        -:   40:// HAPPI "Expected Log Output" rows, RAW values, on a change. The
+        -:   41:// SEAT_MEMORY rows are the four signals the formula gives.
+        -:   42:constexpr LogOutput kLog_HONDA_SEAT_LAST_POSITION[] = {
+        -:   43:    {"MSC_C_LAST_POSITION = %d", 0, false},
+        -:   44:};
+        -:   45:constexpr LogOutput kLog_HONDA_SEAT_MEMORY[] = {
+        -:   46:    {"C_POS1_DA = %d", 0, false},
+        -:   47:    {"C_POS2_DA = %d", 1, false},
+        -:   48:    {"C_POS_DA_STME = %d", 2, false},
+        -:   49:    {"C_POS_DA_STRE = %d", 3, false},
+        -:   50:};
+        -:   51:constexpr LogOutput kLog_HONDA_FOB_USERID[] = {
+        -:   52:    {"C_FOB1_SEAT_ID = %d", 0, false},
+        -:   53:    {"C_FOB2_SEAT_ID = %d", 1, false},
+        -:   54:};
+        -:   55:constexpr LogOutput kLog_HONDA_USER_ID[] = {
+        -:   56:    {"C_SEAT_ID = %d", 0, false},
+        -:   57:    {"C_USER_GUEST = %d", 1, false},
+        -:   58:    {"C_USER_AUTH = %d", 2, false},
+        -:   59:};
+        -:   60:constexpr LogOutput kLog_HONDA_SEAT_MEMORY_RESULT[] = {
+        -:   61:    {"C_POS1_DA_ST = %d", 0, false},
+        -:   62:    {"C_POS2_DA_ST = %d", 1, false},
+        -:   63:    {"C_POS1_DA_RE = %d", 2, false},
+        -:   64:    {"C_POS2_DA_RE = %d", 3, false},
+        -:   65:};
+        -:   66:constexpr LogOutput kLog_HONDA_SEAT_FOB_RECALL_STATUS[] = {
+        -:   67:    {"C_DPMSENTRY1 = %d", 0, false},
+        -:   68:    {"C_DPMSENTRY2 = %d", 1, false},
+        -:   69:};
+        -:   70:constexpr LogOutput kLog_HONDA_SEAT_MANUAL_STATUS[] = {
+        -:   71:    {"C_DPMS_MANUAL_STATE = %d", 0, false},
+        -:   72:    {"C_INDSET_CMD = %d", 1, false},
+        -:   73:};
+        -:   74:constexpr LogOutput kLog_HONDA_DIGIKEY_USERID[] = {
+        -:   75:    {"NAVI_C_DIGIKEY1_SEAT_ID = %d", 0, false},
+        -:   76:    {"NAVI_C_DIGIKEY2_SEAT_ID = %d", 1, false},
+        -:   77:    {"NAVI_C_DIGIKEY3_SEAT_ID = %d", 2, false},
+        -:   78:    {"NAVI_C_DIGIKEY4_SEAT_ID = %d", 3, false},
+        -:   79:    {"NAVI_C_DIGIKEY5_SEAT_ID = %d", 4, false},
+        -:   80:    {"NAVI_C_DIGIKEY6_SEAT_ID = %d", 5, false},
+        -:   81:    {"NAVI_C_DIGIKEY7_SEAT_ID = %d", 6, false},
+        -:   82:    {"NAVI_C_DIGIKEY8_SEAT_ID = %d", 7, false},
+        -:   83:    {"NAVI_C_DIGIKEY9_SEAT_ID = %d", 8, false},
+        -:   84:    {"NAVI_C_DIGIKEY10_SEAT_ID = %d", 9, false},
+        -:   85:    {"NAVI_C_DIGIKEY11_SEAT_ID = %d", 10, false},
+        -:   86:    {"NAVI_C_DIGIKEY12_SEAT_ID = %d", 11, false},
+        -:   87:    {"NAVI_C_DIGIKEY13_SEAT_ID = %d", 12, false},
+        -:   88:    {"NAVI_C_DIGIKEY14_SEAT_ID = %d", 13, false},
+        -:   89:    {"NAVI_C_DIGIKEY15_SEAT_ID = %d", 14, false},
+        -:   90:    {"NAVI_C_DIGIKEY16_SEAT_ID = %d", 15, false},
+        -:   91:};
+        -:   92:
+        -:   93:// Write ranges: the sheets' value tables, else the signal's width.
+        -:   94:constexpr HondaWriteCheck kCheck_HONDA_SEAT_MEMORY[] = {
+        -:   95:    {0, 4, "HONDA_SEAT_MEMORY[0] Out Of Range"},
+        -:   96:    {0, 4, "HONDA_SEAT_MEMORY[1] Out Of Range"},
+        -:   97:};
+        -:   98:constexpr HondaWriteCheck kCheck_HONDA_FOB_USERID[] = {
+        -:   99:    {0, 10, "HONDA_FOB_USERID[0] Out Of Range"},
+        -:  100:    {0, 10, "HONDA_FOB_USERID[1] Out Of Range"},
+        -:  101:};
+        -:  102:constexpr HondaWriteCheck kCheck_HONDA_USER_ID[] = {
+        -:  103:    {0, 10, "HONDA_USER_ID[0] Out Of Range"},
+        -:  104:    {0, 1, "HONDA_USER_ID[1] Out Of Range"},
+        -:  105:    {0, 3, "HONDA_USER_ID[2] Out Of Range"},
+        -:  106:};
+        -:  107:constexpr HondaWriteCheck kCheck_HONDA_DIGIKEY_USERID[] = {
+        -:  108:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  109:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  110:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  111:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  112:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  113:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  114:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  115:    {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"}, {0, 15, "HONDA_DIGIKEY_USERID Out Of Range"},
+        -:  116:};
+        -:  117:constexpr HondaWriteCheck kCheck_HONDA_SEAT_BACKREST_ANGLE_1_POS_SET[] = {
+        -:  118:    {-127, 127, "HONDA_SEAT_BACKREST_ANGLE_1_POS_SET Out Of Range"},
+        -:  119:};
+        -:  120:constexpr HondaWriteCheck kCheck_HONDA_SEAT_FORE_AFT_POS_SET[] = {
+        -:  121:    {-383, 383, "HONDA_SEAT_FORE_AFT_POS_SET Out Of Range"},
+        -:  122:};
+        -:  123:constexpr HondaWriteCheck kCheck_HONDA_SEAT_HEIGHT_POS_SET[] = {
+        -:  124:    {-127, 127, "HONDA_SEAT_HEIGHT_POS_SET Out Of Range"},
+        -:  125:};
+        -:  126:
+        -:  127:// The signals each CAN write drives, element by element, all in one frame.
+        -:  128:// The first two rows' signals belong to the HONDA_CUSTOMIZE_DPMS_* writes
+        -:  129:// of QuickControl, as does NAVI_C_SEAT_ID.
+        -:  130:struct SeatWrite {
+        -:  131:  int32_t propId;
+        -:  132:  int32_t frameId;
+        -:  133:  int32_t signals[16];
+        -:  134:  std::size_t count;
+        -:  135:};
+        -:  136:constexpr SeatWrite kSeatWrites[] = {
+        -:  137:    // HONDA_SEAT_MEMORY: NAVI_C_POS1_DA, _POS2_DA, _POS_DA_STME, _POS_DA_STRE
+        -:  138:    {kSeatMemory,
+        -:  139:     static_cast<int32_t>(0x05FA6F55),
+        -:  140:     {static_cast<int32_t>(0x2141570F), static_cast<int32_t>(0x2141E00C),
+        -:  141:      static_cast<int32_t>(0x2141E00D), static_cast<int32_t>(0x21415710)},
+        -:  142:     4U},
+        -:  143:    // HONDA_FOB_USERID: NAVI_C_FOB1_SEAT_ID, _FOB2_SEAT_ID
+        -:  144:    {static_cast<int32_t>(0x2541B081),
+        -:  145:     static_cast<int32_t>(0x11FA6E55),
+        -:  146:     {static_cast<int32_t>(0x21405736), static_cast<int32_t>(0x21405737)},
+        -:  147:     2U},
+        -:  148:    // HONDA_USER_ID: NAVI_C_SEAT_ID, _USER_GUEST, _USER_AUTH
+        -:  149:    {static_cast<int32_t>(0x2541B082),
+        -:  150:     static_cast<int32_t>(0x05FA7055),
+        -:  151:     {static_cast<int32_t>(0x2140570E), static_cast<int32_t>(0x2541E00F),
+        -:  152:      static_cast<int32_t>(0x2541E010)},
+        -:  153:     3U},
+        -:  154:    // HONDA_DIGIKEY_USERID: NAVI_C_DIGIKEY1_SEAT_ID … _DIGIKEY16_SEAT_ID
+        -:  155:    {static_cast<int32_t>(0x2541B086),
+        -:  156:     static_cast<int32_t>(0x11FAB555),
+        -:  157:     {static_cast<int32_t>(0x2541B086), static_cast<int32_t>(0x2541E000),
+        -:  158:      static_cast<int32_t>(0x2541E001), static_cast<int32_t>(0x2541E002),
+        -:  159:      static_cast<int32_t>(0x2541E003), static_cast<int32_t>(0x2541E004),
+        -:  160:      static_cast<int32_t>(0x2541E005), static_cast<int32_t>(0x2541E006),
+        -:  161:      static_cast<int32_t>(0x2541E007), static_cast<int32_t>(0x2541E008),
+        -:  162:      static_cast<int32_t>(0x2541E009), static_cast<int32_t>(0x2541E00A),
+        -:  163:      static_cast<int32_t>(0x2541E00B), static_cast<int32_t>(0x2541E00C),
+        -:  164:      static_cast<int32_t>(0x2541E00D), static_cast<int32_t>(0x2541E00E)},
+        -:  165:     16U},
+        -:  166:};
+        -:  167:
+function _ZN5honda3oem7modules12_GLOBAL__N_19seatWriteEi called 3 returned 100% blocks executed 86%
+        3:  168:const SeatWrite *seatWrite(int32_t propId) {
+        7:  169:  for (const SeatWrite &w : kSeatWrites) {
+branch  0 taken 7
+branch  1 taken 0 (fallthrough)
+        7:  170:    if (w.propId == propId) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 4
+        3:  171:      return &w;
+        -:  172:    }
+        -:  173:  }
+    #####:  174:  return nullptr;  // GCOVR_EXCL_LINE: every write that reaches sendValue() is listed
+        -:  175:}
+        -:  176:
+        -:  177:// Sorted ascending — isManagedProperty() binary-searches this.
+        -:  178:constexpr int32_t kManagedIds[] = {
+        -:  179:    static_cast<int32_t>(0x254010E1), // HONDA_SEAT_HEIGHT_POS_SET
+        -:  180:    static_cast<int32_t>(0x2540A838), // HONDA_SEAT_BACKREST_ANGLE_1_POS_SET
+        -:  181:    static_cast<int32_t>(0x2540B087), // HONDA_SEAT_LAST_POSITION
+        -:  182:    static_cast<int32_t>(0x2540D34D), // HONDA_SEAT_FORE_AFT_POS_SET
+        -:  183:    static_cast<int32_t>(0x2541B080), // HONDA_SEAT_MEMORY
+        -:  184:    static_cast<int32_t>(0x2541B081), // HONDA_FOB_USERID
+        -:  185:    static_cast<int32_t>(0x2541B082), // HONDA_USER_ID
+        -:  186:    static_cast<int32_t>(0x2541B083), // HONDA_SEAT_MEMORY_RESULT
+        -:  187:    static_cast<int32_t>(0x2541B084), // HONDA_SEAT_FOB_RECALL_STATUS
+        -:  188:    static_cast<int32_t>(0x2541B085), // HONDA_SEAT_MANUAL_STATUS
+        -:  189:    static_cast<int32_t>(0x2541B086), // HONDA_DIGIKEY_USERID
+        -:  190:};
+        -:  191:constexpr std::size_t kManagedIdCount =
+        -:  192:    sizeof(kManagedIds) / sizeof(kManagedIds[0]);
+        -:  193:
+        -:  194:template <std::size_t N>
+function _ZN5honda3oem7modules12_GLOBAL__N_17countOfILm4EEEmRAT__KNS1_9LogOutputE called 1 returned 100% blocks executed 100%
+        1:  195:constexpr std::size_t countOf(const LogOutput (&)[N]) {
+        1:  196:  return N;
+        -:  197:}
+        -:  198:template <std::size_t N>
+function _ZN5honda3oem7modules12_GLOBAL__N_17countOfILm2EEEmRAT__KNS1_15HondaWriteCheckE called 1 returned 100% blocks executed 100%
+        1:  199:constexpr std::size_t countOf(const HondaWriteCheck (&)[N]) {
+        1:  200:  return N;
+        -:  201:}
+        -:  202:
+        -:  203:// A write range-checked and stored: no frame carries it yet.
+function _ZN5honda3oem7modules12_GLOBAL__N_111storedWriteEiPKcPKNS1_15HondaWriteCheckE called 3 returned 100% blocks executed 100%
+        3:  204:HondaBinding storedWrite(int32_t propId, const char *name,
+        -:  205:                         const HondaWriteCheck *check) {
+        3:  206:  HondaBinding b;
+call    0 returned 3
+        3:  207:  b.propId = propId;
+        3:  208:  b.name = name;
+        3:  209:  b.transport = Transport::IPC_OTHER;
+        3:  210:  b.writeChecks = check;
+        3:  211:  b.writeCheckCount = 1U;
+        3:  212:  b.writeSizeLog = "Wrong Data Size";
+        3:  213:  b.onInputOutOfRange = ErrorAction::DISCARD;
+        3:  214:  b.onCommunicationError = ErrorAction::DISCARD;
+        3:  215:  b.onDeviceError = ErrorAction::DISCARD;
+        3:  216:  return b;
+        -:  217:}
+        -:  218:
+        -:  219:// A CAN write of the user ids, kept across +B off.
+        -:  220:template <std::size_t L, std::size_t C>
+        3:  221:HondaBinding keptWrite(int32_t propId, const char *name,
+        -:  222:                       const LogOutput (&log)[L], const HondaWriteCheck (&check)[C],
+        -:  223:                       std::vector<int32_t> initial) {
+        3:  224:  HondaBinding b;
+        3:  225:  b.propId = propId;
+        3:  226:  b.name = name;
+        3:  227:  b.logOutputs = log;
+        3:  228:  b.logOutputCount = L;
+        3:  229:  b.writeChecks = check;
+        3:  230:  b.writeCheckCount = C;
+        3:  231:  b.writeSizeLog = "Wrong Data Size";
+        3:  232:  b.initialValue = initial.front();
+        3:  233:  b.initialInt32Values = std::move(initial);
+        3:  234:  b.persisted = true;
+        3:  235:  b.sendInitialAtStart = true;
+        3:  236:  b.onInputOutOfRange = ErrorAction::DISCARD;
+        3:  237:  b.onCommunicationError = ErrorAction::DISCARD;
+        3:  238:  b.onDeviceError = ErrorAction::DISCARD;
+        3:  239:  return b;
+        -:  240:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_19keptWriteILm16ELm16EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputERAT0__KNS1_15HondaWriteCheckESt6vectorIiSaIiEE:
+function _ZN5honda3oem7modules12_GLOBAL__N_19keptWriteILm16ELm16EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputERAT0__KNS1_15HondaWriteCheckESt6vectorIiSaIiEE called 1 returned 100% blocks executed 100%
+        1:  221:HondaBinding keptWrite(int32_t propId, const char *name,
+        -:  222:                       const LogOutput (&log)[L], const HondaWriteCheck (&check)[C],
+        -:  223:                       std::vector<int32_t> initial) {
+        1:  224:  HondaBinding b;
+call    0 returned 1
+        1:  225:  b.propId = propId;
+        1:  226:  b.name = name;
+        1:  227:  b.logOutputs = log;
+        1:  228:  b.logOutputCount = L;
+        1:  229:  b.writeChecks = check;
+        1:  230:  b.writeCheckCount = C;
+        1:  231:  b.writeSizeLog = "Wrong Data Size";
+        1:  232:  b.initialValue = initial.front();
+call    0 returned 1
+        1:  233:  b.initialInt32Values = std::move(initial);
+call    0 returned 1
+call    1 returned 1
+        1:  234:  b.persisted = true;
+        1:  235:  b.sendInitialAtStart = true;
+        1:  236:  b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  237:  b.onCommunicationError = ErrorAction::DISCARD;
+        1:  238:  b.onDeviceError = ErrorAction::DISCARD;
+        1:  239:  return b;
+        -:  240:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_19keptWriteILm3ELm3EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputERAT0__KNS1_15HondaWriteCheckESt6vectorIiSaIiEE:
+function _ZN5honda3oem7modules12_GLOBAL__N_19keptWriteILm3ELm3EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputERAT0__KNS1_15HondaWriteCheckESt6vectorIiSaIiEE called 1 returned 100% blocks executed 100%
+        1:  221:HondaBinding keptWrite(int32_t propId, const char *name,
+        -:  222:                       const LogOutput (&log)[L], const HondaWriteCheck (&check)[C],
+        -:  223:                       std::vector<int32_t> initial) {
+        1:  224:  HondaBinding b;
+call    0 returned 1
+        1:  225:  b.propId = propId;
+        1:  226:  b.name = name;
+        1:  227:  b.logOutputs = log;
+        1:  228:  b.logOutputCount = L;
+        1:  229:  b.writeChecks = check;
+        1:  230:  b.writeCheckCount = C;
+        1:  231:  b.writeSizeLog = "Wrong Data Size";
+        1:  232:  b.initialValue = initial.front();
+call    0 returned 1
+        1:  233:  b.initialInt32Values = std::move(initial);
+call    0 returned 1
+call    1 returned 1
+        1:  234:  b.persisted = true;
+        1:  235:  b.sendInitialAtStart = true;
+        1:  236:  b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  237:  b.onCommunicationError = ErrorAction::DISCARD;
+        1:  238:  b.onDeviceError = ErrorAction::DISCARD;
+        1:  239:  return b;
+        -:  240:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_19keptWriteILm2ELm2EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputERAT0__KNS1_15HondaWriteCheckESt6vectorIiSaIiEE:
+function _ZN5honda3oem7modules12_GLOBAL__N_19keptWriteILm2ELm2EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputERAT0__KNS1_15HondaWriteCheckESt6vectorIiSaIiEE called 1 returned 100% blocks executed 100%
+        1:  221:HondaBinding keptWrite(int32_t propId, const char *name,
+        -:  222:                       const LogOutput (&log)[L], const HondaWriteCheck (&check)[C],
+        -:  223:                       std::vector<int32_t> initial) {
+        1:  224:  HondaBinding b;
+call    0 returned 1
+        1:  225:  b.propId = propId;
+        1:  226:  b.name = name;
+        1:  227:  b.logOutputs = log;
+        1:  228:  b.logOutputCount = L;
+        1:  229:  b.writeChecks = check;
+        1:  230:  b.writeCheckCount = C;
+        1:  231:  b.writeSizeLog = "Wrong Data Size";
+        1:  232:  b.initialValue = initial.front();
+call    0 returned 1
+        1:  233:  b.initialInt32Values = std::move(initial);
+call    0 returned 1
+call    1 returned 1
+        1:  234:  b.persisted = true;
+        1:  235:  b.sendInitialAtStart = true;
+        1:  236:  b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  237:  b.onCommunicationError = ErrorAction::DISCARD;
+        1:  238:  b.onDeviceError = ErrorAction::DISCARD;
+        1:  239:  return b;
+        -:  240:}
+------------------
+        -:  241:
+        -:  242:template <std::size_t L>
+        4:  243:HondaBinding seatRead(int32_t propId, const char *name, const LogOutput (&log)[L],
+        -:  244:                      std::vector<int32_t> initial, PowerBehavior power) {
+        4:  245:  HondaBinding b;
+        4:  246:  b.propId = propId;
+        4:  247:  b.name = name;
+        4:  248:  b.logOutputs = log;
+        4:  249:  b.logOutputCount = L;
+        4:  250:  b.initialValue = 0;
+        4:  251:  b.initialInt32Values = std::move(initial);
+        4:  252:  b.powerBehavior = power;
+        4:  253:  b.commLossMs = kCommLossMs;
+        4:  254:  b.onInputOutOfRange = ErrorAction::USE_INITIAL_VALUE;
+        4:  255:  b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        4:  256:  b.onDeviceError = ErrorAction::USE_INITIAL_VALUE;
+        4:  257:  return b;
+        -:  258:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_18seatReadILm2EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputESt6vectorIiSaIiEENS1_13PowerBehaviorE:
+function _ZN5honda3oem7modules12_GLOBAL__N_18seatReadILm2EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputESt6vectorIiSaIiEENS1_13PowerBehaviorE called 2 returned 100% blocks executed 100%
+        2:  243:HondaBinding seatRead(int32_t propId, const char *name, const LogOutput (&log)[L],
+        -:  244:                      std::vector<int32_t> initial, PowerBehavior power) {
+        2:  245:  HondaBinding b;
+call    0 returned 2
+        2:  246:  b.propId = propId;
+        2:  247:  b.name = name;
+        2:  248:  b.logOutputs = log;
+        2:  249:  b.logOutputCount = L;
+        2:  250:  b.initialValue = 0;
+        2:  251:  b.initialInt32Values = std::move(initial);
+call    0 returned 2
+call    1 returned 2
+        2:  252:  b.powerBehavior = power;
+        2:  253:  b.commLossMs = kCommLossMs;
+        2:  254:  b.onInputOutOfRange = ErrorAction::USE_INITIAL_VALUE;
+        2:  255:  b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        2:  256:  b.onDeviceError = ErrorAction::USE_INITIAL_VALUE;
+        2:  257:  return b;
+        -:  258:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_18seatReadILm4EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputESt6vectorIiSaIiEENS1_13PowerBehaviorE:
+function _ZN5honda3oem7modules12_GLOBAL__N_18seatReadILm4EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputESt6vectorIiSaIiEENS1_13PowerBehaviorE called 1 returned 100% blocks executed 100%
+        1:  243:HondaBinding seatRead(int32_t propId, const char *name, const LogOutput (&log)[L],
+        -:  244:                      std::vector<int32_t> initial, PowerBehavior power) {
+        1:  245:  HondaBinding b;
+call    0 returned 1
+        1:  246:  b.propId = propId;
+        1:  247:  b.name = name;
+        1:  248:  b.logOutputs = log;
+        1:  249:  b.logOutputCount = L;
+        1:  250:  b.initialValue = 0;
+        1:  251:  b.initialInt32Values = std::move(initial);
+call    0 returned 1
+call    1 returned 1
+        1:  252:  b.powerBehavior = power;
+        1:  253:  b.commLossMs = kCommLossMs;
+        1:  254:  b.onInputOutOfRange = ErrorAction::USE_INITIAL_VALUE;
+        1:  255:  b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  256:  b.onDeviceError = ErrorAction::USE_INITIAL_VALUE;
+        1:  257:  return b;
+        -:  258:}
+------------------
+_ZN5honda3oem7modules12_GLOBAL__N_18seatReadILm1EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputESt6vectorIiSaIiEENS1_13PowerBehaviorE:
+function _ZN5honda3oem7modules12_GLOBAL__N_18seatReadILm1EEENS1_12HondaBindingEiPKcRAT__KNS1_9LogOutputESt6vectorIiSaIiEENS1_13PowerBehaviorE called 1 returned 100% blocks executed 100%
+        1:  243:HondaBinding seatRead(int32_t propId, const char *name, const LogOutput (&log)[L],
+        -:  244:                      std::vector<int32_t> initial, PowerBehavior power) {
+        1:  245:  HondaBinding b;
+call    0 returned 1
+        1:  246:  b.propId = propId;
+        1:  247:  b.name = name;
+        1:  248:  b.logOutputs = log;
+        1:  249:  b.logOutputCount = L;
+        1:  250:  b.initialValue = 0;
+        1:  251:  b.initialInt32Values = std::move(initial);
+call    0 returned 1
+call    1 returned 1
+        1:  252:  b.powerBehavior = power;
+        1:  253:  b.commLossMs = kCommLossMs;
+        1:  254:  b.onInputOutOfRange = ErrorAction::USE_INITIAL_VALUE;
+        1:  255:  b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  256:  b.onDeviceError = ErrorAction::USE_INITIAL_VALUE;
+        1:  257:  return b;
+        -:  258:}
+------------------
+        -:  259:
+        -:  260:// Built once at static initialisation; the vector initialisers give gcov
+        -:  261:// landing pads no test can reach.
+        -:  262:// GCOVR_EXCL_START
+        -:  263:const HondaBinding kBindings[] = {
+        -:  264:    storedWrite(static_cast<int32_t>(0x254010E1), "HONDA_SEAT_HEIGHT_POS_SET",
+        -:  265:                kCheck_HONDA_SEAT_HEIGHT_POS_SET),
+        -:  266:    storedWrite(static_cast<int32_t>(0x2540A838), "HONDA_SEAT_BACKREST_ANGLE_1_POS_SET",
+        -:  267:                kCheck_HONDA_SEAT_BACKREST_ANGLE_1_POS_SET),
+        -:  268:    // Scalar, carried on its own signal id.
+        -:  269:    seatRead(static_cast<int32_t>(0x2540B087), "HONDA_SEAT_LAST_POSITION",
+        -:  270:             kLog_HONDA_SEAT_LAST_POSITION, {}, PowerBehavior::NO_ACTION),
+        -:  271:    storedWrite(static_cast<int32_t>(0x2540D34D), "HONDA_SEAT_FORE_AFT_POS_SET",
+        -:  272:                kCheck_HONDA_SEAT_FORE_AFT_POS_SET),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE_clEv called 1 returned 100% blocks executed 78%
+        1:  273:    [] {
+        1:  274:      HondaBinding b;
+call    0 returned 1
+        1:  275:      b.propId = kSeatMemory;
+        1:  276:      b.name = "HONDA_SEAT_MEMORY";
+        1:  277:      b.logOutputs = kLog_HONDA_SEAT_MEMORY;
+        1:  278:      b.logOutputCount = countOf(kLog_HONDA_SEAT_MEMORY);
+call    0 returned 1
+        1:  279:      b.writeChecks = kCheck_HONDA_SEAT_MEMORY;
+        1:  280:      b.writeCheckCount = countOf(kCheck_HONDA_SEAT_MEMORY);
+call    0 returned 1
+        1:  281:      b.writeSizeLog = "Wrong Data Size";
+        1:  282:      b.initialInt32Values = {0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  283:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  284:      b.sendInitialAtStart = true;
+        1:  285:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  286:      b.onCommunicationError = ErrorAction::DISCARD;
+        1:  287:      b.onDeviceError = ErrorAction::DISCARD;
+        1:  288:      return b;
+    =====:  289:    }(),
+call    0 never executed
+        -:  290:    keptWrite(static_cast<int32_t>(0x2541B081), "HONDA_FOB_USERID", kLog_HONDA_FOB_USERID,
+        -:  291:              kCheck_HONDA_FOB_USERID, {1, 2}),
+        -:  292:    // [1,0,1] is the value with the HPA function; nothing in the tree
+        -:  293:    // says whether the car has it.
+        -:  294:    keptWrite(static_cast<int32_t>(0x2541B082), "HONDA_USER_ID", kLog_HONDA_USER_ID,
+        -:  295:              kCheck_HONDA_USER_ID, {1, 0, 1}),
+        -:  296:    seatRead(static_cast<int32_t>(0x2541B083), "HONDA_SEAT_MEMORY_RESULT",
+        -:  297:             kLog_HONDA_SEAT_MEMORY_RESULT, {0, 0, 0, 0}, PowerBehavior::USE_INITIAL_VALUE),
+        -:  298:    // An event received before Android started stands; resume keeps it.
+        -:  299:    seatRead(static_cast<int32_t>(0x2541B084), "HONDA_SEAT_FOB_RECALL_STATUS",
+        -:  300:             kLog_HONDA_SEAT_FOB_RECALL_STATUS, {0, 0}, PowerBehavior::NO_ACTION),
+        -:  301:    seatRead(static_cast<int32_t>(0x2541B085), "HONDA_SEAT_MANUAL_STATUS",
+        -:  302:             kLog_HONDA_SEAT_MANUAL_STATUS, {0, 0}, PowerBehavior::NO_ACTION),
+        -:  303:    keptWrite(static_cast<int32_t>(0x2541B086), "HONDA_DIGIKEY_USERID",
+        -:  304:              kLog_HONDA_DIGIKEY_USERID, kCheck_HONDA_DIGIKEY_USERID,
+        -:  305:              std::vector<int32_t>(16U, 0)),
+        -:  306:};
+        -:  307:// GCOVR_EXCL_STOP
+        -:  308:constexpr std::size_t kBindingCount = sizeof(kBindings) / sizeof(kBindings[0]);
+        -:  309:
+        -:  310:} // namespace
+        -:  311:
+function _ZN5honda3oem7modules15HondaSeatModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 28 returned 100% blocks executed 100%
+       28:  312:HondaSeatModule::HondaSeatModule(::honda::oem::VehiclePropertyStore *propStore,
+       28:  313:                                 ::honda::oem::IVehicleHardware *vehicleHal)
+       56:  314:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 28
+call    1 returned 28
+branch  2 taken 28 (fallthrough)
+branch  3 taken 28
+       35:  315:HondaSeatModule::~HondaSeatModule() { seatMoveDestroyed(); }
+------------------
+_ZN5honda3oem7modules15HondaSeatModuleD0Ev:
+function _ZN5honda3oem7modules15HondaSeatModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:  315:HondaSeatModule::~HondaSeatModule() { seatMoveDestroyed(); }
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules15HondaSeatModuleD2Ev:
+function _ZN5honda3oem7modules15HondaSeatModuleD2Ev called 28 returned 100% blocks executed 100%
+       28:  315:HondaSeatModule::~HondaSeatModule() { seatMoveDestroyed(); }
+call    0 returned 28
+call    1 returned 28
+------------------
+        -:  316:
+function _ZN5honda3oem7modules15HondaSeatModule17isManagedPropertyEi called 19 returned 100% blocks executed 100%
+       19:  317:bool HondaSeatModule::isManagedProperty(int32_t propId) {
+       31:  318:  return std::binary_search(kManagedIds, kManagedIds + kManagedIdCount, propId) ||
+call    0 returned 19
+branch  1 taken 12 (fallthrough)
+branch  2 taken 7
+       31:  319:         isSeatMoveInput(propId);
+call    0 returned 12
+branch  1 taken 0 (fallthrough)
+branch  2 taken 12
+        -:  320:}
+        -:  321:
+function _ZN5honda3oem7modules15HondaSeatModule8onCreateEv called 10 returned 100% blocks executed 100%
+       10:  322:void HondaSeatModule::onCreate() {
+       10:  323:  initStaticConfig(kHondaConfigSeat, kHondaConfigSeatCount);
+call    0 returned 10
+       10:  324:  seedBindings(kBindings, kBindingCount);
+call    0 returned 10
+       10:  325:  restorePersisted();
+call    0 returned 10
+       10:  326:  seatMoveCreated();
+call    0 returned 10
+       10:  327:}
+        -:  328:
+function _ZN5honda3oem7modules15HondaSeatModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 1 returned 100% blocks executed 100%
+        1:  329:VehiclePropValuePtr HondaSeatModule::get(const VehiclePropValue &request,
+        -:  330:                                         StatusCode *outStatus) {
+        1:  331:  return handleGet(request, outStatus);
+call    0 returned 1
+        -:  332:}
+        -:  333:
+function _ZN5honda3oem7modules15HondaSeatModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 14 returned 100% blocks executed 100%
+       14:  334:StatusCode HondaSeatModule::set(const VehiclePropValue &value) {
+       14:  335:  StatusCode result = StatusCode::OK;
+       14:  336:  if (seatMoveWrite(value, &result)) {
+call    0 returned 14
+branch  1 taken 14 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 7 (fallthrough)
+branch  4 taken 7
+        7:  337:    return result;
+        -:  338:  }
+        7:  339:  return handleSet(value);
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  340:}
+        -:  341:
+function _ZN5honda3oem7modules15HondaSeatModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 7 returned 100% blocks executed 100%
+        7:  342:bool HondaSeatModule::setPropertyFromVehicle(const VehiclePropValue &value) {
+        7:  343:  if (takeSeatMoveInput(value)) {
+call    0 returned 7
+branch  1 taken 6 (fallthrough)
+branch  2 taken 1
+        6:  344:    return true;
+        -:  345:  }
+        1:  346:  return handleInbound(value);
+call    0 returned 1
+        -:  347:}
+        -:  348:
+function _ZN5honda3oem7modules15HondaSeatModule13memorySignalsERKSt6vectorIiSaIiEE called 3 returned 100% blocks executed 80%
+        3:  349:std::vector<int32_t> HondaSeatModule::memorySignals(const std::vector<int32_t> &op) {
+        3:  350:  if (op.size() != 2U) {
+call    0 returned 3
+branch  1 taken 1 (fallthrough)
+branch  2 taken 2
+        1:  351:    return {};
+call    0 returned 1
+        -:  352:  }
+        2:  353:  const int32_t p1 = op[0];
+call    0 returned 2
+        2:  354:  const int32_t p2 = op[1];
+call    0 returned 2
+        -:  355:  return {
+       2*:  356:      (p1 < 3 && p2 == 0) ? p1 : 0,     // NAVI_C_POS1_DA
+branch  0 taken 2 (fallthrough)
+branch  1 taken 0
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+        2:  357:      (p1 == 0 && p2 < 3) ? p2 : 0,     // NAVI_C_POS2_DA
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+       2*:  358:      (p1 == 3 || p2 == 3) ? 1 : 0,     // NAVI_C_POS_DA_STME
+branch  0 taken 0 (fallthrough)
+branch  1 taken 2
+       2*:  359:      (p1 == 4 || p2 == 4) ? 1 : 0,     // NAVI_C_POS_DA_STRE
+branch  0 taken 0 (fallthrough)
+branch  1 taken 2
+        8:  360:  };
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0
+call    6 returned 2
+call    7 returned 2
+branch  8 taken 2 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 2
+call   11 never executed
+        -:  361:}
+        -:  362:
+function _ZN5honda3oem7modules15HondaSeatModule9sendValueERKNS1_12HondaBindingERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 3 returned 100% blocks executed 69%
+        3:  363:StatusCode HondaSeatModule::sendValue(const HondaBinding &b,
+        -:  364:                                      const VehiclePropValue &value) {
+        3:  365:  const SeatWrite *w = seatWrite(b.propId);
+call    0 returned 3
+        3:  366:  if (w == nullptr) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 3
+    #####:  367:    return HondaModuleBase::sendValue(b, value);  // GCOVR_EXCL_LINE: as above
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  368:  }
+        3:  369:  const bool memory = b.propId == kSeatMemory;
+        -:  370:  const std::vector<int32_t> raws =
+        3:  371:      memory ? memorySignals(value.value.int32Values) : value.value.int32Values;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 2
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 2
+branch  6 taken 2 (fallthrough)
+branch  7 taken 0 (throw)
+        3:  372:  if (raws.size() != w->count) {
+call    0 returned 3
+branch  1 taken 0 (fallthrough)
+branch  2 taken 3
+    #####:  373:    return StatusCode::INVALID_ARG;
+        -:  374:  }
+        3:  375:  HondaWritePlan plan;
+call    0 returned 3
+        3:  376:  plan.frameId = w->frameId;
+       25:  377:  for (std::size_t i = 0; i < w->count; ++i) {
+branch  0 taken 22
+branch  1 taken 3 (fallthrough)
+       22:  378:    plan.fields.push_back({w->signals[i], raws[i]});
+call    0 returned 22
+call    1 returned 22
+branch  2 taken 22 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  379:  }
+        3:  380:  logWrittenOutputs(b, value.areaId, raws);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  381:  {
+        3:  382:    std::lock_guard<std::mutex> lock(mTxMutex);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  383:    const StatusCode sent = transmitMulti(plan);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  384:    if (sent != StatusCode::OK) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 3
+    #####:  385:      return sent;
+        -:  386:    }
+        3:  387:    if (memory) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 2
+        -:  388:      // A later operation owns the frame; its own 0 follows it.
+        1:  389:      const uint32_t gen = ++mPulseGen[b.propId];
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  390:      const bool operation =
+function _ZZN5honda3oem7modules15HondaSeatModule9sendValueERKNS1_12HondaBindingERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUliE_clEi called 1 returned 100% blocks executed 100%
+        2:  391:          std::any_of(raws.begin(), raws.end(), [](int32_t r) { return r != 0; });
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+        1:  392:      if (operation) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+        1:  393:        HondaWritePlan zero = plan;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  394:        for (HondaWriteField &f : zero.fields) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 4
+call    3 returned 5
+branch  4 taken 4
+branch  5 taken 1 (fallthrough)
+        4:  395:          f.raw = 0;
+call    0 returned 4
+        -:  396:        }
+        1:  397:        const int32_t key = b.propId;
+function _ZZN5honda3oem7modules15HondaSeatModule9sendValueERKNS1_12HondaBindingERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE0_clEv called 0 returned 0% blocks executed 0%
+       1*:  398:        scheduleRevert(key, kMemoryEventMs, [this, zero, key, gen] {
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+    #####:  399:          std::lock_guard<std::mutex> guard(mTxMutex);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  400:          if (mPulseGen[key] == gen) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+    #####:  401:            (void)transmitMulti(zero);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  402:          }
+    #####:  403:        });
+call    0 never executed
+call    1 never executed
+        1:  404:      }
+call    0 returned 1
+call    1 never executed
+        -:  405:    }
+        3:  406:  }
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0
+call    3 never executed
+        -:  407:  // The store keeps what the client wrote, not the signals it became.
+        3:  408:  return writeAndNotify(value);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  409:}
+call    0 returned 3
+call    1 returned 3
+call    2 never executed
+call    3 never executed
+        -:  410:
+        -:  411:} // namespace modules
+        -:  412:} // namespace oem
+        -:  413:} // namespace honda

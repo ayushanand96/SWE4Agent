@@ -1,0 +1,37 @@
+{
+  "honda_modules/domains/quickcontrol/HondaQuickcontrolModule.cpp": {
+    "origin": "historical_12th_4th",
+    "lines_hit": 1687,
+    "lines_found": 1687,
+    "branches_hit": 32,
+    "branches_found": 32
+  },
+  "honda_modules/domains/meter/HondaMeterModule.cpp": {
+    "origin": "historical_12th_4th",
+    "lines_hit": 4927,
+    "lines_found": 4947,
+    "branches_hit": 258,
+    "branches_found": 290
+  },
+  "honda_modules/domains/bcm/HondaBcmModule.cpp": {
+    "origin": "historical_12th_4th",
+    "lines_hit": 995,
+    "lines_found": 996,
+    "branches_hit": 56,
+    "branches_found": 56
+  },
+  "honda_modules/domains/aosp_meter/HondaAospMeterModule.cpp": {
+    "origin": "extended_domains_swe4_tests",
+    "lines_hit": 320,
+    "lines_found": 320,
+    "branches_hit": 379,
+    "branches_found": 419
+  },
+  "honda_modules/domains/aosp_other_ecu/HondaAospOtherEcuModule.cpp": {
+    "origin": "extended_domains_swe4_tests",
+    "lines_hit": 610,
+    "lines_found": 610,
+    "branches_hit": 678,
+    "branches_found": 754
+  }
+}

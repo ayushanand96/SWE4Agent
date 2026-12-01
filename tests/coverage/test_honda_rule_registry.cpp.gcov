@@ -1,0 +1,411 @@
+        -:    0:Source:honda_modules/test_honda_rule_registry.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_rule_registry.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_rule_registry.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for HondaRuleRegistry (ASPICE SWE.4)
+        -:    5: */
+        -:    6:#include <gtest/gtest.h>
+        -:    7:#include <honda/oem/modules/HondaRuleRegistry.h>
+        -:    8:#include <cstdlib>
+        -:    9:
+        -:   10:namespace honda {
+        -:   11:namespace oem {
+        -:   12:namespace modules {
+        -:   13:namespace test {
+        -:   14:
+        -:   15:class HondaRuleRegistryTest : public ::testing::Test {
+        -:   16:protected:
+function _ZN5honda3oem7modules4test21HondaRuleRegistryTest5SetUpEv called 4 returned 100% blocks executed 100%
+        4:   17:    void SetUp() override {
+        -:   18:        // Clean up environment variables for test rule IDs
+        4:   19:        unsetenv("HONDA_VHAL_RULE_R02_ENABLED");
+call    0 returned 4
+        4:   20:        unsetenv("HONDA_VHAL_RULE_R03_ENABLED");
+call    0 returned 4
+        4:   21:        unsetenv("HONDA_VHAL_RULE_R04_ENABLED");
+call    0 returned 4
+        4:   22:        unsetenv("HONDA_VHAL_RULE_TEST_ENABLED");
+call    0 returned 4
+        4:   23:    }
+        -:   24:
+function _ZN5honda3oem7modules4test21HondaRuleRegistryTest8TearDownEv called 4 returned 100% blocks executed 100%
+        4:   25:    void TearDown() override {
+        4:   26:        unsetenv("HONDA_VHAL_RULE_R02_ENABLED");
+call    0 returned 4
+        4:   27:        unsetenv("HONDA_VHAL_RULE_R03_ENABLED");
+call    0 returned 4
+        4:   28:        unsetenv("HONDA_VHAL_RULE_R04_ENABLED");
+call    0 returned 4
+        4:   29:        unsetenv("HONDA_VHAL_RULE_TEST_ENABLED");
+call    0 returned 4
+        4:   30:    }
+        -:   31:};
+        -:   32:
+        -:   33:// UT_RULE_01: Unset rule defaults to enabled (true)
+        3:   34:TEST_F(HondaRuleRegistryTest, DefaultState_ReturnsTrue) {
+        1:   35:    HondaRuleRegistry& registry = HondaRuleRegistry::instance();
+        1:   36:    EXPECT_TRUE(registry.isRuleEnabled("R02"));
+        1:   37:    EXPECT_TRUE(registry.isRuleEnabled("R03"));
+        1:   38:    EXPECT_TRUE(registry.isRuleEnabled("NON_EXISTENT_RULE"));
+        1:   39:}
+------------------
+_ZN5honda3oem7modules4test51HondaRuleRegistryTest_DefaultState_ReturnsTrue_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test51HondaRuleRegistryTest_DefaultState_ReturnsTrue_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:   34:TEST_F(HondaRuleRegistryTest, DefaultState_ReturnsTrue) {
+        1:   35:    HondaRuleRegistry& registry = HondaRuleRegistry::instance();
+call    0 returned 1
+        1:   36:    EXPECT_TRUE(registry.isRuleEnabled("R02"));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   37:    EXPECT_TRUE(registry.isRuleEnabled("R03"));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   38:    EXPECT_TRUE(registry.isRuleEnabled("NON_EXISTENT_RULE"));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   39:}
+------------------
+_ZNK5honda3oem7modules4testL57HondaRuleRegistryTest_DefaultState_ReturnsTrue_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL57HondaRuleRegistryTest_DefaultState_ReturnsTrue_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   34:TEST_F(HondaRuleRegistryTest, DefaultState_ReturnsTrue) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL54HondaRuleRegistryTest_DefaultState_ReturnsTrue_FactoryEv:
+function _ZN5honda3oem7modules4testL54HondaRuleRegistryTest_DefaultState_ReturnsTrue_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   34:TEST_F(HondaRuleRegistryTest, DefaultState_ReturnsTrue) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   40:
+        -:   41:// UT_RULE_02: Test falsey environment variable values
+        3:   42:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_FalseyValues) {
+        1:   43:    HondaRuleRegistry& registry = HondaRuleRegistry::instance();
+        -:   44:
+        1:   45:    const char* falseyValues[] = {"0", "false", "FALSE", "off", "OFF", "no", "NO"};
+        8:   46:    for (const char* val : falseyValues) {
+        7:   47:        setenv("HONDA_VHAL_RULE_R03_ENABLED", val, 1);
+        7:   48:        EXPECT_FALSE(registry.isRuleEnabled("R03")) << "Failed for falsey value: " << val;
+        -:   49:    }
+        1:   50:}
+------------------
+_ZN5honda3oem7modules4test59HondaRuleRegistryTest_EnvironmentVariable_FalseyValues_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaRuleRegistryTest_EnvironmentVariable_FalseyValues_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:   42:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_FalseyValues) {
+        1:   43:    HondaRuleRegistry& registry = HondaRuleRegistry::instance();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   44:
+        1:   45:    const char* falseyValues[] = {"0", "false", "FALSE", "off", "OFF", "no", "NO"};
+        8:   46:    for (const char* val : falseyValues) {
+branch  0 taken 7
+branch  1 taken 1 (fallthrough)
+        7:   47:        setenv("HONDA_VHAL_RULE_R03_ENABLED", val, 1);
+call    0 returned 7
+        7:   48:        EXPECT_FALSE(registry.isRuleEnabled("R03")) << "Failed for falsey value: " << val;
+call    0 returned 7
+call    1 returned 7
+branch  2 taken 7 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 7
+branch  5 taken 7 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 7
+branch  8 taken 7 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 7
+branch 11 taken 7 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 7
+branch 14 taken 7 (fallthrough)
+branch 15 taken 0 (throw)
+call   16 returned 7
+call   17 returned 7
+call   18 returned 7
+call   19 never executed
+call   20 never executed
+call   21 never executed
+        -:   49:    }
+        1:   50:}
+------------------
+_ZNK5honda3oem7modules4testL65HondaRuleRegistryTest_EnvironmentVariable_FalseyValues_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaRuleRegistryTest_EnvironmentVariable_FalseyValues_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   42:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_FalseyValues) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaRuleRegistryTest_EnvironmentVariable_FalseyValues_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaRuleRegistryTest_EnvironmentVariable_FalseyValues_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   42:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_FalseyValues) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   51:
+        -:   52:// UT_RULE_03: Test truthy environment variable values
+        3:   53:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_TruthyValues) {
+        1:   54:    HondaRuleRegistry& registry = HondaRuleRegistry::instance();
+        -:   55:
+        1:   56:    const char* truthyValues[] = {"1", "true", "TRUE", "on", "ON", "yes", "YES", "custom", ""};
+       10:   57:    for (const char* val : truthyValues) {
+        9:   58:        setenv("HONDA_VHAL_RULE_R03_ENABLED", val, 1);
+        9:   59:        EXPECT_TRUE(registry.isRuleEnabled("R03")) << "Failed for truthy value: " << val;
+        -:   60:    }
+        1:   61:}
+------------------
+_ZN5honda3oem7modules4test59HondaRuleRegistryTest_EnvironmentVariable_TruthyValues_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaRuleRegistryTest_EnvironmentVariable_TruthyValues_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:   53:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_TruthyValues) {
+        1:   54:    HondaRuleRegistry& registry = HondaRuleRegistry::instance();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   55:
+        1:   56:    const char* truthyValues[] = {"1", "true", "TRUE", "on", "ON", "yes", "YES", "custom", ""};
+       10:   57:    for (const char* val : truthyValues) {
+branch  0 taken 9
+branch  1 taken 1 (fallthrough)
+        9:   58:        setenv("HONDA_VHAL_RULE_R03_ENABLED", val, 1);
+call    0 returned 9
+        9:   59:        EXPECT_TRUE(registry.isRuleEnabled("R03")) << "Failed for truthy value: " << val;
+call    0 returned 9
+call    1 returned 9
+branch  2 taken 9 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 9
+branch  5 taken 9 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 9
+branch  8 taken 9 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 9
+branch 11 taken 9 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 9
+branch 14 taken 9 (fallthrough)
+branch 15 taken 0 (throw)
+call   16 returned 9
+call   17 returned 9
+call   18 returned 9
+call   19 never executed
+call   20 never executed
+call   21 never executed
+        -:   60:    }
+        1:   61:}
+------------------
+_ZNK5honda3oem7modules4testL65HondaRuleRegistryTest_EnvironmentVariable_TruthyValues_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaRuleRegistryTest_EnvironmentVariable_TruthyValues_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   53:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_TruthyValues) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaRuleRegistryTest_EnvironmentVariable_TruthyValues_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaRuleRegistryTest_EnvironmentVariable_TruthyValues_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   53:TEST_F(HondaRuleRegistryTest, EnvironmentVariable_TruthyValues) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   62:
+        -:   63:// UT_RULE_04: Test Macro expansion HONDA_IF_RULE_ENABLED
+        3:   64:TEST_F(HondaRuleRegistryTest, Macro_HONDA_IF_RULE_ENABLED) {
+        1:   65:    setenv("HONDA_VHAL_RULE_R04_ENABLED", "0", 1);
+        -:   66:
+        1:   67:    bool executedIf = false;
+        1:   68:    HONDA_IF_RULE_ENABLED("R04") {
+    #####:   69:        executedIf = true;
+        -:   70:    }
+        1:   71:    EXPECT_FALSE(executedIf);
+        -:   72:
+        1:   73:    setenv("HONDA_VHAL_RULE_R04_ENABLED", "1", 1);
+        1:   74:    HONDA_IF_RULE_ENABLED("R04") {
+        1:   75:        executedIf = true;
+        -:   76:    }
+        1:   77:    EXPECT_TRUE(executedIf);
+        1:   78:}
+------------------
+_ZN5honda3oem7modules4test54HondaRuleRegistryTest_Macro_HONDA_IF_RULE_ENABLED_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test54HondaRuleRegistryTest_Macro_HONDA_IF_RULE_ENABLED_Test8TestBodyEv called 1 returned 100% blocks executed 66%
+        1:   64:TEST_F(HondaRuleRegistryTest, Macro_HONDA_IF_RULE_ENABLED) {
+        1:   65:    setenv("HONDA_VHAL_RULE_R04_ENABLED", "0", 1);
+call    0 returned 1
+        -:   66:
+        1:   67:    bool executedIf = false;
+        1:   68:    HONDA_IF_RULE_ENABLED("R04") {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 0 (fallthrough)
+branch  3 taken 1
+    #####:   69:        executedIf = true;
+        -:   70:    }
+        1:   71:    EXPECT_FALSE(executedIf);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+call   12 never executed
+        -:   72:
+        1:   73:    setenv("HONDA_VHAL_RULE_R04_ENABLED", "1", 1);
+call    0 returned 1
+        1:   74:    HONDA_IF_RULE_ENABLED("R04") {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+        1:   75:        executedIf = true;
+        -:   76:    }
+        1:   77:    EXPECT_TRUE(executedIf);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   78:}
+------------------
+_ZNK5honda3oem7modules4testL60HondaRuleRegistryTest_Macro_HONDA_IF_RULE_ENABLED_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL60HondaRuleRegistryTest_Macro_HONDA_IF_RULE_ENABLED_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   64:TEST_F(HondaRuleRegistryTest, Macro_HONDA_IF_RULE_ENABLED) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL57HondaRuleRegistryTest_Macro_HONDA_IF_RULE_ENABLED_FactoryEv:
+function _ZN5honda3oem7modules4testL57HondaRuleRegistryTest_Macro_HONDA_IF_RULE_ENABLED_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   64:TEST_F(HondaRuleRegistryTest, Macro_HONDA_IF_RULE_ENABLED) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   79:
+        -:   80:}  // namespace test
+        -:   81:}  // namespace modules
+        -:   82:}  // namespace oem
+        -:   83:}  // namespace honda

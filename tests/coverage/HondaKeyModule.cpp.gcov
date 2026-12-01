@@ -1,0 +1,794 @@
+        -:    0:Source:../honda_modules/src/HondaKeyModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaKeyModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaKeyModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaKeyModule.cpp — see HondaKeyModule.h.
+        -:    5: */
+        -:    6:#include <honda/oem/modules/HondaKeyModule.h>
+        -:    7:
+        -:    8:#include <atomic>
+        -:    9:#include <cstdio>
+        -:   10:
+        -:   11:#if defined(HONDA_KEY_USRCMM)
+        -:   12:#include <usrcmmlib.h>
+        -:   13:#endif
+        -:   14:
+        -:   15:// HAPPI Common "Log output": the Error level when an error occurs.
+        -:   16:#if defined(__ANDROID__)
+        -:   17:#include <log/log.h>
+        -:   18:#define HONDA_KEY_ERROR(tag, msg) \
+        -:   19:    ((void)__android_log_print(ANDROID_LOG_ERROR, (tag), "%s", (msg)))
+        -:   20:#else
+        -:   21:#define HONDA_KEY_ERROR(tag, msg) ((void)std::fprintf(stderr, "E/%s: %s\n", (tag), (msg)))
+        -:   22:#endif
+        -:   23:
+        -:   24:namespace honda {
+        -:   25:namespace oem {
+        -:   26:namespace modules {
+        -:   27:
+        -:   28:namespace {
+        -:   29:
+        -:   30:// Multimedia-pad areas (1-10 = A-J) of the gesture area table, read with
+        -:   31:// the 26M key and event code lists. Talk F, track left C, track right D;
+        -:   32:// a swipe on the volume pad: I up, J down. Areas the lists do not settle
+        -:   33:// (the cross pad's up, down and centre, the volume mute push, the ECU
+        -:   34:// adjust switch) report nothing.
+        -:   35:constexpr uint8_t kAreaC = 3;
+        -:   36:constexpr uint8_t kAreaD = 4;
+        -:   37:constexpr uint8_t kAreaF = 6;
+        -:   38:constexpr uint8_t kAreaI = 9;
+        -:   39:constexpr uint8_t kAreaJ = 10;
+        -:   40:
+        -:   41:constexpr int32_t kKeycodeVoiceAssist = 231;
+        -:   42:constexpr int32_t kKeycodeMediaPrevious = 88;
+        -:   43:constexpr int32_t kKeycodeMediaNext = 87;
+        -:   44:constexpr int32_t kEventVolumeDown = 1001;
+        -:   45:constexpr int32_t kEventVolumeUp = 1002;
+        -:   46:
+        -:   47:const HondaKeyArea kMultimediaAreas[] = {
+        -:   48:    {kAreaC, kKeycodeMediaPrevious, 0},
+        -:   49:    {kAreaD, kKeycodeMediaNext, 0},
+        -:   50:    {kAreaF, kKeycodeVoiceAssist, 0},
+        -:   51:    {kAreaI, 0, kEventVolumeUp},
+        -:   52:    {kAreaJ, 0, kEventVolumeDown},
+        -:   53:};
+        -:   54:
+        -:   55:// VehicleDisplay::MAIN, the target of every 26M key.
+        -:   56:constexpr int32_t kDisplayMain = 0;
+        -:   57:
+        -:   58:std::atomic<HondaKeyModule*> gInstance{nullptr};
+        -:   59:
+        -:   60:#if defined(HONDA_KEY_USRCMM)
+        -:   61:// libusrcmm's callback, on the library's receive thread.
+        -:   62:void onUsrCmm(void*, unsigned int category, unsigned int opc, unsigned int, unsigned char* data,
+        -:   63:              unsigned int length) {
+        -:   64:    HondaKeyModule* const module = HondaKeyModule::instance();
+        -:   65:    if (module != nullptr) {
+        -:   66:        (void)module->onVipCommand(category, opc, data, length);
+        -:   67:    }
+        -:   68:}
+        -:   69:#endif
+        -:   70:
+function _ZN5honda3oem7modules12_GLOBAL__N_111bigEndian32EPKh called 6 returned 100% blocks executed 100%
+        6:   71:uint32_t bigEndian32(const uint8_t* p) {
+        6:   72:    return (static_cast<uint32_t>(p[0]) << 24) | (static_cast<uint32_t>(p[1]) << 16) |
+        6:   73:           (static_cast<uint32_t>(p[2]) << 8) | static_cast<uint32_t>(p[3]);
+        -:   74:}
+        -:   75:
+        -:   76:}  // namespace
+        -:   77:
+function _ZN5honda3oem7modules10keyAreaForEh called 10 returned 100% blocks executed 100%
+       10:   78:const HondaKeyArea* keyAreaFor(uint8_t area) {
+       38:   79:    for (const HondaKeyArea& a : kMultimediaAreas) {
+branch  0 taken 36
+branch  1 taken 2 (fallthrough)
+       36:   80:        if (a.area == area) {
+branch  0 taken 8 (fallthrough)
+branch  1 taken 28
+        8:   81:            return &a;
+        -:   82:        }
+        -:   83:    }
+        2:   84:    return nullptr;
+        -:   85:}
+        -:   86:
+function _ZN5honda3oem7modules14HondaKeyModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 28 returned 100% blocks executed 100%
+       28:   87:HondaKeyModule::HondaKeyModule(::honda::oem::VehiclePropertyStore* propStore,
+       28:   88:                               ::honda::oem::IVehicleHardware* vehicleHal)
+       28:   89:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 28
+call    1 returned 28
+call    2 returned 28
+        -:   90:
+       35:   91:HondaKeyModule::~HondaKeyModule() {
+        -:   92:#if defined(HONDA_KEY_USRCMM)
+        -:   93:    if (mUsrCmm != nullptr) {
+        -:   94:        (void)UsrCmmStop(mUsrCmm);
+        -:   95:    }
+        -:   96:#endif
+       28:   97:    HondaKeyModule* self = this;
+       28:   98:    (void)gInstance.compare_exchange_strong(self, nullptr);
+       35:   99:}
+------------------
+_ZN5honda3oem7modules14HondaKeyModuleD0Ev:
+function _ZN5honda3oem7modules14HondaKeyModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:   91:HondaKeyModule::~HondaKeyModule() {
+        -:   92:#if defined(HONDA_KEY_USRCMM)
+        -:   93:    if (mUsrCmm != nullptr) {
+        -:   94:        (void)UsrCmmStop(mUsrCmm);
+        -:   95:    }
+        -:   96:#endif
+        -:   97:    HondaKeyModule* self = this;
+        -:   98:    (void)gInstance.compare_exchange_strong(self, nullptr);
+        7:   99:}
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules14HondaKeyModuleD2Ev:
+function _ZN5honda3oem7modules14HondaKeyModuleD2Ev called 28 returned 100% blocks executed 100%
+       28:   91:HondaKeyModule::~HondaKeyModule() {
+        -:   92:#if defined(HONDA_KEY_USRCMM)
+        -:   93:    if (mUsrCmm != nullptr) {
+        -:   94:        (void)UsrCmmStop(mUsrCmm);
+        -:   95:    }
+        -:   96:#endif
+       28:   97:    HondaKeyModule* self = this;
+       28:   98:    (void)gInstance.compare_exchange_strong(self, nullptr);
+call    0 returned 28
+       28:   99:}
+call    0 returned 28
+call    1 returned 28
+------------------
+        -:  100:
+function _ZN5honda3oem7modules14HondaKeyModule8instanceEv called 5 returned 100% blocks executed 100%
+        5:  101:HondaKeyModule* HondaKeyModule::instance() {
+        5:  102:    return gInstance.load();
+call    0 returned 5
+        -:  103:}
+        -:  104:
+function _ZN5honda3oem7modules14HondaKeyModule17isManagedPropertyEi called 18 returned 100% blocks executed 100%
+       18:  105:bool HondaKeyModule::isManagedProperty(int32_t propId) {
+       14:  106:    return propId == kHondaDisableKeyEvent || propId == kHwKeyInput ||
+branch  0 taken 13 (fallthrough)
+branch  1 taken 1
+branch  2 taken 12 (fallthrough)
+branch  3 taken 1
+       32:  107:           propId == kHwCustomInput || propId == kHwRotaryInput;
+branch  0 taken 14 (fallthrough)
+branch  1 taken 4
+branch  2 taken 1 (fallthrough)
+branch  3 taken 11
+        -:  108:}
+        -:  109:
+function _ZN5honda3oem7modules14HondaKeyModule8onCreateEv called 3 returned 100% blocks executed 70%
+        3:  110:void HondaKeyModule::onCreate() {
+        -:  111:    const ::honda::oem::ConfigDeclaration configs[] = {
+        -:  112:        {
+        -:  113:            /*.config =*/{
+        -:  114:                /*.prop =*/kHondaDisableKeyEvent,
+        -:  115:                /*.access =*/::honda::oem::VehiclePropertyAccess::WRITE,
+        -:  116:                /*.changeMode =*/::honda::oem::VehiclePropertyChangeMode::ON_CHANGE,
+        -:  117:                /*.areaConfigs =*/{},
+        -:  118:            },
+        -:  119:            /*.initialValue =*/{.int32Values = {0}},
+        -:  120:        },
+        -:  121:        {
+        -:  122:            /*.config =*/{
+        -:  123:                /*.prop =*/kHwCustomInput,
+        -:  124:                /*.access =*/::honda::oem::VehiclePropertyAccess::READ,
+        -:  125:                /*.changeMode =*/::honda::oem::VehiclePropertyChangeMode::ON_CHANGE,
+        -:  126:                /*.areaConfigs =*/{},
+        -:  127:            },
+        -:  128:            /*.initialValue =*/{.int32Values = {0, 0, 0}},
+        -:  129:        },
+        -:  130:        {
+        -:  131:            /*.config =*/{
+        -:  132:                /*.prop =*/kHwRotaryInput,
+        -:  133:                /*.access =*/::honda::oem::VehiclePropertyAccess::READ,
+        -:  134:                /*.changeMode =*/::honda::oem::VehiclePropertyChangeMode::ON_CHANGE,
+        -:  135:                /*.areaConfigs =*/{},
+        -:  136:            },
+        -:  137:            /*.initialValue =*/{.int32Values = {0, 0, 0}},
+        -:  138:        },
+       15:  139:    };
+call    0 returned 3
+call    1 returned 3
+call    2 returned 3
+call    3 returned 3
+branch  4 taken 3 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 3
+call    7 returned 3
+call    8 returned 3
+call    9 returned 3
+call   10 returned 3
+call   11 returned 3
+call   12 returned 3
+call   13 returned 3
+call   14 returned 3
+call   15 returned 3
+branch 16 taken 3 (fallthrough)
+branch 17 taken 0 (throw)
+call   18 returned 3
+call   19 returned 3
+call   20 returned 3
+call   21 returned 3
+call   22 returned 3
+call   23 returned 3
+call   24 returned 3
+call   25 returned 3
+call   26 returned 3
+call   27 returned 3
+branch 28 taken 3 (fallthrough)
+branch 29 taken 0 (throw)
+call   30 returned 3
+call   31 returned 3
+call   32 returned 3
+call   33 returned 3
+call   34 returned 3
+call   35 returned 3
+call   36 returned 9
+call   37 never executed
+call   38 never executed
+call   39 never executed
+call   40 never executed
+        3:  140:    initStaticConfig(configs, sizeof(configs) / sizeof(configs[0]));
+call    0 returned 3
+        3:  141:    gInstance.store(this);
+call    0 returned 3
+        -:  142:#if defined(HONDA_KEY_USRCMM)
+        -:  143:    mUsrCmm = UsrCmmStart(onUsrCmm);
+        -:  144:    if (mUsrCmm == nullptr) {
+        -:  145:        HONDA_KEY_ERROR(logTag(), "UsrCmmStart failed: no steering switch input");
+        -:  146:    }
+        -:  147:#endif
+       15:  148:}
+branch  0 taken 9 (fallthrough)
+branch  1 taken 3
+        -:  149:
+function _ZN5honda3oem7modules14HondaKeyModule12onVipCommandEjjPKhm called 2 returned 100% blocks executed 67%
+        2:  150:bool HondaKeyModule::onVipCommand(unsigned int category, unsigned int opc, const uint8_t* data,
+        -:  151:                                  std::size_t length) {
+        2:  152:    if (category != kVipCategorySystem || opc != kVipGestureResult) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+        2:  153:        return false;
+        -:  154:    }
+    #####:  155:    return onGestureResult(data, length);
+call    0 never executed
+        -:  156:}
+        -:  157:
+function _ZN5honda3oem7modules14HondaKeyModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 2 returned 100% blocks executed 100%
+        2:  158:VehiclePropValuePtr HondaKeyModule::get(const VehiclePropValue& request,
+        -:  159:                                        StatusCode* outStatus) {
+        2:  160:    return handleGet(request, outStatus);
+call    0 returned 2
+        -:  161:}
+        -:  162:
+function _ZN5honda3oem7modules14HondaKeyModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 9 returned 100% blocks executed 83%
+        9:  163:StatusCode HondaKeyModule::set(const VehiclePropValue& value) {
+        9:  164:    if (value.prop == kHwKeyInput) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 6
+        3:  165:        return setPropertyFromVehicle(value) ? StatusCode::OK : StatusCode::INVALID_ARG;
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 2 (fallthrough)
+branch  4 taken 1
+        -:  166:    }
+        6:  167:    if (value.prop != kHondaDisableKeyEvent || value.value.int32Values.empty()) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 3
+call    2 returned 3
+branch  3 taken 1 (fallthrough)
+branch  4 taken 2
+branch  5 taken 4 (fallthrough)
+branch  6 taken 2
+        4:  168:        return StatusCode::INVALID_ARG;
+        -:  169:    }
+        2:  170:    const bool disable = value.value.int32Values[0] != 0;
+call    0 returned 2
+       2*:  171:    emitSpecLog(disable ? "HONDA_DISABLE_KEYEVENT TRUE" : "HONDA_DISABLE_KEYEVENT FALSE");
+branch  0 taken 2 (fallthrough)
+branch  1 taken 0
+call    2 returned 2
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0 (throw)
+        2:  172:    std::lock_guard<std::mutex> lock(mKeyMutex);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  173:    if (disable && !mDisabled) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 0
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+        3:  174:        for (auto& held : mHeld) {
+call    0 returned 2
+call    1 returned 2
+call    2 returned 1
+call    3 returned 1
+call    4 returned 3
+branch  5 taken 1
+branch  6 taken 2 (fallthrough)
+        1:  175:            cancelLocked(held.first, held.second);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  176:        }
+        -:  177:    }
+        2:  178:    mDisabled = disable;
+        2:  179:    VehiclePropValue stored = value;
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+       2*:  180:    stored.value.int32Values = {disable ? 1 : 0};
+branch  0 taken 2 (fallthrough)
+branch  1 taken 0
+call    2 returned 2
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0 (throw)
+        2:  181:    return writeAndNotify(stored);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  182:}
+call    0 returned 2
+call    1 returned 2
+call    2 never executed
+call    3 never executed
+        -:  183:
+function _ZN5honda3oem7modules14HondaKeyModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 6 returned 100% blocks executed 100%
+        6:  184:bool HondaKeyModule::setPropertyFromVehicle(const VehiclePropValue& value) {
+        6:  185:    if (value.prop != kHwKeyInput || value.value.int32Values.size() < 2U) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 1
+call    2 returned 5
+branch  3 taken 2 (fallthrough)
+branch  4 taken 3
+branch  5 taken 3 (fallthrough)
+branch  6 taken 3
+        3:  186:        return false;
+        -:  187:    }
+        3:  188:    return onKeyRecord(value.value.int32Values[0], value.value.int32Values[1]);
+call    0 returned 3
+call    1 returned 3
+call    2 returned 3
+        -:  189:}
+        -:  190:
+function _ZN5honda3oem7modules14HondaKeyModule15onGestureResultEPKhm called 8 returned 100% blocks executed 90%
+        8:  191:bool HondaKeyModule::onGestureResult(const uint8_t* payload, std::size_t size) {
+        8:  192:    if (payload == nullptr || size != kGestureResultSize) {
+branch  0 taken 7 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 6
+        -:  193:        char line[96];
+        2:  194:        (void)std::snprintf(line, sizeof(line), "GestureJudgementResultNtf of %zu bytes dropped",
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        -:  195:                            payload == nullptr ? static_cast<std::size_t>(0) : size);
+        2:  196:        HONDA_KEY_ERROR(logTag(), line);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0 (throw)
+        2:  197:        return false;
+        -:  198:    }
+        6:  199:    const uint8_t* side = payload + kGestureMultimediaOffset;
+        6:  200:    const uint32_t gestures = bigEndian32(side);
+call    0 returned 6
+        6:  201:    const int32_t swipes = side[4];
+        6:  202:    const HondaKeyArea* area = keyAreaFor(side[5]);
+call    0 returned 6
+        6:  203:    const bool pushed = (gestures & (kGesturePush | kGestureLongPush)) != 0U;
+        6:  204:    const int32_t key = (pushed && area != nullptr) ? area->keycode : 0;
+branch  0 taken 2 (fallthrough)
+branch  1 taken 4
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+        -:  205:
+        6:  206:    std::lock_guard<std::mutex> lock(mKeyMutex);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        6:  207:    const bool starting = mStarting;
+        6:  208:    mStarting = false;
+        6:  209:    if (key != mPadKey) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 2
+        4:  210:        if (mPadKey != 0) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 2
+        2:  211:            releaseLocked(mPadKey);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  212:        }
+        4:  213:        mPadKey = key;
+        4:  214:        if (key != 0) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 2
+        2:  215:            if (starting) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        -:  216:                // Down before communication started: neither it nor its
+        -:  217:                // release is reported.
+        1:  218:                HeldKey& held = mHeld[key];
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  219:                held.cancelled = true;
+        1:  220:                held.gen = ++mGen;
+        -:  221:            } else {
+        1:  222:                pressLocked(key);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  223:            }
+        -:  224:        }
+        -:  225:    }
+        6:  226:    if ((gestures & kGestureSwipe) != 0U && area != nullptr && area->swipeEvent != 0 &&
+branch  0 taken 2 (fallthrough)
+branch  1 taken 4
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0
+branch  6 taken 2 (fallthrough)
+branch  7 taken 0
+        2:  227:        swipes > 0 && !mDisabled) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 0
+        2:  228:        if (swipes > kKeyRepeatMax) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        -:  229:            char line[64];
+        1:  230:            (void)std::snprintf(line, sizeof(line), "HW_CUSTOM Out of range value. repeat=%d",
+        -:  231:                                swipes);
+        1:  232:            emitSpecLog(line);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  233:        } else {
+        1:  234:            reportCustom(area->swipeEvent, swipes);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  235:        }
+        -:  236:    }
+        6:  237:    return true;
+        6:  238:}
+call    0 returned 6
+call    1 never executed
+        -:  239:
+function _ZN5honda3oem7modules14HondaKeyModule11onKeyRecordEii called 13 returned 100% blocks executed 91%
+       13:  240:bool HondaKeyModule::onKeyRecord(int32_t action, int32_t keycode) {
+       13:  241:    if (keycode <= 0 || (action != kKeyActionDown && action != kKeyActionUp)) {
+branch  0 taken 11 (fallthrough)
+branch  1 taken 2
+branch  2 taken 5 (fallthrough)
+branch  3 taken 6
+branch  4 taken 1 (fallthrough)
+branch  5 taken 4
+        3:  242:        return false;
+        -:  243:    }
+       10:  244:    std::lock_guard<std::mutex> lock(mKeyMutex);
+call    0 returned 10
+branch  1 taken 10 (fallthrough)
+branch  2 taken 0 (throw)
+       10:  245:    const bool starting = mStarting;
+       10:  246:    mStarting = false;
+       10:  247:    if (action == kKeyActionUp) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 6
+        4:  248:        releaseLocked(keycode);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  249:        return true;
+        -:  250:    }
+        6:  251:    if (mHeld.count(keycode) != 0U) {
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 1 (fallthrough)
+branch  4 taken 5
+        1:  252:        return true;  // already down
+        -:  253:    }
+        5:  254:    if (starting) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        1:  255:        HeldKey& held = mHeld[keycode];
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  256:        held.cancelled = true;
+        1:  257:        held.gen = ++mGen;
+        1:  258:        return true;
+        -:  259:    }
+        4:  260:    pressLocked(keycode);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  261:    return true;
+       10:  262:}
+call    0 returned 10
+call    1 never executed
+        -:  263:
+function _ZN5honda3oem7modules14HondaKeyModule13onCustomEventEii called 6 returned 100% blocks executed 83%
+        6:  264:bool HondaKeyModule::onCustomEvent(int32_t event, int32_t repeat) {
+        6:  265:    if (event <= 0) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 5
+        1:  266:        return false;
+        -:  267:    }
+        5:  268:    std::lock_guard<std::mutex> lock(mKeyMutex);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  269:    mStarting = false;
+        5:  270:    if (mDisabled) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        1:  271:        return true;
+        -:  272:    }
+        4:  273:    if (repeat < 0 || repeat > kKeyRepeatMax) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 2
+        -:  274:        char line[64];
+        2:  275:        (void)std::snprintf(line, sizeof(line), "HW_CUSTOM Out of range value. repeat=%d", repeat);
+        2:  276:        emitSpecLog(line);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  277:        return true;
+        -:  278:    }
+        2:  279:    reportCustom(event, repeat);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  280:    return true;
+        5:  281:}
+call    0 returned 5
+call    1 never executed
+        -:  282:
+function _ZN5honda3oem7modules14HondaKeyModule13markInputLiveEv called 6 returned 100% blocks executed 100%
+        6:  283:void HondaKeyModule::markInputLive() {
+        6:  284:    std::lock_guard<std::mutex> lock(mKeyMutex);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        6:  285:    mStarting = false;
+        6:  286:}
+call    0 returned 6
+        -:  287:
+function _ZN5honda3oem7modules14HondaKeyModule19onPowerStateChangedEb called 1 returned 100% blocks executed 76%
+        1:  288:void HondaKeyModule::onPowerStateChanged(bool fullPower) {
+        1:  289:    if (!fullPower) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:  290:        return;
+        -:  291:    }
+        -:  292:    {
+        1:  293:        std::lock_guard<std::mutex> lock(mKeyMutex);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  294:        startLocked();
+call    0 returned 1
+        1:  295:    }
+call    0 returned 1
+        1:  296:    VehiclePropValue allow{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  297:    allow.prop = kHondaDisableKeyEvent;
+        1:  298:    allow.value.int32Values = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  299:    (void)writeAndNotify(allow);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  300:}
+call    0 returned 1
+call    1 never executed
+        -:  301:
+function _ZN5honda3oem7modules14HondaKeyModule11startLockedEv called 1 returned 100% blocks executed 100%
+        1:  302:void HondaKeyModule::startLocked() {
+        1:  303:    mHeld.clear();
+call    0 returned 1
+        1:  304:    mPadKey = 0;
+        1:  305:    mDisabled = false;
+        1:  306:    mStarting = true;
+        1:  307:    ++mGen;
+        1:  308:}
+        -:  309:
+function _ZN5honda3oem7modules14HondaKeyModule11pressLockedEi called 5 returned 100% blocks executed 71%
+        5:  310:void HondaKeyModule::pressLocked(int32_t keycode) {
+        5:  311:    HeldKey& held = mHeld[keycode];
+call    0 returned 5
+        5:  312:    held.reported = false;
+        5:  313:    held.cancelled = false;
+        5:  314:    held.gen = ++mGen;
+        5:  315:    if (mDisabled) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 5
+    #####:  316:        return;  // held back; its release is not reported either
+        -:  317:    }
+        5:  318:    reportKey(kKeyActionDown, keycode);
+call    0 returned 5
+        5:  319:    held.reported = true;
+        5:  320:    const uint32_t gen = held.gen;
+        5:  321:    scheduleKeyed(frameKey(kHwKeyInput, keycode & 0xFF), kKeyFailsafeMs,
+call    0 returned 5
+call    1 returned 5
+branch  2 taken 5 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 5
+branch  5 taken 5 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 5
+call    8 never executed
+function _ZZN5honda3oem7modules14HondaKeyModule11pressLockedEiENKUlvE_clEv called 0 returned 0% blocks executed 0%
+    #####:  322:                  [this, keycode, gen] { failsafe(keycode, gen); });
+call    0 never executed
+        -:  323:}
+        -:  324:
+function _ZN5honda3oem7modules14HondaKeyModule13releaseLockedEi called 6 returned 100% blocks executed 94%
+        6:  325:void HondaKeyModule::releaseLocked(int32_t keycode) {
+        6:  326:    const auto it = mHeld.find(keycode);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        6:  327:    if (it == mHeld.end()) {
+call    0 returned 6
+call    1 returned 6
+branch  2 taken 0 (fallthrough)
+branch  3 taken 6
+    #####:  328:        return;
+        -:  329:    }
+        6:  330:    if (it->second.reported && !it->second.cancelled && !mDisabled) {
+call    0 returned 6
+branch  1 taken 4 (fallthrough)
+branch  2 taken 2
+call    3 returned 4
+branch  4 taken 3 (fallthrough)
+branch  5 taken 1
+branch  6 taken 3 (fallthrough)
+branch  7 taken 0
+branch  8 taken 3 (fallthrough)
+branch  9 taken 3
+        3:  331:        reportKey(kKeyActionUp, keycode);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  332:    }
+        6:  333:    mHeld.erase(it);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  334:}
+        -:  335:
+function _ZN5honda3oem7modules14HondaKeyModule8failsafeEij called 0 returned 0% blocks executed 0%
+    #####:  336:void HondaKeyModule::failsafe(int32_t keycode, uint32_t gen) {
+    #####:  337:    std::lock_guard<std::mutex> lock(mKeyMutex);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  338:    const auto it = mHeld.find(keycode);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  339:    if (it == mHeld.end() || it->second.gen != gen) {
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 never executed
+branch  8 never executed
+    #####:  340:        return;  // released, or pressed again since
+        -:  341:    }
+    #####:  342:    cancelLocked(keycode, it->second);
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  343:}
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+        -:  344:
+function _ZN5honda3oem7modules14HondaKeyModule12cancelLockedEiRNS2_7HeldKeyE called 1 returned 100% blocks executed 80%
+        1:  345:void HondaKeyModule::cancelLocked(int32_t keycode, HeldKey& key) {
+        1:  346:    if (!key.reported || key.cancelled) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 1
+    #####:  347:        return;
+        -:  348:    }
+        1:  349:    key.cancelled = true;
+        1:  350:    reportCustom(kKeyCancelBase + keycode, 0);
+call    0 returned 1
+        -:  351:}
+        -:  352:
+function _ZN5honda3oem7modules14HondaKeyModule9reportKeyEii called 8 returned 100% blocks executed 80%
+        8:  353:void HondaKeyModule::reportKey(int32_t action, int32_t keycode) {
+        -:  354:    char line[80];
+        8:  355:    (void)std::snprintf(line, sizeof(line), "HW_KEY action=%d keycode=%d targetDisplay=%d",
+        -:  356:                        action, keycode, kDisplayMain);
+        8:  357:    emitSpecLog(line);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  358:    VehiclePropValue v{};
+call    0 returned 8
+call    1 returned 8
+call    2 returned 8
+call    3 returned 8
+call    4 returned 8
+call    5 returned 8
+        8:  359:    v.prop = kHwKeyInput;
+        8:  360:    v.value.int32Values = {action, keycode, kDisplayMain};
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  361:    (void)writeAndNotify(v);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  362:}
+call    0 returned 8
+call    1 never executed
+        -:  363:
+function _ZN5honda3oem7modules14HondaKeyModule12reportCustomEii called 4 returned 100% blocks executed 80%
+        4:  364:void HondaKeyModule::reportCustom(int32_t event, int32_t repeat) {
+        -:  365:    char line[80];
+        4:  366:    (void)std::snprintf(line, sizeof(line), "HW_CUSTOM event=%d targetDisplay=%d repeat=%d",
+        -:  367:                        event, kDisplayMain, repeat);
+        4:  368:    emitSpecLog(line);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  369:    VehiclePropValue v{};
+call    0 returned 4
+call    1 returned 4
+call    2 returned 4
+call    3 returned 4
+call    4 returned 4
+call    5 returned 4
+        4:  370:    v.prop = kHwCustomInput;
+        4:  371:    v.value.int32Values = {event, kDisplayMain, repeat};
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  372:    (void)writeAndNotify(v);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  373:}
+call    0 returned 4
+call    1 never executed
+        -:  374:
+        -:  375:}  // namespace modules
+        -:  376:}  // namespace oem
+        -:  377:}  // namespace honda

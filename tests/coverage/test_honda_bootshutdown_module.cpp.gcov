@@ -1,0 +1,2563 @@
+        -:    0:Source:honda_modules/test_honda_bootshutdown_module.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_bootshutdown_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_bootshutdown_module.gcda
+        -:    0:Runs:1
+        -:    1:/* Unit tests for the current bootshutdown domain implementation. */
+        -:    2:#include <gtest/gtest.h>
+        -:    3:
+        -:    4:#include <chrono>
+        -:    5:#include <thread>
+        -:    6:
+        -:    7:#include "HondaBootshutdownModule.h"
+        -:    8:#include "HondaPowerTimerManager.h"
+        -:    9:#include <honda/oem/modules/HondaPersistentStore.h>
+        -:   10:
+        -:   11:namespace honda::oem::modules::test {
+        -:   12:
+        -:   13:class TestableHondaBootshutdownModule final : public HondaBootshutdownModule {
+        -:   14:public:
+function _ZN5honda3oem7modules4test31TestableHondaBootshutdownModuleC2Ev called 7 returned 100% blocks executed 67%
+        7:   15:    TestableHondaBootshutdownModule() : HondaBootshutdownModule(nullptr, nullptr) {}
+call    0 returned 7
+call    1 returned 7
+call    2 returned 7
+call    3 returned 7
+call    4 returned 7
+call    5 returned 7
+call    6 returned 7
+call    7 returned 7
+call    8 returned 7
+branch  9 taken 7 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 7
+call   12 never executed
+call   13 never executed
+call   14 never executed
+        -:   16:    using HondaModuleBase::binding;
+        -:   17:    using HondaModuleBase::getStatus;
+        -:   18:    VehiclePropValue lastWritten{};
+        -:   19:    StatusCode writeResult = StatusCode::OK;
+        -:   20:    int writeCalls = 0;
+        -:   21:    std::vector<int32_t> storedFlag{1};
+        -:   22:protected:
+function _ZN5honda3oem7modules4test31TestableHondaBootshutdownModule14writeAndNotifyERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 5 returned 100% blocks executed 100%
+        5:   23:    StatusCode writeAndNotify(const VehiclePropValue& value) override {
+        5:   24:        lastWritten = value;
+call    0 returned 5
+        5:   25:        ++writeCalls;
+        5:   26:        return writeResult;
+        -:   27:    }
+function _ZN5honda3oem7modules4test31TestableHondaBootshutdownModule11routeViaIpcERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 2 returned 100% blocks executed 100%
+        2:   28:    StatusCode routeViaIpc(const VehiclePropValue&) override { return StatusCode::OK; }
+function _ZNK5honda3oem7modules4test31TestableHondaBootshutdownModule15readStoredInt32EiiPSt6vectorIiSaIiEE called 2 returned 100% blocks executed 83%
+        2:   29:    bool readStoredInt32(int32_t prop, int32_t area,
+        -:   30:                         std::vector<int32_t>* out) const override {
+       2*:   31:        if (prop != 0x21202100 || area != 0) return false;
+branch  0 taken 2 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 2
+        2:   32:        *out = storedFlag;
+call    0 returned 2
+        2:   33:        return true;
+        -:   34:    }
+        -:   35:};
+        -:   36:
+        -:   37:class RecordingPersistentStore final : public IHondaPersistentStore {
+        -:   38:public:
+        -:   39:    bool hasValue = false;
+        -:   40:    std::vector<int32_t> loaded;
+        -:   41:    std::vector<int32_t> saved;
+        -:   42:    bool saveResult = true;
+function _ZN5honda3oem7modules4test24RecordingPersistentStore4loadEiPSt6vectorIiSaIiEE called 4 returned 100% blocks executed 60%
+        4:   43:    bool load(int32_t, std::vector<int32_t>* out) override {
+        4:   44:        if (!hasValue) return false;
+branch  0 taken 4 (fallthrough)
+branch  1 taken 0
+    #####:   45:        *out = loaded; return true;
+call    0 never executed
+        -:   46:    }
+function _ZN5honda3oem7modules4test24RecordingPersistentStore4saveEiRKSt6vectorIiSaIiEE called 5 returned 100% blocks executed 100%
+        5:   47:    bool save(int32_t, const std::vector<int32_t>& value) override {
+        5:   48:        saved = value;
+call    0 returned 5
+        5:   49:        if (!saveResult) return false;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 4
+        4:   50:        hasValue = true;
+        4:   51:        loaded = value;
+call    0 returned 4
+        4:   52:        return true;
+        -:   53:    }
+function _ZN5honda3oem7modules4test24RecordingPersistentStore6removeEi called 0 returned 0% blocks executed 0%
+    #####:   54:    bool remove(int32_t) override { hasValue = false; return true; }
+        -:   55:};
+        -:   56:
+        -:   57:class HondaBootshutdownModuleTest : public ::testing::Test {};
+        -:   58:
+        -:   59:// UT_BOOTSHUTDOWN_01: Owns the current five property slice.
+        3:   60:TEST_F(HondaBootshutdownModuleTest, OwnsTheCurrentFivePropertySlice) {
+        1:   61:    HondaBootshutdownModule module(nullptr, nullptr);
+        1:   62:    EXPECT_EQ(module.getName(), "honda_bootshutdown");
+        1:   63:    EXPECT_TRUE(module.isManagedProperty(0x21202100));
+        1:   64:    EXPECT_TRUE(module.isManagedProperty(0x21414103));
+        1:   65:    EXPECT_TRUE(module.isManagedProperty(0x21414104));
+        1:   66:    EXPECT_TRUE(module.isManagedProperty(0x21414105));
+        1:   67:    EXPECT_TRUE(module.isManagedProperty(0x21414107));
+        1:   68:    EXPECT_FALSE(module.isManagedProperty(0x21414106));
+        1:   69:    EXPECT_FALSE(module.isManagedProperty(0));
+        1:   70:}
+------------------
+_ZN5honda3oem7modules4test64HondaBootshutdownModuleTest_OwnsTheCurrentFivePropertySlice_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaBootshutdownModuleTest_OwnsTheCurrentFivePropertySlice_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   60:TEST_F(HondaBootshutdownModuleTest, OwnsTheCurrentFivePropertySlice) {
+        1:   61:    HondaBootshutdownModule module(nullptr, nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   62:    EXPECT_EQ(module.getName(), "honda_bootshutdown");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   63:    EXPECT_TRUE(module.isManagedProperty(0x21202100));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   64:    EXPECT_TRUE(module.isManagedProperty(0x21414103));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   65:    EXPECT_TRUE(module.isManagedProperty(0x21414104));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   66:    EXPECT_TRUE(module.isManagedProperty(0x21414105));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   67:    EXPECT_TRUE(module.isManagedProperty(0x21414107));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   68:    EXPECT_FALSE(module.isManagedProperty(0x21414106));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   69:    EXPECT_FALSE(module.isManagedProperty(0));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   70:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL70HondaBootshutdownModuleTest_OwnsTheCurrentFivePropertySlice_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaBootshutdownModuleTest_OwnsTheCurrentFivePropertySlice_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   60:TEST_F(HondaBootshutdownModuleTest, OwnsTheCurrentFivePropertySlice) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaBootshutdownModuleTest_OwnsTheCurrentFivePropertySlice_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaBootshutdownModuleTest_OwnsTheCurrentFivePropertySlice_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   60:TEST_F(HondaBootshutdownModuleTest, OwnsTheCurrentFivePropertySlice) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   71:
+        -:   72:// UT_BOOTSHUTDOWN_02: Rejects an unmanaged property at all public entries.
+        3:   73:TEST_F(HondaBootshutdownModuleTest, RejectsAnUnmanagedPropertyAtAllPublicEntries) {
+        1:   74:    HondaBootshutdownModule module(nullptr, nullptr);
+        1:   75:    VehiclePropValue value{};
+        1:   76:    value.prop = 0x7f001234;
+        1:   77:    value.value.int32Values = {1};
+        1:   78:    StatusCode status = StatusCode::OK;
+        1:   79:    EXPECT_EQ(module.get(value, &status), nullptr);
+        1:   80:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+        1:   81:    EXPECT_EQ(module.set(value), StatusCode::INVALID_ARG);
+        1:   82:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+        1:   83:}
+------------------
+_ZN5honda3oem7modules4test77HondaBootshutdownModuleTest_RejectsAnUnmanagedPropertyAtAllPublicEntries_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test77HondaBootshutdownModuleTest_RejectsAnUnmanagedPropertyAtAllPublicEntries_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:   73:TEST_F(HondaBootshutdownModuleTest, RejectsAnUnmanagedPropertyAtAllPublicEntries) {
+        1:   74:    HondaBootshutdownModule module(nullptr, nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   75:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:   76:    value.prop = 0x7f001234;
+        1:   77:    value.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   78:    StatusCode status = StatusCode::OK;
+        1:   79:    EXPECT_EQ(module.get(value, &status), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   80:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   81:    EXPECT_EQ(module.set(value), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   82:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   83:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL83HondaBootshutdownModuleTest_RejectsAnUnmanagedPropertyAtAllPublicEntries_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL83HondaBootshutdownModuleTest_RejectsAnUnmanagedPropertyAtAllPublicEntries_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   73:TEST_F(HondaBootshutdownModuleTest, RejectsAnUnmanagedPropertyAtAllPublicEntries) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL80HondaBootshutdownModuleTest_RejectsAnUnmanagedPropertyAtAllPublicEntries_FactoryEv:
+function _ZN5honda3oem7modules4testL80HondaBootshutdownModuleTest_RejectsAnUnmanagedPropertyAtAllPublicEntries_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   73:TEST_F(HondaBootshutdownModuleTest, RejectsAnUnmanagedPropertyAtAllPublicEntries) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   84:
+        -:   85:// UT_BOOTSHUTDOWN_03: Seeds backup and timer bindings.
+        3:   86:TEST_F(HondaBootshutdownModuleTest, SeedsBackupAndTimerBindings) {
+        1:   87:    TestableHondaBootshutdownModule module;
+        1:   88:    module.onCreate();
+        1:   89:    const HondaBinding* backup = module.binding(0x21202100);
+        1:   90:    const HondaBinding* timer = module.binding(0x21414103);
+        1:   91:    ASSERT_NE(backup, nullptr);
+        1:   92:    ASSERT_NE(timer, nullptr);
+        1:   93:    EXPECT_TRUE(backup->persisted);
+        1:   94:    EXPECT_EQ(backup->initialValue, 1);
+        1:   95:    EXPECT_EQ(timer->transport, Transport::IPC_OTHER);
+        1:   96:    EXPECT_EQ(module.binding(0x21414105)->transport, Transport::IPC_OTHER);
+        1:   97:}
+------------------
+_ZN5honda3oem7modules4test60HondaBootshutdownModuleTest_SeedsBackupAndTimerBindings_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test60HondaBootshutdownModuleTest_SeedsBackupAndTimerBindings_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   86:TEST_F(HondaBootshutdownModuleTest, SeedsBackupAndTimerBindings) {
+        1:   87:    TestableHondaBootshutdownModule module;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   88:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   89:    const HondaBinding* backup = module.binding(0x21202100);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   90:    const HondaBinding* timer = module.binding(0x21414103);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   91:    ASSERT_NE(backup, nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   92:    ASSERT_NE(timer, nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   93:    EXPECT_TRUE(backup->persisted);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   94:    EXPECT_EQ(backup->initialValue, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   95:    EXPECT_EQ(timer->transport, Transport::IPC_OTHER);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   96:    EXPECT_EQ(module.binding(0x21414105)->transport, Transport::IPC_OTHER);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   97:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL66HondaBootshutdownModuleTest_SeedsBackupAndTimerBindings_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL66HondaBootshutdownModuleTest_SeedsBackupAndTimerBindings_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   86:TEST_F(HondaBootshutdownModuleTest, SeedsBackupAndTimerBindings) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL63HondaBootshutdownModuleTest_SeedsBackupAndTimerBindings_FactoryEv:
+function _ZN5honda3oem7modules4testL63HondaBootshutdownModuleTest_SeedsBackupAndTimerBindings_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   86:TEST_F(HondaBootshutdownModuleTest, SeedsBackupAndTimerBindings) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   98:
+        -:   99:// UT_BOOTSHUTDOWN_04: Power timer publication rejects missing instance and store failure.
+        3:  100:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationRejectsMissingInstanceAndStoreFailure) {
+        1:  101:    EXPECT_FALSE(HondaBootshutdownModule::publishPowerTimerEvent({0, 0, 0, 2}));
+        1:  102:    TestableHondaBootshutdownModule module;
+        1:  103:    module.onCreate();
+        1:  104:    module.writeResult = StatusCode::INTERNAL_ERROR;
+        1:  105:    EXPECT_FALSE(HondaBootshutdownModule::publishPowerTimerEvent({1, 2, 3, 4}));
+        1:  106:    EXPECT_EQ(module.writeCalls, 1);
+        1:  107:    EXPECT_EQ(module.lastWritten.prop, 0x21414103);
+        1:  108:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{1, 2, 3, 4}));
+        1:  109:}
+------------------
+_ZN5honda3oem7modules4test91HondaBootshutdownModuleTest_PowerTimerPublicationRejectsMissingInstanceAndStoreFailure_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test91HondaBootshutdownModuleTest_PowerTimerPublicationRejectsMissingInstanceAndStoreFailure_Test8TestBodyEv called 1 returned 100% blocks executed 49%
+        1:  100:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationRejectsMissingInstanceAndStoreFailure) {
+        1:  101:    EXPECT_FALSE(HondaBootshutdownModule::publishPowerTimerEvent({0, 0, 0, 2}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  102:    TestableHondaBootshutdownModule module;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  103:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  104:    module.writeResult = StatusCode::INTERNAL_ERROR;
+        1:  105:    EXPECT_FALSE(HondaBootshutdownModule::publishPowerTimerEvent({1, 2, 3, 4}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  106:    EXPECT_EQ(module.writeCalls, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  107:    EXPECT_EQ(module.lastWritten.prop, 0x21414103);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  108:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{1, 2, 3, 4}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  109:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL97HondaBootshutdownModuleTest_PowerTimerPublicationRejectsMissingInstanceAndStoreFailure_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL97HondaBootshutdownModuleTest_PowerTimerPublicationRejectsMissingInstanceAndStoreFailure_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  100:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationRejectsMissingInstanceAndStoreFailure) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL94HondaBootshutdownModuleTest_PowerTimerPublicationRejectsMissingInstanceAndStoreFailure_FactoryEv:
+function _ZN5honda3oem7modules4testL94HondaBootshutdownModuleTest_PowerTimerPublicationRejectsMissingInstanceAndStoreFailure_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  100:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationRejectsMissingInstanceAndStoreFailure) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  110:
+        -:  111:// UT_BOOTSHUTDOWN_05: Power timer publication marks status and forwards all slots.
+        3:  112:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationMarksStatusAndForwardsAllSlots) {
+        1:  113:    TestableHondaBootshutdownModule module;
+        1:  114:    module.onCreate();
+        1:  115:    EXPECT_TRUE(HondaBootshutdownModule::publishPowerTimerEvent({0, 0, 0, 2}));
+        1:  116:    EXPECT_EQ(module.writeCalls, 1);
+        1:  117:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0, 0, 0, 2}));
+        1:  118:    EXPECT_EQ(module.getStatus(0x21414103, 0), PropStatus::AVAILABLE);
+        1:  119:}
+------------------
+_ZN5honda3oem7modules4test84HondaBootshutdownModuleTest_PowerTimerPublicationMarksStatusAndForwardsAllSlots_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test84HondaBootshutdownModuleTest_PowerTimerPublicationMarksStatusAndForwardsAllSlots_Test8TestBodyEv called 1 returned 100% blocks executed 50%
+        1:  112:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationMarksStatusAndForwardsAllSlots) {
+        1:  113:    TestableHondaBootshutdownModule module;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  114:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  115:    EXPECT_TRUE(HondaBootshutdownModule::publishPowerTimerEvent({0, 0, 0, 2}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  116:    EXPECT_EQ(module.writeCalls, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  117:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0, 0, 0, 2}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  118:    EXPECT_EQ(module.getStatus(0x21414103, 0), PropStatus::AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  119:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL90HondaBootshutdownModuleTest_PowerTimerPublicationMarksStatusAndForwardsAllSlots_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL90HondaBootshutdownModuleTest_PowerTimerPublicationMarksStatusAndForwardsAllSlots_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  112:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationMarksStatusAndForwardsAllSlots) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL87HondaBootshutdownModuleTest_PowerTimerPublicationMarksStatusAndForwardsAllSlots_FactoryEv:
+function _ZN5honda3oem7modules4testL87HondaBootshutdownModuleTest_PowerTimerPublicationMarksStatusAndForwardsAllSlots_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  112:TEST_F(HondaBootshutdownModuleTest, PowerTimerPublicationMarksStatusAndForwardsAllSlots) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  120:
+        -:  121:// UT_BOOTSHUTDOWN_06: Timer manager initialises and tracks requests without aplatform.
+        3:  122:TEST_F(HondaBootshutdownModuleTest, TimerManagerInitialisesAndTracksRequestsWithoutAPlatform) {
+        1:  123:    HondaPowerTimerManager timer(1000, 1000);
+        1:  124:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{0, 0, 0, 0}));
+        1:  125:    timer.onConditions({true, false, false});
+        1:  126:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{1, 1, 1, 2}));
+        1:  127:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+        1:  128:    timer.onConditions({false, false, false});
+        1:  129:    EXPECT_TRUE(timer.keyOffRunning());
+        1:  130:    timer.onConditions({true, false, false});
+        1:  131:    EXPECT_FALSE(timer.keyOffRunning());
+        1:  132:    timer.onPowerMode(PowerMode::IDLE);
+        1:  133:    timer.onInternalStateReq(InternalStateReq::PREPARE_RUNNING);
+        1:  134:    EXPECT_TRUE(timer.preOperationRunning());
+        1:  135:    timer.onPowerMode(PowerMode::SUSPEND_TO_RAM);
+        1:  136:    EXPECT_FALSE(timer.preOperationRunning());
+        1:  137:}
+------------------
+_ZN5honda3oem7modules4test89HondaBootshutdownModuleTest_TimerManagerInitialisesAndTracksRequestsWithoutAPlatform_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test89HondaBootshutdownModuleTest_TimerManagerInitialisesAndTracksRequestsWithoutAPlatform_Test8TestBodyEv called 1 returned 100% blocks executed 52%
+        1:  122:TEST_F(HondaBootshutdownModuleTest, TimerManagerInitialisesAndTracksRequestsWithoutAPlatform) {
+        1:  123:    HondaPowerTimerManager timer(1000, 1000);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  124:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{0, 0, 0, 0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 returned 1
+call   23 never executed
+call   24 never executed
+call   25 never executed
+call   26 never executed
+call   27 never executed
+        1:  125:    timer.onConditions({true, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  126:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{1, 1, 1, 2}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 returned 1
+call   23 never executed
+call   24 never executed
+call   25 never executed
+call   26 never executed
+call   27 never executed
+        1:  127:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  128:    timer.onConditions({false, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  129:    EXPECT_TRUE(timer.keyOffRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  130:    timer.onConditions({true, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  131:    EXPECT_FALSE(timer.keyOffRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  132:    timer.onPowerMode(PowerMode::IDLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  133:    timer.onInternalStateReq(InternalStateReq::PREPARE_RUNNING);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  134:    EXPECT_TRUE(timer.preOperationRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  135:    timer.onPowerMode(PowerMode::SUSPEND_TO_RAM);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  136:    EXPECT_FALSE(timer.preOperationRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  137:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL95HondaBootshutdownModuleTest_TimerManagerInitialisesAndTracksRequestsWithoutAPlatform_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL95HondaBootshutdownModuleTest_TimerManagerInitialisesAndTracksRequestsWithoutAPlatform_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  122:TEST_F(HondaBootshutdownModuleTest, TimerManagerInitialisesAndTracksRequestsWithoutAPlatform) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL92HondaBootshutdownModuleTest_TimerManagerInitialisesAndTracksRequestsWithoutAPlatform_FactoryEv:
+function _ZN5honda3oem7modules4testL92HondaBootshutdownModuleTest_TimerManagerInitialisesAndTracksRequestsWithoutAPlatform_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  122:TEST_F(HondaBootshutdownModuleTest, TimerManagerInitialisesAndTracksRequestsWithoutAPlatform) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  138:
+        -:  139:// UT_BOOTSHUTDOWN_07: Timer manager publishes retry and garage cancellation paths.
+        3:  140:TEST_F(HondaBootshutdownModuleTest, TimerManagerPublishesRetryAndGarageCancellationPaths) {
+        1:  141:    HondaPowerTimerManager timer(1000, 1000);
+        1:  142:    int publishes = 0;
+        2:  143:    timer.attach([&publishes](const std::vector<int32_t>&) { ++publishes; return false; },
+    #####:  144:                 [] { return true; });
+        1:  145:    timer.onConditions({false, false, false});
+        1:  146:    EXPECT_EQ(publishes, 1);
+        2:  147:    timer.attach([&publishes](const std::vector<int32_t>&) { ++publishes; return true; },
+    #####:  148:                 [] { return true; });
+        1:  149:    EXPECT_EQ(publishes, 2);
+        1:  150:    timer.onPowerStateReq(PowerStateReq::PREPARE_SUSPEND, 1);
+        1:  151:    EXPECT_TRUE(timer.garageRunning());
+        1:  152:    timer.onPowerStateReq(PowerStateReq::NORMAL_RUNNING, 0);
+        1:  153:    EXPECT_FALSE(timer.garageRunning());
+        1:  154:}
+------------------
+_ZN5honda3oem7modules4test85HondaBootshutdownModuleTest_TimerManagerPublishesRetryAndGarageCancellationPaths_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test85HondaBootshutdownModuleTest_TimerManagerPublishesRetryAndGarageCancellationPaths_Test8TestBodyEv called 1 returned 100% blocks executed 50%
+        1:  140:TEST_F(HondaBootshutdownModuleTest, TimerManagerPublishesRetryAndGarageCancellationPaths) {
+        1:  141:    HondaPowerTimerManager timer(1000, 1000);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  142:    int publishes = 0;
+        1:  143:    timer.attach([&publishes](const std::vector<int32_t>&) { ++publishes; return false; },
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+call    7 never executed
+call    8 never executed
+        -:  144:                 [] { return true; });
+        1:  145:    timer.onConditions({false, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  146:    EXPECT_EQ(publishes, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  147:    timer.attach([&publishes](const std::vector<int32_t>&) { ++publishes; return true; },
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+call    7 never executed
+call    8 never executed
+        -:  148:                 [] { return true; });
+        1:  149:    EXPECT_EQ(publishes, 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  150:    timer.onPowerStateReq(PowerStateReq::PREPARE_SUSPEND, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  151:    EXPECT_TRUE(timer.garageRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  152:    timer.onPowerStateReq(PowerStateReq::NORMAL_RUNNING, 0);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  153:    EXPECT_FALSE(timer.garageRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  154:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL91HondaBootshutdownModuleTest_TimerManagerPublishesRetryAndGarageCancellationPaths_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL91HondaBootshutdownModuleTest_TimerManagerPublishesRetryAndGarageCancellationPaths_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  140:TEST_F(HondaBootshutdownModuleTest, TimerManagerPublishesRetryAndGarageCancellationPaths) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL88HondaBootshutdownModuleTest_TimerManagerPublishesRetryAndGarageCancellationPaths_FactoryEv:
+function _ZN5honda3oem7modules4testL88HondaBootshutdownModuleTest_TimerManagerPublishesRetryAndGarageCancellationPaths_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  140:TEST_F(HondaBootshutdownModuleTest, TimerManagerPublishesRetryAndGarageCancellationPaths) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  155:
+        -:  156:// UT_BOOTSHUTDOWN_08: Cold start initializes only unknown timer slots.
+        3:  157:TEST_F(HondaBootshutdownModuleTest, ColdStartInitializesOnlyUnknownTimerSlots) {
+        1:  158:    HondaPowerTimerManager timer(1000, 1000);
+        1:  159:    timer.onDeepSleepTimerExpiry(false); // Sleep is no longer UNKNOWN.
+        1:  160:    timer.onConditions({false, false, false});
+        1:  161:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{1, 1, 1, 1}));
+        1:  162:}
+------------------
+_ZN5honda3oem7modules4test74HondaBootshutdownModuleTest_ColdStartInitializesOnlyUnknownTimerSlots_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test74HondaBootshutdownModuleTest_ColdStartInitializesOnlyUnknownTimerSlots_Test8TestBodyEv called 1 returned 100% blocks executed 50%
+        1:  157:TEST_F(HondaBootshutdownModuleTest, ColdStartInitializesOnlyUnknownTimerSlots) {
+        1:  158:    HondaPowerTimerManager timer(1000, 1000);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  159:    timer.onDeepSleepTimerExpiry(false); // Sleep is no longer UNKNOWN.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  160:    timer.onConditions({false, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  161:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{1, 1, 1, 1}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 returned 1
+call   23 never executed
+call   24 never executed
+call   25 never executed
+call   26 never executed
+call   27 never executed
+        1:  162:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL80HondaBootshutdownModuleTest_ColdStartInitializesOnlyUnknownTimerSlots_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL80HondaBootshutdownModuleTest_ColdStartInitializesOnlyUnknownTimerSlots_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  157:TEST_F(HondaBootshutdownModuleTest, ColdStartInitializesOnlyUnknownTimerSlots) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL77HondaBootshutdownModuleTest_ColdStartInitializesOnlyUnknownTimerSlots_FactoryEv:
+function _ZN5honda3oem7modules4testL77HondaBootshutdownModuleTest_ColdStartInitializesOnlyUnknownTimerSlots_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  157:TEST_F(HondaBootshutdownModuleTest, ColdStartInitializesOnlyUnknownTimerSlots) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  163:
+        -:  164:// UT_BOOTSHUTDOWN_09: Key off timer stops when welcome state two arrives.
+        3:  165:TEST_F(HondaBootshutdownModuleTest, KeyOffTimerStopsWhenWelcomeStateTwoArrives) {
+        1:  166:    HondaPowerTimerManager timer(1000, 1000);
+        1:  167:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+        1:  168:    timer.onConditions({true, false, false});
+        1:  169:    timer.onConditions({false, false, false});
+        1:  170:    ASSERT_TRUE(timer.keyOffRunning());
+        1:  171:    timer.onConditions({false, true, false});
+        1:  172:    EXPECT_FALSE(timer.keyOffRunning());
+        1:  173:}
+------------------
+_ZN5honda3oem7modules4test75HondaBootshutdownModuleTest_KeyOffTimerStopsWhenWelcomeStateTwoArrives_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test75HondaBootshutdownModuleTest_KeyOffTimerStopsWhenWelcomeStateTwoArrives_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  165:TEST_F(HondaBootshutdownModuleTest, KeyOffTimerStopsWhenWelcomeStateTwoArrives) {
+        1:  166:    HondaPowerTimerManager timer(1000, 1000);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  167:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  168:    timer.onConditions({true, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  169:    timer.onConditions({false, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  170:    ASSERT_TRUE(timer.keyOffRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  171:    timer.onConditions({false, true, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  172:    EXPECT_FALSE(timer.keyOffRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  173:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL81HondaBootshutdownModuleTest_KeyOffTimerStopsWhenWelcomeStateTwoArrives_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL81HondaBootshutdownModuleTest_KeyOffTimerStopsWhenWelcomeStateTwoArrives_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  165:TEST_F(HondaBootshutdownModuleTest, KeyOffTimerStopsWhenWelcomeStateTwoArrives) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL78HondaBootshutdownModuleTest_KeyOffTimerStopsWhenWelcomeStateTwoArrives_FactoryEv:
+function _ZN5honda3oem7modules4testL78HondaBootshutdownModuleTest_KeyOffTimerStopsWhenWelcomeStateTwoArrives_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  165:TEST_F(HondaBootshutdownModuleTest, KeyOffTimerStopsWhenWelcomeStateTwoArrives) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  174:
+        -:  175:// UT_BOOTSHUTDOWN_10: Refresh and sleep expiries update their own slots.
+        3:  176:TEST_F(HondaBootshutdownModuleTest, RefreshAndSleepExpiriesUpdateTheirOwnSlots) {
+        1:  177:    HondaPowerTimerManager timer(1000, 1000);
+        1:  178:    timer.onRefreshTimerExpiry(true);
+        1:  179:    timer.onDeepSleepTimerExpiry(false);
+        1:  180:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{0, 0, 2, 1}));
+        1:  181:}
+------------------
+_ZN5honda3oem7modules4test75HondaBootshutdownModuleTest_RefreshAndSleepExpiriesUpdateTheirOwnSlots_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test75HondaBootshutdownModuleTest_RefreshAndSleepExpiriesUpdateTheirOwnSlots_Test8TestBodyEv called 1 returned 100% blocks executed 51%
+        1:  176:TEST_F(HondaBootshutdownModuleTest, RefreshAndSleepExpiriesUpdateTheirOwnSlots) {
+        1:  177:    HondaPowerTimerManager timer(1000, 1000);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  178:    timer.onRefreshTimerExpiry(true);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  179:    timer.onDeepSleepTimerExpiry(false);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  180:    EXPECT_EQ(timer.slots(), (std::vector<int32_t>{0, 0, 2, 1}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 returned 1
+call   23 never executed
+call   24 never executed
+call   25 never executed
+call   26 never executed
+call   27 never executed
+        1:  181:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL81HondaBootshutdownModuleTest_RefreshAndSleepExpiriesUpdateTheirOwnSlots_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL81HondaBootshutdownModuleTest_RefreshAndSleepExpiriesUpdateTheirOwnSlots_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  176:TEST_F(HondaBootshutdownModuleTest, RefreshAndSleepExpiriesUpdateTheirOwnSlots) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL78HondaBootshutdownModuleTest_RefreshAndSleepExpiriesUpdateTheirOwnSlots_FactoryEv:
+function _ZN5honda3oem7modules4testL78HondaBootshutdownModuleTest_RefreshAndSleepExpiriesUpdateTheirOwnSlots_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  176:TEST_F(HondaBootshutdownModuleTest, RefreshAndSleepExpiriesUpdateTheirOwnSlots) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  182:
+        -:  183:// UT_BOOTSHUTDOWN_11: Power saving request does not start pre operation timer.
+        3:  184:TEST_F(HondaBootshutdownModuleTest, PowerSavingRequestDoesNotStartPreOperationTimer) {
+        1:  185:    HondaPowerTimerManager timer(1000, 1000);
+        1:  186:    timer.onPowerMode(PowerMode::IDLE);
+        1:  187:    timer.onInternalStateReq(InternalStateReq::POWER_SAVING);
+        1:  188:    EXPECT_FALSE(timer.preOperationRunning());
+        1:  189:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+        1:  190:    EXPECT_FALSE(timer.preOperationRunning());
+        1:  191:}
+------------------
+_ZN5honda3oem7modules4test80HondaBootshutdownModuleTest_PowerSavingRequestDoesNotStartPreOperationTimer_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test80HondaBootshutdownModuleTest_PowerSavingRequestDoesNotStartPreOperationTimer_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  184:TEST_F(HondaBootshutdownModuleTest, PowerSavingRequestDoesNotStartPreOperationTimer) {
+        1:  185:    HondaPowerTimerManager timer(1000, 1000);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  186:    timer.onPowerMode(PowerMode::IDLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  187:    timer.onInternalStateReq(InternalStateReq::POWER_SAVING);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  188:    EXPECT_FALSE(timer.preOperationRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  189:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  190:    EXPECT_FALSE(timer.preOperationRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  191:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL86HondaBootshutdownModuleTest_PowerSavingRequestDoesNotStartPreOperationTimer_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL86HondaBootshutdownModuleTest_PowerSavingRequestDoesNotStartPreOperationTimer_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  184:TEST_F(HondaBootshutdownModuleTest, PowerSavingRequestDoesNotStartPreOperationTimer) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL83HondaBootshutdownModuleTest_PowerSavingRequestDoesNotStartPreOperationTimer_FactoryEv:
+function _ZN5honda3oem7modules4testL83HondaBootshutdownModuleTest_PowerSavingRequestDoesNotStartPreOperationTimer_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  184:TEST_F(HondaBootshutdownModuleTest, PowerSavingRequestDoesNotStartPreOperationTimer) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  192:
+        -:  193:// UT_BOOTSHUTDOWN_12: Plus bon before creation marks and persists incomplete flag.
+        3:  194:TEST_F(HondaBootshutdownModuleTest, PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag) {
+        1:  195:    RecordingPersistentStore store;
+        1:  196:    HondaModuleBase::setPersistentStore(&store);
+        1:  197:    HondaBootshutdownModule::plusBOn();
+        1:  198:    TestableHondaBootshutdownModule module;
+        1:  199:    module.onCreate();
+        1:  200:    EXPECT_EQ(module.lastWritten.prop, 0x21202100);
+        1:  201:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0}));
+        1:  202:    EXPECT_EQ(store.saved, (std::vector<int32_t>{0}));
+        1:  203:    HondaModuleBase::setPersistentStore(nullptr);
+        1:  204:}
+------------------
+_ZN5honda3oem7modules4test84HondaBootshutdownModuleTest_PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test84HondaBootshutdownModuleTest_PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag_Test8TestBodyEv called 1 returned 100% blocks executed 51%
+        1:  194:TEST_F(HondaBootshutdownModuleTest, PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag) {
+        1:  195:    RecordingPersistentStore store;
+call    0 returned 1
+        1:  196:    HondaModuleBase::setPersistentStore(&store);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  197:    HondaBootshutdownModule::plusBOn();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  198:    TestableHondaBootshutdownModule module;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  199:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  200:    EXPECT_EQ(module.lastWritten.prop, 0x21202100);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  201:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  202:    EXPECT_EQ(store.saved, (std::vector<int32_t>{0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  203:    HondaModuleBase::setPersistentStore(nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  204:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL90HondaBootshutdownModuleTest_PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL90HondaBootshutdownModuleTest_PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  194:TEST_F(HondaBootshutdownModuleTest, PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL87HondaBootshutdownModuleTest_PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag_FactoryEv:
+function _ZN5honda3oem7modules4testL87HondaBootshutdownModuleTest_PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  194:TEST_F(HondaBootshutdownModuleTest, PlusBOnBeforeCreationMarksAndPersistsIncompleteFlag) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  205:
+        -:  206:// UT_BOOTSHUTDOWN_13: Active plus bon persists incomplete flag.
+        3:  207:TEST_F(HondaBootshutdownModuleTest, ActivePlusBOnPersistsIncompleteFlag) {
+        1:  208:    RecordingPersistentStore store;
+        1:  209:    HondaModuleBase::setPersistentStore(&store);
+        1:  210:    TestableHondaBootshutdownModule module;
+        1:  211:    module.onCreate();
+        1:  212:    HondaBootshutdownModule::plusBOn();
+        1:  213:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0}));
+        1:  214:    EXPECT_EQ(store.saved, (std::vector<int32_t>{0}));
+        1:  215:    HondaModuleBase::setPersistentStore(nullptr);
+        1:  216:}
+------------------
+_ZN5honda3oem7modules4test68HondaBootshutdownModuleTest_ActivePlusBOnPersistsIncompleteFlag_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test68HondaBootshutdownModuleTest_ActivePlusBOnPersistsIncompleteFlag_Test8TestBodyEv called 1 returned 100% blocks executed 52%
+        1:  207:TEST_F(HondaBootshutdownModuleTest, ActivePlusBOnPersistsIncompleteFlag) {
+        1:  208:    RecordingPersistentStore store;
+call    0 returned 1
+        1:  209:    HondaModuleBase::setPersistentStore(&store);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  210:    TestableHondaBootshutdownModule module;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  211:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  212:    HondaBootshutdownModule::plusBOn();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  213:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  214:    EXPECT_EQ(store.saved, (std::vector<int32_t>{0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  215:    HondaModuleBase::setPersistentStore(nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  216:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL74HondaBootshutdownModuleTest_ActivePlusBOnPersistsIncompleteFlag_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL74HondaBootshutdownModuleTest_ActivePlusBOnPersistsIncompleteFlag_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  207:TEST_F(HondaBootshutdownModuleTest, ActivePlusBOnPersistsIncompleteFlag) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL71HondaBootshutdownModuleTest_ActivePlusBOnPersistsIncompleteFlag_FactoryEv:
+function _ZN5honda3oem7modules4testL71HondaBootshutdownModuleTest_ActivePlusBOnPersistsIncompleteFlag_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  207:TEST_F(HondaBootshutdownModuleTest, ActivePlusBOnPersistsIncompleteFlag) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  217:
+        -:  218:// UT_BOOTSHUTDOWN_14: Backup get and accepted writes log current true and false values.
+        3:  219:TEST_F(HondaBootshutdownModuleTest, BackupFlagGetAndSetAcceptBothBooleanValues) {
+        1:  220:    RecordingPersistentStore store;
+        1:  221:    HondaModuleBase::setPersistentStore(&store);
+        1:  222:    TestableHondaBootshutdownModule module;
+        1:  223:    module.onCreate();
+        -:  224:
+        1:  225:    VehiclePropValue request{};
+        1:  226:    request.prop = 0x21202100;
+        1:  227:    StatusCode status = StatusCode::OK;
+        1:  228:    (void)module.get(request, &status);
+        1:  229:    (void)module.get(request, &status);
+        -:  230:
+        1:  231:    VehiclePropValue value{};
+        1:  232:    value.prop = 0x21202100;
+        1:  233:    value.value.int32Values = {0};
+        1:  234:    EXPECT_EQ(module.set(value), StatusCode::OK);
+        1:  235:    value.value.int32Values = {1};
+        1:  236:    EXPECT_EQ(module.set(value), StatusCode::OK);
+        1:  237:    EXPECT_EQ(store.saved, (std::vector<int32_t>{1}));
+        1:  238:    HondaModuleBase::setPersistentStore(nullptr);
+        1:  239:}
+------------------
+_ZN5honda3oem7modules4test75HondaBootshutdownModuleTest_BackupFlagGetAndSetAcceptBothBooleanValues_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test75HondaBootshutdownModuleTest_BackupFlagGetAndSetAcceptBothBooleanValues_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:  219:TEST_F(HondaBootshutdownModuleTest, BackupFlagGetAndSetAcceptBothBooleanValues) {
+        1:  220:    RecordingPersistentStore store;
+call    0 returned 1
+        1:  221:    HondaModuleBase::setPersistentStore(&store);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  222:    TestableHondaBootshutdownModule module;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  223:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  224:
+        1:  225:    VehiclePropValue request{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  226:    request.prop = 0x21202100;
+        1:  227:    StatusCode status = StatusCode::OK;
+        1:  228:    (void)module.get(request, &status);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+        1:  229:    (void)module.get(request, &status);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+        -:  230:
+        1:  231:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  232:    value.prop = 0x21202100;
+        1:  233:    value.value.int32Values = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  234:    EXPECT_EQ(module.set(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  235:    value.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  236:    EXPECT_EQ(module.set(value), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  237:    EXPECT_EQ(store.saved, (std::vector<int32_t>{1}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  238:    HondaModuleBase::setPersistentStore(nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  239:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 never executed
+call    5 never executed
+call    6 never executed
+call    7 never executed
+------------------
+_ZNK5honda3oem7modules4testL81HondaBootshutdownModuleTest_BackupFlagGetAndSetAcceptBothBooleanValues_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL81HondaBootshutdownModuleTest_BackupFlagGetAndSetAcceptBothBooleanValues_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  219:TEST_F(HondaBootshutdownModuleTest, BackupFlagGetAndSetAcceptBothBooleanValues) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL78HondaBootshutdownModuleTest_BackupFlagGetAndSetAcceptBothBooleanValues_FactoryEv:
+function _ZN5honda3oem7modules4testL78HondaBootshutdownModuleTest_BackupFlagGetAndSetAcceptBothBooleanValues_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  219:TEST_F(HondaBootshutdownModuleTest, BackupFlagGetAndSetAcceptBothBooleanValues) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  240:
+        -:  241:// UT_BOOTSHUTDOWN_15: Publishes the incomplete flag when persistence rejects it.
+        3:  242:TEST_F(HondaBootshutdownModuleTest, BackupFlagReportsPersistenceFailure) {
+        1:  243:    RecordingPersistentStore store;
+        1:  244:    store.saveResult = false;
+        1:  245:    HondaModuleBase::setPersistentStore(&store);
+        1:  246:    TestableHondaBootshutdownModule module;
+        1:  247:    module.onCreate();
+        1:  248:    HondaBootshutdownModule::plusBOn();
+        -:  249:
+        1:  250:    EXPECT_EQ(module.lastWritten.prop, 0x21202100);
+        1:  251:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0}));
+        1:  252:    EXPECT_EQ(store.saved, (std::vector<int32_t>{0}));
+        1:  253:    HondaModuleBase::setPersistentStore(nullptr);
+        1:  254:}
+------------------
+_ZN5honda3oem7modules4test68HondaBootshutdownModuleTest_BackupFlagReportsPersistenceFailure_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test68HondaBootshutdownModuleTest_BackupFlagReportsPersistenceFailure_Test8TestBodyEv called 1 returned 100% blocks executed 51%
+        1:  242:TEST_F(HondaBootshutdownModuleTest, BackupFlagReportsPersistenceFailure) {
+        1:  243:    RecordingPersistentStore store;
+call    0 returned 1
+        1:  244:    store.saveResult = false;
+        1:  245:    HondaModuleBase::setPersistentStore(&store);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  246:    TestableHondaBootshutdownModule module;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  247:    module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  248:    HondaBootshutdownModule::plusBOn();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  249:
+        1:  250:    EXPECT_EQ(module.lastWritten.prop, 0x21202100);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  251:    EXPECT_EQ(module.lastWritten.value.int32Values, (std::vector<int32_t>{0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  252:    EXPECT_EQ(store.saved, (std::vector<int32_t>{0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 never executed
+call   20 never executed
+call   21 never executed
+call   22 never executed
+        1:  253:    HondaModuleBase::setPersistentStore(nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  254:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL74HondaBootshutdownModuleTest_BackupFlagReportsPersistenceFailure_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL74HondaBootshutdownModuleTest_BackupFlagReportsPersistenceFailure_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  242:TEST_F(HondaBootshutdownModuleTest, BackupFlagReportsPersistenceFailure) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL71HondaBootshutdownModuleTest_BackupFlagReportsPersistenceFailure_FactoryEv:
+function _ZN5honda3oem7modules4testL71HondaBootshutdownModuleTest_BackupFlagReportsPersistenceFailure_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  242:TEST_F(HondaBootshutdownModuleTest, BackupFlagReportsPersistenceFailure) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  255:
+        -:  256:// UT_BOOTSHUTDOWN_16: Singleton instance is stable and seeds its current mode once.
+        3:  257:TEST_F(HondaBootshutdownModuleTest, TimerManagerSingletonIsStable) {
+        1:  258:    HondaPowerTimerManager& first = HondaPowerTimerManager::instance();
+        1:  259:    HondaPowerTimerManager& second = HondaPowerTimerManager::instance();
+        1:  260:    EXPECT_EQ(&first, &second);
+        1:  261:    first.seedPowerMode(PowerMode::DEEP_SLEEP);
+        1:  262:}
+------------------
+_ZN5honda3oem7modules4test62HondaBootshutdownModuleTest_TimerManagerSingletonIsStable_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaBootshutdownModuleTest_TimerManagerSingletonIsStable_Test8TestBodyEv called 1 returned 100% blocks executed 69%
+        1:  257:TEST_F(HondaBootshutdownModuleTest, TimerManagerSingletonIsStable) {
+        1:  258:    HondaPowerTimerManager& first = HondaPowerTimerManager::instance();
+call    0 returned 1
+        1:  259:    HondaPowerTimerManager& second = HondaPowerTimerManager::instance();
+call    0 returned 1
+        1:  260:    EXPECT_EQ(&first, &second);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  261:    first.seedPowerMode(PowerMode::DEEP_SLEEP);
+call    0 returned 1
+        1:  262:}
+------------------
+_ZNK5honda3oem7modules4testL68HondaBootshutdownModuleTest_TimerManagerSingletonIsStable_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaBootshutdownModuleTest_TimerManagerSingletonIsStable_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  257:TEST_F(HondaBootshutdownModuleTest, TimerManagerSingletonIsStable) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaBootshutdownModuleTest_TimerManagerSingletonIsStable_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaBootshutdownModuleTest_TimerManagerSingletonIsStable_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  257:TEST_F(HondaBootshutdownModuleTest, TimerManagerSingletonIsStable) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  263:
+        -:  264:// UT_BOOTSHUTDOWN_17: Key off and pre operation timers publish timeout slots.
+        3:  265:TEST_F(HondaBootshutdownModuleTest, KeyOffAndPreOperationTimersExpire) {
+        1:  266:    HondaPowerTimerManager timer(15, 15);
+       4*:  267:    timer.attach([](const std::vector<int32_t>&) { return true; }, [] { return true; });
+        1:  268:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+        1:  269:    timer.onConditions({true, false, false});
+        1:  270:    timer.onConditions({false, false, false});
+        1:  271:    ASSERT_TRUE(timer.keyOffRunning());
+        1:  272:    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        1:  273:    EXPECT_FALSE(timer.keyOffRunning());
+        1:  274:    EXPECT_EQ(timer.slots()[0], 2);
+        -:  275:
+        1:  276:    timer.onPowerMode(PowerMode::IDLE);
+        1:  277:    timer.onInternalStateReq(InternalStateReq::PREPARE_RUNNING);
+        1:  278:    ASSERT_TRUE(timer.preOperationRunning());
+        1:  279:    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+        1:  280:    EXPECT_FALSE(timer.preOperationRunning());
+        1:  281:    EXPECT_EQ(timer.slots()[1], 2);
+        1:  282:}
+------------------
+_ZN5honda3oem7modules4test66HondaBootshutdownModuleTest_KeyOffAndPreOperationTimersExpire_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test66HondaBootshutdownModuleTest_KeyOffAndPreOperationTimersExpire_Test8TestBodyEv called 1 returned 100% blocks executed 52%
+        1:  265:TEST_F(HondaBootshutdownModuleTest, KeyOffAndPreOperationTimersExpire) {
+        1:  266:    HondaPowerTimerManager timer(15, 15);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  267:    timer.attach([](const std::vector<int32_t>&) { return true; }, [] { return true; });
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+call    7 never executed
+call    8 never executed
+        1:  268:    timer.onPowerMode(PowerMode::FULL_OPERATION);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  269:    timer.onConditions({true, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  270:    timer.onConditions({false, false, false});
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  271:    ASSERT_TRUE(timer.keyOffRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  272:    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  273:    EXPECT_FALSE(timer.keyOffRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  274:    EXPECT_EQ(timer.slots()[0], 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        -:  275:
+        1:  276:    timer.onPowerMode(PowerMode::IDLE);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  277:    timer.onInternalStateReq(InternalStateReq::PREPARE_RUNNING);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  278:    ASSERT_TRUE(timer.preOperationRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  279:    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  280:    EXPECT_FALSE(timer.preOperationRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  281:    EXPECT_EQ(timer.slots()[1], 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  282:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL72HondaBootshutdownModuleTest_KeyOffAndPreOperationTimersExpire_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL72HondaBootshutdownModuleTest_KeyOffAndPreOperationTimersExpire_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  265:TEST_F(HondaBootshutdownModuleTest, KeyOffAndPreOperationTimersExpire) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL69HondaBootshutdownModuleTest_KeyOffAndPreOperationTimersExpire_FactoryEv:
+function _ZN5honda3oem7modules4testL69HondaBootshutdownModuleTest_KeyOffAndPreOperationTimersExpire_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  265:TEST_F(HondaBootshutdownModuleTest, KeyOffAndPreOperationTimersExpire) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  283:
+        -:  284:// UT_BOOTSHUTDOWN_18: Garage timer expiry ends garage mode and detach cancels timers.
+        3:  285:TEST_F(HondaBootshutdownModuleTest, GarageTimerExpiresAndDetachStopsActiveTimers) {
+        1:  286:    HondaPowerTimerManager timer;
+        1:  287:    int ended = 0;
+       2*:  288:    timer.attach([](const std::vector<int32_t>&) { return true; }, [&ended] { ++ended; return true; });
+        1:  289:    timer.onPowerStateReq(PowerStateReq::PREPARE_SUSPEND, 0);
+        1:  290:    std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        1:  291:    EXPECT_EQ(ended, 1);
+        1:  292:    timer.onPowerStateReq(PowerStateReq::PREPARE_SUSPEND, 60);
+        1:  293:    EXPECT_TRUE(timer.garageRunning());
+        1:  294:    timer.detach();
+        1:  295:    EXPECT_FALSE(timer.garageRunning());
+        1:  296:}
+------------------
+_ZN5honda3oem7modules4test77HondaBootshutdownModuleTest_GarageTimerExpiresAndDetachStopsActiveTimers_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test77HondaBootshutdownModuleTest_GarageTimerExpiresAndDetachStopsActiveTimers_Test8TestBodyEv called 1 returned 100% blocks executed 53%
+        1:  285:TEST_F(HondaBootshutdownModuleTest, GarageTimerExpiresAndDetachStopsActiveTimers) {
+        1:  286:    HondaPowerTimerManager timer;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  287:    int ended = 0;
+        1:  288:    timer.attach([](const std::vector<int32_t>&) { return true; }, [&ended] { ++ended; return true; });
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+call    7 never executed
+call    8 never executed
+        1:  289:    timer.onPowerStateReq(PowerStateReq::PREPARE_SUSPEND, 0);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  290:    std::this_thread::sleep_for(std::chrono::milliseconds(25));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  291:    EXPECT_EQ(ended, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  292:    timer.onPowerStateReq(PowerStateReq::PREPARE_SUSPEND, 60);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  293:    EXPECT_TRUE(timer.garageRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  294:    timer.detach();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  295:    EXPECT_FALSE(timer.garageRunning());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  296:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL83HondaBootshutdownModuleTest_GarageTimerExpiresAndDetachStopsActiveTimers_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL83HondaBootshutdownModuleTest_GarageTimerExpiresAndDetachStopsActiveTimers_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  285:TEST_F(HondaBootshutdownModuleTest, GarageTimerExpiresAndDetachStopsActiveTimers) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL80HondaBootshutdownModuleTest_GarageTimerExpiresAndDetachStopsActiveTimers_FactoryEv:
+function _ZN5honda3oem7modules4testL80HondaBootshutdownModuleTest_GarageTimerExpiresAndDetachStopsActiveTimers_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  285:TEST_F(HondaBootshutdownModuleTest, GarageTimerExpiresAndDetachStopsActiveTimers) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  297:
+        -:  298:}  // namespace honda::oem::modules::test

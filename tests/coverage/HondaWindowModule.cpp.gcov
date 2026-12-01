@@ -1,0 +1,290 @@
+        -:    0:Source:../honda_modules/domains/window/HondaWindowModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaWindowModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaWindowModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaWindowModule.cpp — registration and routing of the window domain;
+        -:    3: * the properties' behaviour is HondaWindowUnit.cpp.
+        -:    4: */
+        -:    5:#ifdef LOG_TAG
+        -:    6:#undef LOG_TAG
+        -:    7:#endif
+        -:    8:#define LOG_TAG "HondaWindowModule"
+        -:    9:
+        -:   10:#include "HondaWindowModule.h"
+        -:   11:#include "DefaultConfigHondaWindow.h"
+        -:   12:
+        -:   13:#include <algorithm>
+        -:   14:
+        -:   15:namespace honda {
+        -:   16:namespace oem {
+        -:   17:namespace modules {
+        -:   18:
+        -:   19:namespace {
+        -:   20:
+        -:   21:// Sorted ascending — isManagedProperty() binary-searches this.
+        -:   22:constexpr int32_t kManagedIds[] = {
+        -:   23:    static_cast<int32_t>(0x2120B0A5), // HONDA_SUNSHADE_STATE_ANTIPINCHI
+        -:   24:    static_cast<int32_t>(0x2120B0A7), // HONDA_SUNSHADE_STATE_CONFLICT
+        -:   25:    static_cast<int32_t>(0x2120B0A8), // HONDA_WINDOW_STATE_VOICEACTOIN
+        -:   26:    static_cast<int32_t>(0x2120B0AA), // HONDA_WINDOW_PWTIMER
+        -:   27:    static_cast<int32_t>(0x2140B0A0), // HONDA_SUNSHADE_MOVE
+        -:   28:    static_cast<int32_t>(0x2140B0A1), // HONDA_SUNSHADE_POS
+        -:   29:    static_cast<int32_t>(0x2140B0A2), // HONDA_SUNROOF_TILT_MOVE
+        -:   30:    static_cast<int32_t>(0x2140B0A3), // HONDA_SUNROOF_TILT_POS
+        -:   31:    static_cast<int32_t>(0x2140B0A9), // HONDA_SUNROOF_SUNSHADE_MOVE
+        -:   32:    static_cast<int32_t>(0x2320B0A4), // HONDA_WINDOW_STATE_ANTIPINCHI
+        -:   33:    static_cast<int32_t>(0x2320B0A6), // HONDA_WINDOW_STATE_CONFLICT
+        -:   34:};
+        -:   35:constexpr std::size_t kManagedIdCount = sizeof(kManagedIds) / sizeof(kManagedIds[0]);
+        -:   36:
+        -:   37:const HondaBinding kBindings[] = {
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:   38:    [] {
+        1:   39:      HondaBinding b;
+call    0 returned 1
+        1:   40:      b.propId = static_cast<int32_t>(0x2140B0A0);
+        1:   41:      b.name = "HONDA_SUNSHADE_MOVE";
+        1:   42:      b.transport = Transport::CAN_SIGNAL;
+        1:   43:      b.initialValue = 0;
+        1:   44:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   45:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   46:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   47:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   48:      return b;
+        -:   49:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE0_clEv called 1 returned 100% blocks executed 100%
+        1:   50:    [] {
+        1:   51:      HondaBinding b;
+call    0 returned 1
+        1:   52:      b.propId = static_cast<int32_t>(0x2140B0A1);
+        1:   53:      b.name = "HONDA_SUNSHADE_POS";
+        1:   54:      b.transport = Transport::CAN_SIGNAL;
+        1:   55:      b.initialValue = 0;
+        1:   56:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   57:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   58:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   59:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   60:      return b;
+        -:   61:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE1_clEv called 1 returned 100% blocks executed 100%
+        1:   62:    [] {
+        1:   63:      HondaBinding b;
+call    0 returned 1
+        1:   64:      b.propId = static_cast<int32_t>(0x2140B0A2);
+        1:   65:      b.name = "HONDA_SUNROOF_TILT_MOVE";
+        1:   66:      b.transport = Transport::CAN_SIGNAL;
+        1:   67:      b.initialValue = 0;
+        1:   68:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   69:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   70:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   71:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   72:      return b;
+        -:   73:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE2_clEv called 1 returned 100% blocks executed 100%
+        1:   74:    [] {
+        1:   75:      HondaBinding b;
+call    0 returned 1
+        1:   76:      b.propId = static_cast<int32_t>(0x2140B0A3);
+        1:   77:      b.name = "HONDA_SUNROOF_TILT_POS";
+        1:   78:      b.transport = Transport::CAN_SIGNAL;
+        1:   79:      b.initialValue = 0;
+        1:   80:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   81:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   82:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   83:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   84:      return b;
+        -:   85:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE3_clEv called 1 returned 100% blocks executed 100%
+        1:   86:    [] {
+        1:   87:      HondaBinding b;
+call    0 returned 1
+        1:   88:      b.propId = static_cast<int32_t>(0x2140B0A9);
+        1:   89:      b.name = "HONDA_SUNROOF_SUNSHADE_MOVE";
+        1:   90:      b.transport = Transport::CAN_SIGNAL;
+        1:   91:      b.initialValue = 0;
+        1:   92:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:   93:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:   94:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:   95:      b.onDeviceError = ErrorAction::IGNORE;
+        1:   96:      return b;
+        -:   97:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE4_clEv called 1 returned 100% blocks executed 100%
+        1:   98:    [] {
+        1:   99:      HondaBinding b;
+call    0 returned 1
+        1:  100:      b.propId = static_cast<int32_t>(0x2120B0A5);
+        1:  101:      b.name = "HONDA_SUNSHADE_STATE_ANTIPINCHI";
+        1:  102:      b.transport = Transport::CAN_SIGNAL;
+        1:  103:      b.initialValue = 0;
+        1:  104:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  105:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  106:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  107:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  108:      return b;
+        -:  109:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE5_clEv called 1 returned 100% blocks executed 100%
+        1:  110:    [] {
+        1:  111:      HondaBinding b;
+call    0 returned 1
+        1:  112:      b.propId = static_cast<int32_t>(0x2120B0A7);
+        1:  113:      b.name = "HONDA_SUNSHADE_STATE_CONFLICT";
+        1:  114:      b.transport = Transport::CAN_SIGNAL;
+        1:  115:      b.initialValue = 0;
+        1:  116:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  117:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  118:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  119:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  120:      return b;
+        -:  121:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE6_clEv called 1 returned 100% blocks executed 100%
+        1:  122:    [] {
+        1:  123:      HondaBinding b;
+call    0 returned 1
+        1:  124:      b.propId = static_cast<int32_t>(0x2120B0A8);
+        1:  125:      b.name = "HONDA_WINDOW_STATE_VOICEACTOIN";
+        1:  126:      b.transport = Transport::CAN_SIGNAL;
+        1:  127:      b.initialValue = 0;
+        1:  128:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  129:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  130:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  131:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  132:      return b;
+        -:  133:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE7_clEv called 1 returned 100% blocks executed 100%
+        1:  134:    [] {
+        1:  135:      HondaBinding b;
+call    0 returned 1
+        1:  136:      b.propId = static_cast<int32_t>(0x2120B0AA);
+        1:  137:      b.name = "HONDA_WINDOW_PWTIMER";
+        1:  138:      b.transport = Transport::CAN_SIGNAL;
+        1:  139:      b.initialValue = 0;
+        1:  140:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  141:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  142:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  143:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  144:      return b;
+        -:  145:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE8_clEv called 1 returned 100% blocks executed 100%
+        1:  146:    [] {
+        1:  147:      HondaBinding b;
+call    0 returned 1
+        1:  148:      b.propId = static_cast<int32_t>(0x2320B0A4);
+        1:  149:      b.name = "HONDA_WINDOW_STATE_ANTIPINCHI";
+        1:  150:      b.transport = Transport::CAN_SIGNAL;
+        1:  151:      b.initialValue = 0;
+        1:  152:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  153:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  154:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  155:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  156:      return b;
+        -:  157:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE9_clEv called 1 returned 100% blocks executed 100%
+        1:  158:    [] {
+        1:  159:      HondaBinding b;
+call    0 returned 1
+        1:  160:      b.propId = static_cast<int32_t>(0x2320B0A6);
+        1:  161:      b.name = "HONDA_WINDOW_STATE_CONFLICT";
+        1:  162:      b.transport = Transport::CAN_SIGNAL;
+        1:  163:      b.initialValue = 0;
+        1:  164:      b.powerBehavior = PowerBehavior::NO_ACTION;
+        1:  165:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1:  166:      b.onCommunicationError = ErrorAction::RETAIN_PREVIOUS;
+        1:  167:      b.onDeviceError = ErrorAction::IGNORE;
+        1:  168:      return b;
+        -:  169:    }(),
+        -:  170:};
+        -:  171:constexpr std::size_t kBindingCount = sizeof(kBindings) / sizeof(kBindings[0]);
+        -:  172:
+        -:  173:}  // namespace
+        -:  174:
+function _ZN5honda3oem7modules17HondaWindowModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 26 returned 100% blocks executed 100%
+       26:  175:HondaWindowModule::HondaWindowModule(::honda::oem::VehiclePropertyStore *propStore,
+       26:  176:                                     ::honda::oem::IVehicleHardware *vehicleHal)
+       26:  177:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 26
+        -:  178:
+       33:  179:HondaWindowModule::~HondaWindowModule() { windowDestroyed(); }
+------------------
+_ZN5honda3oem7modules17HondaWindowModuleD0Ev:
+function _ZN5honda3oem7modules17HondaWindowModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:  179:HondaWindowModule::~HondaWindowModule() { windowDestroyed(); }
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules17HondaWindowModuleD2Ev:
+function _ZN5honda3oem7modules17HondaWindowModuleD2Ev called 26 returned 100% blocks executed 100%
+       26:  179:HondaWindowModule::~HondaWindowModule() { windowDestroyed(); }
+call    0 returned 26
+call    1 returned 26
+------------------
+        -:  180:
+function _ZN5honda3oem7modules17HondaWindowModule17isManagedPropertyEi called 19 returned 100% blocks executed 100%
+       19:  181:bool HondaWindowModule::isManagedProperty(int32_t propId) {
+       31:  182:  return std::binary_search(kManagedIds, kManagedIds + kManagedIdCount, propId) ||
+call    0 returned 19
+branch  1 taken 12 (fallthrough)
+branch  2 taken 7
+       31:  183:         isWindowInput(propId);
+call    0 returned 12
+branch  1 taken 0 (fallthrough)
+branch  2 taken 12
+        -:  184:}
+        -:  185:
+function _ZN5honda3oem7modules17HondaWindowModule8onCreateEv called 19 returned 100% blocks executed 100%
+       19:  186:void HondaWindowModule::onCreate() {
+       19:  187:  initStaticConfig(kHondaConfigWindow, kHondaConfigWindowCount);
+call    0 returned 19
+       19:  188:  seedBindings(kBindings, kBindingCount);
+call    0 returned 19
+       19:  189:  windowCreated();
+call    0 returned 19
+       19:  190:}
+        -:  191:
+function _ZN5honda3oem7modules17HondaWindowModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 1 returned 100% blocks executed 100%
+        1:  192:VehiclePropValuePtr HondaWindowModule::get(const VehiclePropValue &request,
+        -:  193:                                           StatusCode *outStatus) {
+        1:  194:  return handleGet(request, outStatus);
+call    0 returned 1
+        -:  195:}
+        -:  196:
+function _ZN5honda3oem7modules17HondaWindowModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 12 returned 100% blocks executed 100%
+       12:  197:StatusCode HondaWindowModule::set(const VehiclePropValue &value) {
+       12:  198:  StatusCode result = StatusCode::OK;
+       12:  199:  if (windowWrite(value, &result)) {
+call    0 returned 12
+branch  1 taken 12 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 11 (fallthrough)
+branch  4 taken 1
+       11:  200:    return result;
+        -:  201:  }
+        1:  202:  return handleSet(value);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  203:}
+        -:  204:
+function _ZN5honda3oem7modules17HondaWindowModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 41 returned 100% blocks executed 100%
+       41:  205:bool HondaWindowModule::setPropertyFromVehicle(const VehiclePropValue &value) {
+       41:  206:  if (takeWindowInput(value)) {
+call    0 returned 41
+branch  1 taken 39 (fallthrough)
+branch  2 taken 2
+       39:  207:    return true;
+        -:  208:  }
+        2:  209:  return handleInbound(value);
+call    0 returned 2
+        -:  210:}
+        -:  211:
+function _ZN5honda3oem7modules17HondaWindowModule12onIg1ChangedEb called 2 returned 100% blocks executed 100%
+        2:  212:void HondaWindowModule::onIg1Changed(bool on) {
+        2:  213:  HondaModuleBase::onIg1Changed(on);
+call    0 returned 2
+        2:  214:  windowIg1(on);
+call    0 returned 2
+        2:  215:}
+        -:  216:
+        -:  217:}  // namespace modules
+        -:  218:}  // namespace oem
+        -:  219:}  // namespace honda

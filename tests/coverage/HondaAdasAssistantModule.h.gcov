@@ -1,0 +1,64 @@
+        -:    0:Source:../honda_modules/domains/adas_assistant/HondaAdasAssistantModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_adas_assistant_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_adas_assistant_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaAdasAssistantModule.h — Vehicle_Property-ADAS_Assistant r1.00: the
+        -:    3: * two MVC view requests a voice command makes, HONDA_MVC_VIEW_SET and
+        -:    4: * HONDA_MVC_VIEW_CHANGE_SET, on MVC_0B45AA71 / NAVI_0B45AA70.
+        -:    5: */
+        -:    6:#pragma once
+        -:    7:
+        -:    8:#include <honda/oem/modules/HondaModuleBase.h>
+        -:    9:
+        -:   10:#include <mutex>
+        -:   11:#include <string>
+        -:   12:
+        -:   13:namespace honda {
+        -:   14:namespace oem {
+        -:   15:namespace modules {
+        -:   16:
+        -:   17:class HondaAdasAssistantModule : public HondaModuleBase {
+        -:   18:public:
+        -:   19:  HondaAdasAssistantModule(::honda::oem::VehiclePropertyStore *propStore,
+        -:   20:                           ::honda::oem::IVehicleHardware *vehicleHal);
+        -:   21:  ~HondaAdasAssistantModule() override;
+        -:   22:
+function _ZNK5honda3oem7modules24HondaAdasAssistantModule7getNameB5cxx11Ev called 17 returned 100% blocks executed 75%
+       17:   23:  std::string getName() const override { return "honda_adas_assistant"; }
+call    0 returned 17
+call    1 returned 17
+branch  2 taken 17 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 17
+call    5 never executed
+        -:   24:
+        -:   25:  bool isManagedProperty(int32_t propId) override;
+        -:   26:  void onCreate() override;
+        -:   27:  VehiclePropValuePtr get(const VehiclePropValue &request, StatusCode *outStatus) override;
+        -:   28:  StatusCode set(const VehiclePropValue &value) override;
+        -:   29:  bool setPropertyFromVehicle(const VehiclePropValue &value) override;
+        -:   30:
+        -:   31:private:
+        -:   32:  enum Row { kRowDispStatus, kRowChangeValid, kRowSw, kRowCancel, kRowReq, kRowCount };
+        -:   33:
+        -:   34:  PropStatus viewStatus() const;
+        -:   35:  PropStatus changeStatus() const;
+        -:   36:  void publish();
+        -:   37:  void lost(uint32_t gen);
+        -:   38:  StatusCode pulse(Row row, int32_t raw);
+        -:   39:  void endPulse(Row row, uint32_t gen);
+        -:   40:
+        -:   41:  // Taken by the RX thread, set() and the timer thread.
+        -:   42:  mutable std::mutex mMutex;
+        -:   43:  int32_t mRows[kRowCount] = {-1, -1, 0, 0, 0};
+        -:   44:  bool mReceived = false;
+        -:   45:  bool mLost = false;
+        -:   46:  uint32_t mLossGen = 0U;
+        -:   47:  uint32_t mPulseGen[kRowCount] = {};
+        -:   48:  int mShown[2] = {-1, -1};
+        -:   49:};
+        -:   50:
+        -:   51:}  // namespace modules
+        -:   52:}  // namespace oem
+        -:   53:}  // namespace honda

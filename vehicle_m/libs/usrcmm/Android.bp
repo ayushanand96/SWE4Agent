@@ -1,0 +1,173 @@
+/*
+ * Android.bp
+ *
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024
+ *
+ * Kenji Masuda <masuda.kenji@kk.jp.panasonic.com>
+ *
+ */
+
+/* --------------------------------- */
+/* libusrcmm-static                  */
+/* --------------------------------- */
+cc_library_static
+{
+    name: "libusrcmm-static",
+    vendor_available: true,
+    srcs:
+    [
+        "src/CommVIP_exclusive_usrcmmlib.c",
+        "src/usrcmm_common.c",
+        "src/usrcmm_communication.c",
+    ],
+
+    local_include_dirs:
+    [
+        "include",
+    ],
+
+    shared_libs:
+    [
+        "liblog",
+    ],
+
+    cflags: [
+        "-Wno-parentheses-equality",
+        "-Wno-incompatible-pointer-types",
+    ],
+}
+
+/* --------------------------------- */
+/* libusrcmm                         */
+/* --------------------------------- */
+cc_library_shared
+{
+    name: "libusrcmm",
+    proprietary: true,
+
+    shared_libs:
+    [
+        "liblog",
+    ],
+
+    whole_static_libs:
+    [
+        "libusrcmm-static",
+    ],
+
+    export_include_dirs:
+    [
+        "include_export",
+    ],
+}
+
+/* --------------------------------- */
+/* libusrcmm-system_ext              */
+/* --------------------------------- */
+cc_library_shared
+{
+    name: "libusrcmm-system_ext",
+    system_ext_specific: true,
+
+    shared_libs:
+    [
+        "liblog",
+    ],
+
+    whole_static_libs:
+    [
+        "libusrcmm-static",
+    ],
+
+    export_include_dirs:
+    [
+        "include_export",
+    ],
+}
+
+/* --------------------------------- */
+/* usrcmm                            */
+/* --------------------------------- */
+cc_binary
+{
+    name: "usrcmm",
+    proprietary: true,
+    srcs:
+    [
+        "src/CommVIP_exclusive_usrcmm.c",
+    ],
+
+    shared_libs:
+    [
+        "libusrcmm",
+    ],
+
+    compile_multilib: "both",
+    multilib:
+    {
+        lib32:
+        {
+            suffix: "32",
+        },
+        lib64:
+        {
+            suffix: "64",
+        },
+    },
+
+    cflags: [
+        "-Wno-parentheses-equality",
+        "-Wno-incompatible-pointer-types",
+    ],
+}
+
+/* --------------------------------- */
+/* sdc2                              */
+/* --------------------------------- */
+cc_binary
+{
+    name: "sdc2",
+    proprietary: true,
+    srcs:
+    [
+        "src/CommVIP_exclusive_sdc2.c",
+    ],
+
+    shared_libs:
+    [
+        "libusrcmm",
+    ],
+
+    symlinks:
+    [
+        "udc",
+    ],
+}
+
+/* --------------------------------- */
+/* eudc                              */
+/* --------------------------------- */
+cc_binary
+{
+    name: "eudc",
+    proprietary: true,
+    srcs:
+    [
+        "src/CommVIP_exclusive_eudc.c",
+    ],
+}
+
+/* --------------------------------- */
+/* usrcmm_headers                    */
+/* --------------------------------- */
+cc_library_headers {
+    name: "usrcmm_headers",
+    vendor_available: true,
+
+    export_include_dirs: [
+        "src",
+    ],
+}
+/**
+ * END OF FILE
+ */

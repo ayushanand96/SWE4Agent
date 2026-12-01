@@ -1,0 +1,46 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+ */
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_can_defaults",
+    header_libs: [
+        "vendor_vhal_v1_0_impl_can_headers",
+        "vendor_vhal_v1_0_common_can_headers",
+    ],
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-can-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_can_defaults",
+    ],
+    srcs: [
+        "*.cpp",
+
+    ],
+}
+
+cc_library_headers {
+    name: "vendor_vhal_v1_0_impl_can_headers",
+    vendor: true,
+    export_include_dirs: [
+        ".",
+    ],
+}
+prebuilt_etc {
+    name: "signalconf.xml",
+    src: "signal-conf/signalconf.xml",
+    sub_dir: "can",
+    vendor: true,
+    filename_from_src: true,
+}
+
+prebuilt_etc {
+    name: "keymapconf.xml",
+    src: "keymap_conf/keymapconf.xml",
+    sub_dir: "can",
+    vendor: true,
+    filename_from_src: true,
+}

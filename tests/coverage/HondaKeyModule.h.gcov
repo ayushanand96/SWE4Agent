@@ -1,0 +1,169 @@
+        -:    0:Source:../honda_modules/include/honda/oem/modules/HondaKeyModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaKeyModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaKeyModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaKeyModule.h — Key Management: KeyEvent Delivery r4.05 and
+        -:    5: * KeyEvent Control r2.01.
+        -:    6: *
+        -:    7: * Takes the steering switch as the VIP judges it
+        -:    8: * (GestureJudgementResultNtf, SoC-SYS command cat 0x00 OPC 0x36), which
+        -:    9: * usrcmmd broadcasts to every libusrcmm client and onCreate() subscribes
+        -:   10: * to when built with HONDA_KEY_USRCMM, the key records of the key socket
+        -:   11: * (onKeyRecord()), and what the VHAL debug command injects
+        -:   12: * (HondaKeyInject.h), and reports them as the sheets ask:
+        -:   13: *
+        -:   14: *   HW_KEY_INPUT            {action, keycode, MAIN} for a push key
+        -:   15: *   HW_CUSTOM_INPUT         {event code, MAIN, repeat}: a volume swipe
+        -:   16: *                           with its detents, or the cancel of a key
+        -:   17: *                           (2000 + keycode)
+        -:   18: *   HONDA_DISABLE_KEYEVENT  true holds every key event back and cancels
+        -:   19: *                           a key that is down; false lets them through
+        -:   20: *   HW_ROTARY_INPUT         registered, never notified (Delivery r4.05:
+        -:   21: *                           notification to the framework is suppressed)
+        -:   22: *
+        -:   23: * A key that is down when the module starts or resumes is not reported,
+        -:   24: * nor is its release. A key down for 30 s without a release is cancelled.
+        -:   25: * Events are stamped when they are published; an input's own timestamp is
+        -:   26: * not used, as the key socket's is a 32-bit truncation the property store
+        -:   27: * would refuse as older than the value it holds.
+        -:   28: */
+        -:   29:#pragma once
+        -:   30:
+        -:   31:#include <honda/oem/modules/HondaModuleBase.h>
+        -:   32:
+        -:   33:#include <cstddef>
+        -:   34:#include <cstdint>
+        -:   35:#include <map>
+        -:   36:#include <mutex>
+        -:   37:#include <string>
+        -:   38:
+        -:   39:namespace honda {
+        -:   40:namespace oem {
+        -:   41:namespace modules {
+        -:   42:
+        -:   43:constexpr int32_t kHwKeyInput = 0x11410A10;
+        -:   44:constexpr int32_t kHwRotaryInput = 0x11410A20;
+        -:   45:constexpr int32_t kHwCustomInput = 0x11410A30;
+        -:   46:constexpr int32_t kHondaDisableKeyEvent = 0x21201081;
+        -:   47:
+        -:   48:// VehicleHwKeyInputAction.
+        -:   49:constexpr int32_t kKeyActionDown = 0;
+        -:   50:constexpr int32_t kKeyActionUp = 1;
+        -:   51:
+        -:   52:// HW_CUSTOM_INPUT: the cancel code of a key is this plus its keycode.
+        -:   53:constexpr int32_t kKeyCancelBase = 2000;
+        -:   54:// HW_CUSTOM_INPUT repeat counter range; a swipe outside it is discarded.
+        -:   55:constexpr int32_t kKeyRepeatMax = 10;
+        -:   56:constexpr int32_t kKeyFailsafeMs = 30000;
+        -:   57:
+        -:   58:// The VIP command carrying the steering switch result.
+        -:   59:constexpr unsigned int kVipCategorySystem = 0x00U;
+        -:   60:constexpr unsigned int kVipGestureResult = 0x36U;
+        -:   61:
+        -:   62:// GestureJudgementResultNtf: 16 bytes, big-endian. Each side is a 4-byte
+        -:   63:// gesture bit pattern, the swipe count, the switch area (1-10 = A-J) and
+        -:   64:// two reserved bytes; bytes 0-7 are the Dynamic (right) pad, 8-15 the
+        -:   65:// Multimedia (left) pad.
+        -:   66:constexpr std::size_t kGestureResultSize = 16U;
+        -:   67:constexpr std::size_t kGestureMultimediaOffset = 8U;
+        -:   68:constexpr uint32_t kGesturePush = 0x00000020U;
+        -:   69:constexpr uint32_t kGestureLongPush = 0x00000040U;
+        -:   70:constexpr uint32_t kGestureSwipe = 0x00000200U;
+        -:   71:
+        -:   72:// What a Multimedia-pad area reports: a push key (keycode), a swipe
+        -:   73:// (HW_CUSTOM_INPUT event code), or both. 0 = nothing.
+        -:   74:struct HondaKeyArea {
+        -:   75:    uint8_t area;
+        -:   76:    int32_t keycode;
+        -:   77:    int32_t swipeEvent;
+        -:   78:};
+        -:   79:
+        -:   80:// The 26M key list (<- List of keycodes _26M, <- List of event codes
+        -:   81:// _26M) on the switch areas of the gesture area table.
+        -:   82:const HondaKeyArea* keyAreaFor(uint8_t area);
+        -:   83:
+        -:   84:class HondaKeyModule : public HondaModuleBase {
+        -:   85:public:
+        -:   86:    HondaKeyModule(::honda::oem::VehiclePropertyStore* propStore,
+        -:   87:                   ::honda::oem::IVehicleHardware* vehicleHal);
+        -:   88:    ~HondaKeyModule() override;
+        -:   89:
+function _ZNK5honda3oem7modules14HondaKeyModule7getNameB5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   90:    std::string getName() const override { return "honda_key"; }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+        -:   91:
+        -:   92:    bool isManagedProperty(int32_t propId) override;
+        -:   93:    void onCreate() override;
+        -:   94:
+        -:   95:    VehiclePropValuePtr get(const VehiclePropValue& request,
+        -:   96:                            StatusCode* outStatus) override;
+        -:   97:    // HONDA_DISABLE_KEYEVENT; an HW_KEY_INPUT write {action, keycode} is
+        -:   98:    // taken as a key record. HW_CUSTOM_INPUT and HW_ROTARY_INPUT are
+        -:   99:    // read-only.
+        -:  100:    StatusCode set(const VehiclePropValue& value) override;
+        -:  101:    // An HW_KEY_INPUT value {action, keycode, ...} the platform's key
+        -:  102:    // socket decoded and routed here, taken as a key record.
+        -:  103:    bool setPropertyFromVehicle(const VehiclePropValue& value) override;
+        -:  104:
+        -:  105:    // A VIP command from libusrcmm; only GestureJudgementResultNtf is
+        -:  106:    // taken, the rest is ignored (false).
+        -:  107:    bool onVipCommand(unsigned int category, unsigned int opc, const uint8_t* data,
+        -:  108:                      std::size_t length);
+        -:  109:    // A GestureJudgementResultNtf payload. False if it is not 16 bytes.
+        -:  110:    bool onGestureResult(const uint8_t* payload, std::size_t size);
+        -:  111:    // A key socket record: VehicleHwKeyInputAction and an Android keycode.
+        -:  112:    bool onKeyRecord(int32_t action, int32_t keycode);
+        -:  113:    // An HW_CUSTOM_INPUT event other than a key's cancel (the steering
+        -:  114:    // volume rotation 1001 / 1002) with its repeat counter; outside 0-10 it
+        -:  115:    // is discarded with its log row. Held back while key events are
+        -:  116:    // disabled. False for an event code <= 0.
+        -:  117:    bool onCustomEvent(int32_t event, int32_t repeat);
+        -:  118:    // The next input is not the first after start or resume: a key it
+        -:  119:    // presses is reported. For injected input, whose source is live.
+        -:  120:    void markInputLive();
+        -:  121:
+        -:  122:    // Resume: HONDA_DISABLE_KEYEVENT back to false, keys down now are
+        -:  123:    // not reported.
+        -:  124:    void onPowerStateChanged(bool fullPower) override;
+        -:  125:
+        -:  126:    // The module the platform relays key input to; nullptr before
+        -:  127:    // onCreate().
+        -:  128:    static HondaKeyModule* instance();
+        -:  129:
+        -:  130:private:
+        -:  131:    struct HeldKey {
+        -:  132:        bool reported = false;   // ACTION_DOWN went out
+        -:  133:        bool cancelled = false;  // its cancel went out; no ACTION_UP
+        -:  134:        uint32_t gen = 0;
+        -:  135:    };
+        -:  136:    void pressLocked(int32_t keycode);
+        -:  137:    void releaseLocked(int32_t keycode);
+        -:  138:    void failsafe(int32_t keycode, uint32_t gen);
+        -:  139:    void cancelLocked(int32_t keycode, HeldKey& key);
+        -:  140:    void reportKey(int32_t action, int32_t keycode);
+        -:  141:    void reportCustom(int32_t event, int32_t repeat);
+        -:  142:    void startLocked();
+        -:  143:
+        -:  144:    std::mutex mKeyMutex;
+        -:  145:    std::map<int32_t, HeldKey> mHeld;
+        -:  146:    uint32_t mGen = 0;
+        -:  147:    bool mDisabled = false;
+        -:  148:    // True until the first input after start or resume.
+        -:  149:    bool mStarting = true;
+        -:  150:    // The key the Multimedia pad holds down; 0 = none.
+        -:  151:    int32_t mPadKey = 0;
+        -:  152:    // libusrcmm's handle; nullptr when not started.
+        -:  153:    void* mUsrCmm = nullptr;
+        -:  154:};
+        -:  155:
+        -:  156:}  // namespace modules
+        -:  157:}  // namespace oem
+        -:  158:}  // namespace honda

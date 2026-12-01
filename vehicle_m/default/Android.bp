@@ -1,0 +1,171 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023-2024
+ */
+vintf_compatibility_matrix {
+    name: "vendor_panasonic_hardware_automotive_vehicle_m_fcm.xml",
+    stem: "compatibility_matrix_vehicle_m.xml",
+    srcs: [
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-service_fcm.xml",
+    ],
+    system_ext_specific: true,
+}
+
+cc_defaults {
+    name: "vendor_vhal_v1_0_defaults",
+    defaults: ["VehicleHalDefaults"],
+    cflags: [
+        "-DPVM_POWER_MODE_TIMER",
+    ],
+    shared_libs: [
+        "libutils",
+        "vendor.panasonic.hardware.automotive.vehicle_m-V2-ndk",
+    ],
+    header_libs: [
+        "IVehicleHardware",
+        "libhonda_vhal_domain_modules_headers",
+    ],
+}
+
+cc_defaults {
+    name: "vendor_vhal_v1_0_target_defaults",
+    defaults: ["vendor_vhal_v1_0_defaults"],
+    static_libs: [
+        "VehicleHalJsonConfigLoader",
+        "VehicleHalUtils",
+        "android-automotive-large-parcelable-lib",
+        "FakeVehicleHalValueGenerators",
+    ],
+    required: [
+        "Prebuilt_PasaVehicleHalDefaultProperties_JSON",
+	"Prebuilt_PasaVehicleHalHondaDefaultProperties_JSON",
+    ],
+    shared_libs: [
+        "libbinder_ndk",
+        "android.automotive.watchdog-V2-ndk",
+        "libjsoncpp",
+    ],
+    export_static_lib_headers: ["VehicleHalUtils"],
+}
+
+// A16: cc_library -> cc_library_static
+cc_library_static {
+    name: "pasa-vhal-common-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_target_defaults",
+    ],
+    local_include_dirs: [
+        ".",
+        "impl/vhal_v1_0",
+        "impl/vhal_v1_0/function",
+        "impl/vhal_v1_0/common"
+    ],
+    export_include_dirs: [
+        ".",
+        "impl/vhal_v1_0",
+        "impl/vhal_v1_0/function",
+        "impl/vhal_v1_0/common",
+    ],
+    srcs: [
+        "impl/vhal_v1_0/common/OemVehicleHalCommon.cpp"
+    ]
+}
+
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_common_defaults",
+    defaults: [
+        "vendor_vhal_v1_0_target_defaults",
+    ],
+    static_libs: [
+        "pasa-vhal-common-lib"
+    ],
+    export_include_dirs: [
+        ".",
+    ],
+}
+
+// Vehicle default VehicleHAL implementation
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_function_defaults",
+        "vendor_vhal_v1_0_impl_common_defaults"
+    ],
+    srcs: [
+        "impl/vhal_v1_0/*.cpp",
+    ],
+    export_include_dirs: [
+        "impl/vhal_v1_0",
+    ],
+    whole_static_libs: [
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-function-lib",
+    ],
+    shared_libs: [
+        "libbase",
+    ]
+}
+
+cc_binary {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-service",
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_function_defaults",
+    ],
+    overrides: ["android.hardware.automotive.vehicle@V1-qti-service"],
+    required: [
+        "vendor_panasonic_hardware_automotive_vehicle_m_fcm.xml",
+        // Config XMLs for CAR, CAN, and HVAC modules
+        "signalconf.xml",           // CAN module
+        "keymapconf.xml",           // CAN module
+        "signalconf_car.xml",       // CAR module
+        "signalconf_hvac_platform.xml",  // HVAC Platform module
+    ],
+    vintf_fragments: [
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-service.xml",
+    ],
+    init_rc: [
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-service.rc"
+    ],
+    vendor: true,
+    relative_install_path: "hw",
+    srcs: [
+        "service.cpp",
+    ],
+    shared_libs: [
+        "libbase",
+        // Trying to resolve the bad dependency error
+        // A16: Is it needed? Should rather be moved to 'required'?
+        "android.hardware.automotive.vehicle-V4-ndk",
+        "android.hardware.automotive.vehicle.property-V4-ndk",
+        "com.honda.hardware.automotive.variantcoding-V1-ndk",
+    ],
+
+    header_libs: [
+        "libhonda_vhal_domain_modules_headers",
+    ],
+
+    static_libs: [
+        "VehicleHalUtils",
+        "DefaultVehicleHal",
+        "pasa-vhal-common-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-manager-ipc-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-manager-can-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-manager-hvac-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-car-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-key-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-base-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-splnavilib-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-hvac-lib",
+        // hvac-platform-lib: new Platform HVAC component placed at
+        // impl/vhal_v1_0/function/Platform/. It handles HVAC TX/RX between
+        // the Android VHAL and VIP over CAN FD without depending on HvacService.
+        // Registered in OemVehicleHalFunctionStore alongside the existing hvac-lib.
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-hvac-platform-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-can-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-ipc-lib",
+        "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-setting-lib",
+        "libhonda_vhal_domain_modules",
+    ],
+}

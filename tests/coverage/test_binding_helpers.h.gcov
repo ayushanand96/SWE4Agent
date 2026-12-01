@@ -1,0 +1,46 @@
+        -:    0:Source:honda_modules/test_binding_helpers.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_bcm_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_bcm_module.gcda
+        -:    0:Runs:1
+        -:    1:#pragma once
+        -:    2:
+        -:    3:#include <honda/oem/modules/HondaBinding.h>
+        -:    4:
+        -:    5:namespace honda::oem::modules::test {
+        -:    6:
+        -:    7:// Build a test binding with named assignments. Keep this helper in the test
+        -:    8:// tree so tests never depend on positional initialization of production data.
+function _ZN5honda3oem7modules4test15makeTestBindingEiPKcffPKNS1_15ValueTableEntryEmPKNS1_9LogOutputEmbiiiNS1_9TransportENS1_10DependencyENS1_13PowerBehaviorENS1_11ErrorActionESE_SE_ called 0 returned 0% blocks executed 0%
+    #####:    9:inline HondaBinding makeTestBinding(
+        -:   10:    int32_t propId, const char* name, float scale, float offset,
+        -:   11:    const ValueTableEntry* valueTable, std::size_t valueTableCount,
+        -:   12:    const LogOutput* logOutputs, std::size_t logOutputCount, bool hasRange,
+        -:   13:    int32_t minValue, int32_t maxValue, int32_t initialValue,
+        -:   14:    Transport transport, Dependency dependency, PowerBehavior powerBehavior,
+        -:   15:    ErrorAction onInputOutOfRange, ErrorAction onCommunicationError,
+        -:   16:    ErrorAction onDeviceError) {
+    #####:   17:    HondaBinding binding{};
+call    0 never executed
+call    1 never executed
+    #####:   18:    binding.propId = propId;
+    #####:   19:    binding.name = name;
+    #####:   20:    binding.scale = scale;
+    #####:   21:    binding.offset = offset;
+    #####:   22:    binding.valueTable = valueTable;
+    #####:   23:    binding.valueTableCount = valueTableCount;
+    #####:   24:    binding.logOutputs = logOutputs;
+    #####:   25:    binding.logOutputCount = logOutputCount;
+    #####:   26:    binding.hasRange = hasRange;
+    #####:   27:    binding.minValue = minValue;
+    #####:   28:    binding.maxValue = maxValue;
+    #####:   29:    binding.initialValue = initialValue;
+    #####:   30:    binding.transport = transport;
+    #####:   31:    binding.dependency = dependency;
+    #####:   32:    binding.powerBehavior = powerBehavior;
+    #####:   33:    binding.onInputOutOfRange = onInputOutOfRange;
+    #####:   34:    binding.onCommunicationError = onCommunicationError;
+    #####:   35:    binding.onDeviceError = onDeviceError;
+    #####:   36:    return binding;
+        -:   37:}
+        -:   38:
+        -:   39:}  // namespace honda::oem::modules::test

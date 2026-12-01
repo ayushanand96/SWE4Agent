@@ -1,0 +1,26 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+ */
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_base_defaults",
+    //header_libs: [
+    //    /************************ iveksler: VehicleHalDefaultConfig was removed in Android 15 *****
+    //    "VehicleHalDefaultConfig",
+    //    *******************************************************************************************/
+    //],
+    static_libs: [
+        "FakeObd2Frame"
+    ],
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-base-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_base_defaults",
+    ],
+    srcs: [
+        "OemVehicleHalBase.cpp",
+    ],
+}

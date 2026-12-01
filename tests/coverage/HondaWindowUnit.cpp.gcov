@@ -1,0 +1,1238 @@
+        -:    0:Source:../honda_modules/domains/window/HondaWindowUnit.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaWindowUnit.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaWindowUnit.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaWindowUnit.cpp — the eleven VendorVehicleProperty-WINDOW r2.02
+        -:    3: * properties on 26M in HondaWindowModule: the window unit's frames
+        -:    4: * PW_11F99B78 / PW_11F84478 in, NAVI_0DF99A55 out.
+        -:    5: *
+        -:    6: *   - NAVI_0DF99A55 is kept here whole and sent every 300 ms with "no
+        -:    7: *     request" in every idle field, whatever the properties' status; a
+        -:    8: *     command goes out once as an event and its fields return to "no
+        -:    9: *     request". Each transmitted frame carries the alive counter (+1 per
+        -:   10: *     frame, 0 at start) and the checksum (the eight bytes sum to 0 mod 256).
+        -:   11: *     The mirror and RSS / SSS fields stay at "no request".
+        -:   12: *   - each property's value from the PW signals as its sheet converts it;
+        -:   13: *     a value the sheet does not convert keeps the last one
+        -:   14: *   - each property's UNAVAILABLE conditions; "within 100 ms of the bus
+        -:   15: *     becoming active" is the 100 ms after the PW frames arrive, at start or
+        -:   16: *     back after their loss. A feature bit 0 (no sunroof, no roof sunshade,
+        -:   17: *     no automatic window) makes the property, or the window area, read
+        -:   18: *     UNAVAILABLE rather than unregistered.
+        -:   19: *   - a write: refused while UNAVAILABLE, after the PW frames are lost, or a
+        -:   20: *     sunshade close while PW_C_SS_POS_LIMIT is 1; after it, received values
+        -:   21: *     are not reflected until the part moves or 500 ms pass
+        -:   22: *   - one log row per signal, under its 26M name, each when its value changes
+        -:   23: */
+        -:   24:#ifdef LOG_TAG
+        -:   25:#undef LOG_TAG
+        -:   26:#endif
+        -:   27:#define LOG_TAG "HondaWindowModule"
+        -:   28:
+        -:   29:#include "HondaWindowModule.h"
+        -:   30:
+        -:   31:#include <climits>
+        -:   32:#include <mutex>
+        -:   33:#include <vector>
+        -:   34:
+        -:   35:namespace honda {
+        -:   36:namespace oem {
+        -:   37:namespace modules {
+        -:   38:
+        -:   39:namespace {
+        -:   40:
+        -:   41:constexpr int32_t kSunshadeMove = 0x2140B0A0;
+        -:   42:constexpr int32_t kSunshadePos = 0x2140B0A1;
+        -:   43:constexpr int32_t kTiltMove = 0x2140B0A2;
+        -:   44:constexpr int32_t kTiltPos = 0x2140B0A3;
+        -:   45:constexpr int32_t kWindowAntiPinch = 0x2320B0A4;
+        -:   46:constexpr int32_t kSunshadeAntiPinch = 0x2120B0A5;
+        -:   47:constexpr int32_t kWindowConflict = 0x2320B0A6;
+        -:   48:constexpr int32_t kSunshadeConflict = 0x2120B0A7;
+        -:   49:constexpr int32_t kVoiceAction = 0x2120B0A8;
+        -:   50:constexpr int32_t kRoofMove = 0x2140B0A9;  // HONDA_SUNROOF_SUNSHADE_MOVE
+        -:   51:constexpr int32_t kPwTimer = 0x2120B0AA;
+        -:   52:constexpr int32_t kPwActReq = 0x0DF99A55;  // NAVI_0DF99A55
+        -:   53:
+        -:   54:// VehicleAreaWindow
+        -:   55:constexpr int32_t kRow1Left = 0x0010;
+        -:   56:constexpr int32_t kRow1Right = 0x0040;
+        -:   57:constexpr int32_t kRow2Left = 0x0100;
+        -:   58:constexpr int32_t kRow2Right = 0x0400;
+        -:   59:constexpr int32_t kRoofTop1 = 0x10000;
+        -:   60:
+        -:   61:// Inputs, module_input_signals.csv: id = kFirstInput + index.
+        -:   62:constexpr int32_t kFirstInput = 0x2140F0B0;
+        -:   63:enum Input {
+        -:   64:  kSsState, kSsOpen, kSsClose, kPosLimit, kWindowFail, kTimer, kSsFeature, kVoice,
+        -:   65:  kDrState, kAsState, kRrState, kRlState, kSrSlide, kSrTiltUp, kSrOpen, kSrClose,
+        -:   66:  kSrFeature, kDrAuto, kFrAuto, kAllAuto, kInputCount
+        -:   67:};
+        -:   68:// 0 PW_11F99B78, 1 PW_11F84478
+        -:   69:constexpr int kFrameOf[kInputCount] = {0, 0, 0, 0, 1, 1, 1, 1, 0, 0,
+        -:   70:                                       0, 0, 0, 0, 0, 0, 1, 1, 1, 1};
+        -:   71:
+        -:   72:constexpr int32_t kCycleMs = 300;
+        -:   73:constexpr int32_t kHoldMs = 500;
+        -:   74:constexpr int32_t kActiveMs = 100;
+        -:   75:constexpr int32_t kLossMs = 2000;  // HAPPI Common: 5 cycles, at least 2000 ms
+        -:   76:
+        -:   77:// "No request" values of the fields the sheets list.
+        -:   78:constexpr int32_t kSrTovIdle = 12;
+        -:   79:constexpr int32_t kSsTovIdle = 21;
+        -:   80:
+        -:   81:constexpr int32_t kUnknown = -1;
+        -:   82:
+        -:   83:// One log row per signal: the inputs, IG1, then the NAVI_0DF99A55 fields.
+        -:   84:enum Row {
+        -:   85:  kRowIg1 = kInputCount, kRowSrTov, kRowSrAct, kRowSsTov, kRowSsAct, kRowMirOpen, kRowMirClose,
+        -:   86:  kRowSssRl, kRowRss, kRowSssRr, kRowUnit, kRowCounter, kRowSum, kRowCount
+        -:   87:};
+        -:   88:constexpr LogOutput kLogRows[] = {
+        -:   89:    {"PW_C_SS_STATE = %d", kSsState},
+        -:   90:    {"PW_C_SS_STATE_OPEN = %d", kSsOpen},
+        -:   91:    {"PW_C_SS_STATE_CLOSE = %d", kSsClose},
+        -:   92:    {"PW_C_SS_POS_LIMIT = %d", kPosLimit},
+        -:   93:    {"PW_C_WINDOWFAIL = %d", kWindowFail},
+        -:   94:    {"PW_C_PWTIMER = %d", kTimer},
+        -:   95:    {"PW_C_SS_FEATURE = %d", kSsFeature},
+        -:   96:    {"PW_C_VOICEACTION = %d", kVoice},
+        -:   97:    {"PW_C_PW_DRSTATE_WINDOW = %d", kDrState},
+        -:   98:    {"PW_C_PW_ASSTATE_WINDOW = %d", kAsState},
+        -:   99:    {"PW_C_PW_RRSTATE_WINDOW = %d", kRrState},
+        -:  100:    {"PW_C_PW_RLSTATE_WINDOW = %d", kRlState},
+        -:  101:    {"PW_C_SR_STATE_SLIDE = %d", kSrSlide},
+        -:  102:    {"PW_C_SR_STATE_TILTUP = %d", kSrTiltUp},
+        -:  103:    {"PW_C_SR_STATE_SLIDE_OPEN = %d", kSrOpen},
+        -:  104:    {"PW_C_SR_STATE_SLIDE_CLOSE = %d", kSrClose},
+        -:  105:    {"PW_C_SR_FEATURE = %d", kSrFeature},
+        -:  106:    {"PW_C_DRAUTO_FEATURE = %d", kDrAuto},
+        -:  107:    {"PW_C_FRAUTO_FEATURE = %d", kFrAuto},
+        -:  108:    {"PW_C_ALLAUTO_FEATURE = %d", kAllAuto},
+        -:  109:    {"CENTER_C_IG1_11F81018 = %d", kRowIg1},
+        -:  110:    {"NAVI_C_SR_SILDETOVACT_REQ = %d", kRowSrTov},
+        -:  111:    {"NAVI_C_SR_ACT_REQ = %d", kRowSrAct},
+        -:  112:    {"NAVI_C_SS_TOVACT_REQ = %d", kRowSsTov},
+        -:  113:    {"NAVI_C_SS_ACT_REQ = %d", kRowSsAct},
+        -:  114:    {"NAVI_C_MIR_OPEN_REQ = %d", kRowMirOpen},
+        -:  115:    {"NAVI_C_MIR_CLOSE_REQ = %d", kRowMirClose},
+        -:  116:    {"NAVI_C_SSS_RL_ACT_REQ = %d", kRowSssRl},
+        -:  117:    {"NAVI_C_RSS_ACT_REQ = %d", kRowRss},
+        -:  118:    {"NAVI_C_SSS_RR_ACT_REQ = %d", kRowSssRr},
+        -:  119:    {"NAVI_C_PW_TOVACT_REQ2UNIT = %d", kRowUnit},
+        -:  120:    {"NAVI_C_PWCOUNT2ACT_REQ = %d", kRowCounter},
+        -:  121:    {"NAVI_C_PWSUM2ACT_REQ = %d", kRowSum},
+        -:  122:};
+        -:  123:constexpr int kTxRows[] = {kRowSrTov, kRowSrAct, kRowSsTov,  kRowSsAct,   kRowMirOpen, kRowMirClose,
+        -:  124:                           kRowSssRl, kRowRss,   kRowSssRr,  kRowUnit,    kRowCounter, kRowSum};
+        -:  125:
+function _ZN5honda3oem7modules12_GLOBAL__N_110logBindingEv called 233 returned 100% blocks executed 100%
+      233:  126:const HondaBinding &logBinding() {
+function _ZZN5honda3oem7modules12_GLOBAL__N_110logBindingEvENKUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:  127:  static const HondaBinding b = [] {
+        1:  128:    HondaBinding r;
+call    0 returned 1
+        1:  129:    r.propId = kSunshadeMove;
+        1:  130:    r.name = "HONDA_SUNSHADE_MOVE";
+        1:  131:    r.logOutputs = kLogRows;
+        1:  132:    r.logOutputCount = sizeof(kLogRows) / sizeof(kLogRows[0]);
+        1:  133:    return r;
+      233:  134:  }();
+branch  0 taken 1 (fallthrough)
+branch  1 taken 232
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+call    6 returned 1
+call    7 returned 1
+      233:  135:  return b;
+        -:  136:}
+        -:  137:
+        -:  138:// What the module publishes: one value and status per (property, area).
+        -:  139:struct Target {
+        -:  140:  int32_t propId;
+        -:  141:  int32_t areaId;
+        -:  142:};
+        -:  143:constexpr Target kTargets[] = {
+        -:  144:    {kSunshadeMove, 0},    {kSunshadePos, 0},     {kTiltMove, 0},
+        -:  145:    {kTiltPos, 0},         {kRoofMove, 0},        {kSunshadeAntiPinch, 0},
+        -:  146:    {kSunshadeConflict, 0}, {kVoiceAction, 0},    {kPwTimer, 0},
+        -:  147:    {kWindowAntiPinch, kRow1Left},  {kWindowAntiPinch, kRow1Right},
+        -:  148:    {kWindowAntiPinch, kRow2Left},  {kWindowAntiPinch, kRow2Right},
+        -:  149:    {kWindowAntiPinch, kRoofTop1},  {kWindowConflict, kRow1Left},
+        -:  150:    {kWindowConflict, kRow1Right},  {kWindowConflict, kRow2Left},
+        -:  151:    {kWindowConflict, kRow2Right},  {kWindowConflict, kRoofTop1},
+        -:  152:};
+        -:  153:constexpr int kTargetCount = sizeof(kTargets) / sizeof(kTargets[0]);
+        -:  154:
+function _ZN5honda3oem7modules12_GLOBAL__N_18targetOfEi called 12 returned 100% blocks executed 100%
+       12:  155:int targetOf(int32_t propId) {
+       46:  156:  for (int i = 0; i < kTargetCount; ++i) {
+branch  0 taken 45
+branch  1 taken 1 (fallthrough)
+       45:  157:    if (kTargets[i].propId == propId && kTargets[i].areaId == 0) {
+branch  0 taken 11 (fallthrough)
+branch  1 taken 34
+branch  2 taken 11 (fallthrough)
+branch  3 taken 0
+       11:  158:      return i;
+        -:  159:    }
+        -:  160:  }
+        1:  161:  return -1;
+        -:  162:}
+        -:  163:
+        -:  164:struct WindowUnit {
+        -:  165:  HondaWindowModule *owner = nullptr;
+        -:  166:  // NAVI_0DF99A55
+        -:  167:  int32_t srTov = kSrTovIdle;
+        -:  168:  int32_t srAct = 0;
+        -:  169:  int32_t ssTov = kSsTovIdle;
+        -:  170:  int32_t ssAct = 0;
+        -:  171:  int32_t unit = 0;
+        -:  172:  int32_t counter = 0;
+        -:  173:  int32_t sum = 0;
+        -:  174:  int32_t in[kInputCount];
+        -:  175:  int32_t ig1 = kUnknown;
+        -:  176:  bool received[2] = {false, false};
+        -:  177:  bool lost[2] = {false, false};
+        -:  178:  uint32_t lossGen[2] = {0U, 0U};
+        -:  179:  int64_t activeUntilMs = 0;
+        -:  180:  int32_t value[kTargetCount] = {};
+        -:  181:  int32_t shown[kTargetCount];
+        -:  182:  int shownStatus[kTargetCount];
+        -:  183:  bool holding[kTargetCount] = {};
+        -:  184:  uint32_t holdGen[kTargetCount] = {};
+function _ZN5honda3oem7modules12_GLOBAL__N_110WindowUnitC2Ev called 20 returned 100% blocks executed 100%
+       20:  185:  WindowUnit() {
+      420:  186:    for (int32_t &v : in) v = kUnknown;
+branch  0 taken 400
+branch  1 taken 20 (fallthrough)
+      400:  187:    for (int32_t &v : shown) v = INT_MIN;
+branch  0 taken 380
+branch  1 taken 20 (fallthrough)
+      400:  188:    for (int &v : shownStatus) v = -1;
+branch  0 taken 380
+branch  1 taken 20 (fallthrough)
+       20:  189:  }
+        -:  190:};
+        -:  191:
+        -:  192:std::mutex gWindowMutex;
+        -:  193:WindowUnit gUnit;
+        -:  194:
+function _ZN5honda3oem7modules12_GLOBAL__N_15knownEi called 2781 returned 100% blocks executed 100%
+     2781:  195:bool known(int32_t v) { return v != kUnknown; }
+function _ZN5honda3oem7modules12_GLOBAL__N_17outsideEii called 2722 returned 100% blocks executed 88%
+    2722*:  196:bool outside(int32_t v, int32_t hi) { return known(v) && (v < 0 || v > hi); }
+call    0 returned 2722
+branch  1 taken 796 (fallthrough)
+branch  2 taken 1926
+branch  3 taken 796 (fallthrough)
+branch  4 taken 0
+branch  5 taken 0 (fallthrough)
+branch  6 taken 796
+        -:  197:
+function _ZN5honda3oem7modules12_GLOBAL__N_19rowValuesERKNS2_10WindowUnitE called 57 returned 100% blocks executed 82%
+       57:  198:std::vector<int32_t> rowValues(const WindowUnit &u) {
+       57:  199:  std::vector<int32_t> v(kRowCount, 0);
+call    0 returned 57
+call    1 returned 57
+branch  2 taken 57 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 57
+     1197:  200:  for (int i = 0; i < kInputCount; ++i) v[i] = u.in[i];
+call    0 returned 1140
+branch  1 taken 1140
+branch  2 taken 57 (fallthrough)
+       57:  201:  v[kRowIg1] = u.ig1;
+call    0 returned 57
+       57:  202:  v[kRowSrTov] = u.srTov;
+call    0 returned 57
+       57:  203:  v[kRowSrAct] = u.srAct;
+call    0 returned 57
+       57:  204:  v[kRowSsTov] = u.ssTov;
+call    0 returned 57
+       57:  205:  v[kRowSsAct] = u.ssAct;
+call    0 returned 57
+       57:  206:  v[kRowUnit] = u.unit;
+call    0 returned 57
+       57:  207:  v[kRowCounter] = u.counter;
+call    0 returned 57
+       57:  208:  v[kRowSum] = u.sum;
+call    0 returned 57
+       57:  209:  return v;
+        -:  210:}
+        -:  211:
+function _ZN5honda3oem7modules12_GLOBAL__N_114sunshadeMovingERKNS2_10WindowUnitE called 78 returned 100% blocks executed 100%
+       78:  212:bool sunshadeMoving(const WindowUnit &u) { return u.in[kSsOpen] == 1 || u.in[kSsClose] == 1; }
+branch  0 taken 65 (fallthrough)
+branch  1 taken 13
+branch  2 taken 0 (fallthrough)
+branch  3 taken 65
+function _ZN5honda3oem7modules12_GLOBAL__N_113sunroofMovingERKNS2_10WindowUnitE called 0 returned 0% blocks executed 0%
+    #####:  213:bool sunroofMoving(const WindowUnit &u) {
+    #####:  214:  return u.in[kSrTiltUp] == 1 || u.in[kSrOpen] == 1 || u.in[kSrClose] == 1;
+branch  0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+        -:  215:}
+        -:  216:
+        -:  217:// The part a write moves turned on: the hold ends.
+function _ZN5honda3oem7modules12_GLOBAL__N_112targetMovingERKNS2_10WindowUnitEi called 1 returned 100% blocks executed 27%
+        1:  218:bool targetMoving(const WindowUnit &u, int32_t propId) {
+        1:  219:  switch (propId) {
+branch  0 taken 1
+branch  1 taken 0
+branch  2 taken 0
+        1:  220:    case kSunshadeMove:
+        1:  221:    case kSunshadePos: return sunshadeMoving(u);
+call    0 returned 1
+    #####:  222:    case kTiltMove:
+    #####:  223:    case kTiltPos: return sunroofMoving(u);
+call    0 never executed
+    #####:  224:    default: return sunroofMoving(u) || sunshadeMoving(u);  // kRoofMove
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+        -:  225:  }
+        -:  226:}
+        -:  227:
+        -:  228:// The window state a window area reads; -1 when not received.
+function _ZN5honda3oem7modules12_GLOBAL__N_111windowStateERKNS2_10WindowUnitEib called 1040 returned 100% blocks executed 85%
+     1040:  229:int32_t windowState(const WindowUnit &u, int32_t areaId, bool rightHand) {
+     1040:  230:  switch (areaId) {
+branch  0 taken 208
+branch  1 taken 208
+branch  2 taken 208
+branch  3 taken 208
+branch  4 taken 208
+     208*:  231:    case kRow1Left: return rightHand ? u.in[kAsState] : u.in[kDrState];
+branch  0 taken 0 (fallthrough)
+branch  1 taken 208
+     208*:  232:    case kRow1Right: return rightHand ? u.in[kDrState] : u.in[kAsState];
+branch  0 taken 0 (fallthrough)
+branch  1 taken 208
+      208:  233:    case kRow2Left: return u.in[kRlState];
+      208:  234:    case kRow2Right: return u.in[kRrState];
+      208:  235:    default: return u.in[kSrSlide];
+        -:  236:  }
+        -:  237:}
+        -:  238:
+        -:  239:// The variation removes the window area (it reads UNAVAILABLE).
+function _ZN5honda3oem7modules12_GLOBAL__N_111areaRemovedERKNS2_10WindowUnitEib called 520 returned 100% blocks executed 61%
+      520:  240:bool areaRemoved(const WindowUnit &u, int32_t areaId, bool rightHand) {
+     520*:  241:  const bool frontOnly = u.in[kDrAuto] == 0 && u.in[kFrAuto] == 1 && u.in[kAllAuto] == 0;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 520
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+     520*:  242:  const bool driverOnly = u.in[kDrAuto] == 1 && u.in[kFrAuto] == 0 && u.in[kAllAuto] == 0;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 520
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+      520:  243:  switch (areaId) {
+branch  0 taken 104
+branch  1 taken 104
+branch  2 taken 208
+branch  3 taken 104
+     104*:  244:    case kRow1Left: return driverOnly && rightHand;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 104
+branch  2 never executed
+branch  3 never executed
+     104*:  245:    case kRow1Right: return driverOnly && !rightHand;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 104
+branch  2 never executed
+branch  3 never executed
+      208:  246:    case kRow2Left:
+     208*:  247:    case kRow2Right: return frontOnly || driverOnly;
+branch  0 taken 208 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 208
+      104:  248:    default: return u.in[kSrFeature] == 0;
+        -:  249:  }
+        -:  250:}
+        -:  251:
+        -:  252:}  // namespace
+        -:  253:
+function _ZN5honda3oem7modules17HondaWindowModule13isWindowInputEi called 53 returned 100% blocks executed 100%
+       53:  254:bool HondaWindowModule::isWindowInput(int32_t propId) {
+       53:  255:  return propId >= kFirstInput && propId < kFirstInput + kInputCount;
+branch  0 taken 44 (fallthrough)
+branch  1 taken 9
+branch  2 taken 39 (fallthrough)
+branch  3 taken 5
+        -:  256:}
+        -:  257:
+function _ZN5honda3oem7modules17HondaWindowModule13windowCreatedEv called 19 returned 100% blocks executed 67%
+       19:  258:void HondaWindowModule::windowCreated() {
+        -:  259:  {
+       19:  260:    std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 19
+branch  1 taken 19 (fallthrough)
+branch  2 taken 0 (throw)
+       19:  261:    gUnit = WindowUnit{};
+call    0 returned 19
+       19:  262:    gUnit.owner = this;
+       19:  263:  }
+call    0 returned 19
+function _ZZN5honda3oem7modules17HondaWindowModule13windowCreatedEvENKUlvE_clEv called 3 returned 100% blocks executed 100%
+       22:  264:  scheduleKeyed((int64_t{3} << 40) | kPwActReq, kCycleMs, [this] { windowCycle(); });
+call    0 returned 19
+call    1 returned 19
+branch  2 taken 19 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 19
+call    5 never executed
+call    6 returned 3
+       19:  265:}
+        -:  266:
+function _ZN5honda3oem7modules17HondaWindowModule15windowDestroyedEv called 26 returned 100% blocks executed 100%
+       26:  267:void HondaWindowModule::windowDestroyed() {
+       26:  268:  std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 26
+branch  1 taken 26 (fallthrough)
+branch  2 taken 0 (throw)
+       26:  269:  if (gUnit.owner == this) {
+branch  0 taken 19 (fallthrough)
+branch  1 taken 7
+       19:  270:    gUnit.owner = nullptr;
+        -:  271:  }
+       26:  272:}
+call    0 returned 26
+        -:  273:
+function _ZN5honda3oem7modules17HondaWindowModule11windowCycleEv called 8 returned 100% blocks executed 62%
+        8:  274:void HondaWindowModule::windowCycle() {
+        -:  275:  {
+        8:  276:    std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  277:    if (gUnit.owner != this) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 8
+    #####:  278:      return;  // GCOVR_EXCL_LINE: a cycle popped as the module goes away
+        -:  279:    }
+        8:  280:    (void)sendPwActReq();
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  281:  }
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0
+call    3 never executed
+function _ZZN5honda3oem7modules17HondaWindowModule11windowCycleEvENKUlvE_clEv called 5 returned 100% blocks executed 100%
+       13:  282:  scheduleKeyed((int64_t{3} << 40) | kPwActReq, kCycleMs, [this] { windowCycle(); });
+call    0 returned 8
+call    1 returned 8
+branch  2 taken 8 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 8
+call    5 never executed
+call    6 returned 5
+        -:  283:}
+        -:  284:
+function _ZN5honda3oem7modules17HondaWindowModule12sendPwActReqEv called 16 returned 100% blocks executed 75%
+       16:  285:StatusCode HondaWindowModule::sendPwActReq() {
+       16:  286:  WindowUnit &u = gUnit;
+       16:  287:  std::vector<uint8_t> data(8U, 0U);
+call    0 returned 16
+call    1 returned 16
+branch  2 taken 16 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 16
+       16:  288:  data[0] = static_cast<uint8_t>(((u.srTov & 0x1F) << 3) | (u.srAct & 0x07));
+call    0 returned 16
+       16:  289:  data[1] = static_cast<uint8_t>(((u.ssTov & 0x3F) << 2) | (u.ssAct & 0x03));
+call    0 returned 16
+       16:  290:  data[5] = static_cast<uint8_t>(u.unit);
+call    0 returned 16
+       16:  291:  data[6] = static_cast<uint8_t>(u.counter);
+call    0 returned 16
+       16:  292:  uint32_t total = 0U;
+      128:  293:  for (std::size_t i = 0U; i < 7U; ++i) {
+branch  0 taken 112
+branch  1 taken 16 (fallthrough)
+      112:  294:    total += data[i];
+call    0 returned 112
+        -:  295:  }
+       16:  296:  data[7] = static_cast<uint8_t>((0x100U - (total & 0xFFU)) & 0xFFU);
+call    0 returned 16
+       16:  297:  u.sum = data[7];
+call    0 returned 16
+       16:  298:  const StatusCode sent = transmitFrameBytes(kPwActReq, data);
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+       16:  299:  const std::vector<int32_t> rows = rowValues(u);
+call    0 returned 16
+branch  1 taken 16 (fallthrough)
+branch  2 taken 0 (throw)
+      208:  300:  for (int row : kTxRows) {
+branch  0 taken 192
+branch  1 taken 16 (fallthrough)
+      192:  301:    logSpecOutputs(logBinding(), 0, rows, row);
+call    0 returned 192
+call    1 returned 192
+branch  2 taken 192 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  302:  }
+       16:  303:  if (sent == StatusCode::OK) {
+branch  0 taken 16 (fallthrough)
+branch  1 taken 0
+       16:  304:    u.counter = (u.counter + 1) & 0xFF;
+        -:  305:  }
+       16:  306:  return sent;
+       16:  307:}
+call    0 returned 16
+call    1 returned 16
+call    2 never executed
+call    3 never executed
+        -:  308:
+function _ZN5honda3oem7modules17HondaWindowModule15takeWindowInputERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 41 returned 100% blocks executed 75%
+       41:  309:bool HondaWindowModule::takeWindowInput(const VehiclePropValue &value) {
+       41:  310:  if (!isWindowInput(value.prop)) {
+call    0 returned 41
+branch  1 taken 2 (fallthrough)
+branch  2 taken 39
+        2:  311:    return false;
+        -:  312:  }
+       39:  313:  const int index = value.prop - kFirstInput;
+       39:  314:  const int frame = kFrameOf[index];
+       39:  315:  bool becameActive = false;
+       39:  316:  uint32_t gen = 0U;
+        -:  317:  {
+       39:  318:    std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 39
+branch  1 taken 39 (fallthrough)
+branch  2 taken 0 (throw)
+       39:  319:    WindowUnit &u = gUnit;
+      39*:  320:    u.in[index] = value.value.int32Values.empty() ? kUnknown : value.value.int32Values[0];
+call    0 returned 39
+branch  1 taken 0 (fallthrough)
+branch  2 taken 39
+call    3 returned 39
+        -:  321:    // The bus becomes active: the first PW frame after none, or a frame
+        -:  322:    // back after its loss.
+       39:  323:    becameActive = (!u.received[0] && !u.received[1]) || u.lost[frame];
+branch  0 taken 25 (fallthrough)
+branch  1 taken 14
+branch  2 taken 12 (fallthrough)
+branch  3 taken 13
+branch  4 taken 0 (fallthrough)
+branch  5 taken 26
+       39:  324:    if (becameActive) {
+branch  0 taken 13 (fallthrough)
+branch  1 taken 26
+       13:  325:      u.activeUntilMs = nowMs() + kActiveMs;
+call    0 returned 13
+branch  1 taken 13 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  326:    }
+       39:  327:    u.received[frame] = true;
+       39:  328:    u.lost[frame] = false;
+       39:  329:    gen = ++u.lossGen[frame];
+      780:  330:    for (int t = 0; t < kTargetCount; ++t) {
+branch  0 taken 741
+branch  1 taken 39 (fallthrough)
+      741:  331:      if (u.holding[t] && targetMoving(u, kTargets[t].propId)) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 740
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+branch  5 taken 1 (fallthrough)
+branch  6 taken 740
+        1:  332:        u.holding[t] = false;
+        -:  333:      }
+        -:  334:    }
+       39:  335:    logSpecOutputs(logBinding(), 0, rowValues(u), index);
+call    0 returned 39
+branch  1 taken 39 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 39
+call    4 returned 39
+branch  5 taken 39 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 39
+call    8 never executed
+       39:  336:  }
+call    0 returned 39
+call    1 never executed
+function _ZZN5honda3oem7modules17HondaWindowModule15takeWindowInputERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE_clEv called 2 returned 100% blocks executed 100%
+       41:  337:  scheduleKeyed((int64_t{4} << 40) | frame, kLossMs, [this, frame, gen] { windowLost(frame, gen); });
+call    0 returned 39
+call    1 returned 39
+branch  2 taken 39 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 39
+call    5 never executed
+call    6 never executed
+call    7 returned 2
+       39:  338:  if (becameActive) {
+branch  0 taken 13 (fallthrough)
+branch  1 taken 26
+function _ZZN5honda3oem7modules17HondaWindowModule15takeWindowInputERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE0_clEv called 2 returned 100% blocks executed 100%
+       15:  339:    scheduleKeyed(int64_t{6} << 40, kActiveMs, [this] { publishWindow(); });
+call    0 returned 13
+call    1 returned 13
+branch  2 taken 13 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 13
+call    5 never executed
+call    6 returned 2
+        -:  340:  }
+       39:  341:  publishWindow();
+call    0 returned 39
+       39:  342:  return true;
+        -:  343:}
+        -:  344:
+function _ZN5honda3oem7modules17HondaWindowModule10windowLostEij called 2 returned 100% blocks executed 100%
+        2:  345:void HondaWindowModule::windowLost(int frame, uint32_t gen) {
+        2:  346:  std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  347:  if (gUnit.lossGen[frame] == gen) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 0
+        2:  348:    gUnit.lost[frame] = true;
+        -:  349:  }
+        2:  350:}
+call    0 returned 2
+        -:  351:
+function _ZN5honda3oem7modules17HondaWindowModule9windowIg1Eb called 2 returned 100% blocks executed 71%
+        2:  352:void HondaWindowModule::windowIg1(bool on) {
+        -:  353:  {
+        2:  354:    std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  355:    gUnit.ig1 = on ? 1 : 0;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        2:  356:    logSpecOutputs(logBinding(), 0, rowValues(gUnit), kRowIg1);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 2
+call    4 returned 2
+branch  5 taken 2 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 2
+call    8 never executed
+        2:  357:  }
+call    0 returned 2
+call    1 never executed
+        2:  358:  publishWindow();
+call    0 returned 2
+        2:  359:}
+        -:  360:
+function _ZNK5honda3oem7modules17HondaWindowModule17windowUnavailableEii called 1101 returned 100% blocks executed 87%
+     1101:  361:bool HondaWindowModule::windowUnavailable(int32_t propId, int32_t areaId) const {
+     1101:  362:  const WindowUnit &u = gUnit;
+     1101:  363:  const int32_t *in = u.in;
+     1101:  364:  const bool fail = in[kWindowFail] == 0;
+     1101:  365:  const bool settling = nowMs() < u.activeUntilMs;
+call    0 returned 1101
+    1101*:  366:  const bool parked = u.ig1 == 0 && in[kTimer] == 0;
+branch  0 taken 21 (fallthrough)
+branch  1 taken 1080
+branch  2 taken 0 (fallthrough)
+branch  3 taken 21
+     1101:  367:  const bool silent = in[kVoice] == 0;
+     1101:  368:  const bool srOut = outside(in[kSrSlide], 15);
+call    0 returned 1101
+     1101:  369:  const bool ssOut = outside(in[kSsState], 22);
+call    0 returned 1101
+     1101:  370:  switch (propId) {
+branch  0 taken 213
+branch  1 taken 107
+branch  2 taken 53
+branch  3 taken 104
+branch  4 taken 104
+branch  5 taken 520
+      213:  371:    case kSunshadeMove:
+        -:  372:    case kSunshadePos:
+      213:  373:      return fail || settling || parked || in[kSsFeature] == 0 || ssOut || sunshadeMoving(u);
+branch  0 taken 213 (fallthrough)
+branch  1 taken 0
+branch  2 taken 77 (fallthrough)
+branch  3 taken 136
+branch  4 taken 77 (fallthrough)
+branch  5 taken 0
+branch  6 taken 77 (fallthrough)
+branch  7 taken 0
+branch  8 taken 77 (fallthrough)
+branch  9 taken 0
+call   10 returned 77
+branch 11 taken 12 (fallthrough)
+branch 12 taken 65
+      107:  374:    case kTiltMove:
+        -:  375:    case kTiltPos:
+     146*:  376:      return fail || srOut || settling || parked || (silent && sunroofMoving(u)) ||
+branch  0 taken 107 (fallthrough)
+branch  1 taken 0
+branch  2 taken 107 (fallthrough)
+branch  3 taken 0
+branch  4 taken 39 (fallthrough)
+branch  5 taken 68
+branch  6 taken 39 (fallthrough)
+branch  7 taken 0
+branch  8 taken 0 (fallthrough)
+branch  9 taken 39
+call   10 never executed
+branch 11 never executed
+branch 12 never executed
+      146:  377:             in[kSrFeature] == 0;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 39
+       53:  378:    case kRoofMove:
+       53:  379:      return fail || srOut || ssOut || settling || parked ||
+branch  0 taken 53 (fallthrough)
+branch  1 taken 0
+branch  2 taken 53 (fallthrough)
+branch  3 taken 0
+branch  4 taken 19 (fallthrough)
+branch  5 taken 34
+branch  6 taken 19 (fallthrough)
+branch  7 taken 0
+branch  8 taken 0 (fallthrough)
+branch  9 taken 19
+     125*:  380:             (silent && (sunroofMoving(u) || sunshadeMoving(u))) || in[kSrFeature] == 0 ||
+branch  0 taken 53 (fallthrough)
+branch  1 taken 0
+call    2 never executed
+branch  3 never executed
+branch  4 never executed
+call    5 never executed
+branch  6 never executed
+branch  7 never executed
+branch  8 taken 19 (fallthrough)
+branch  9 taken 0
+       72:  381:             in[kSsFeature] == 0;
+branch  0 taken 0 (fallthrough)
+branch  1 taken 19
+      104:  382:    case kSunshadeAntiPinch:
+        -:  383:    case kSunshadeConflict:
+      104:  384:      return fail || ssOut || in[kSsFeature] == 0 || windowUnavailable(kSunshadePos, 0);
+branch  0 taken 104 (fallthrough)
+branch  1 taken 0
+branch  2 taken 104 (fallthrough)
+branch  3 taken 0
+branch  4 taken 104 (fallthrough)
+branch  5 taken 0
+call    6 returned 104
+branch  7 taken 74 (fallthrough)
+branch  8 taken 30
+      104:  385:    case kVoiceAction:
+        -:  386:    case kPwTimer:
+      104:  387:      return fail || settling;
+branch  0 taken 104 (fallthrough)
+branch  1 taken 0
+branch  2 taken 68 (fallthrough)
+branch  3 taken 36
+      520:  388:    default: {  // kWindowAntiPinch, kWindowConflict
+      520:  389:      int32_t side = 1;
+     520*:  390:      const bool rightHand = steeringSide(&side) && side == 2;
+call    0 returned 520
+branch  1 taken 520 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 0 (fallthrough)
+branch  4 taken 520
+branch  5 never executed
+branch  6 never executed
+    1040*:  391:      return fail || outside(windowState(u, areaId, rightHand), areaId == kRoofTop1 ? 15 : 12) ||
+branch  0 taken 520 (fallthrough)
+branch  1 taken 0
+branch  2 taken 104 (fallthrough)
+branch  3 taken 416
+call    4 returned 520
+call    5 returned 520
+branch  6 taken 520 (fallthrough)
+branch  7 taken 0
+branch  8 taken 0 (fallthrough)
+branch  9 taken 520
+     1040:  392:             areaRemoved(u, areaId, rightHand);
+call    0 returned 520
+        -:  393:    }
+        -:  394:  }
+        -:  395:}
+        -:  396:
+function _ZN5honda3oem7modules17HondaWindowModule13publishWindowEv called 52 returned 100% blocks executed 83%
+       52:  397:void HondaWindowModule::publishWindow() {
+       52:  398:  std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 52
+branch  1 taken 52 (fallthrough)
+branch  2 taken 0 (throw)
+       52:  399:  WindowUnit &u = gUnit;
+       52:  400:  const int32_t *in = u.in;
+       52:  401:  int32_t side = 1;
+      52*:  402:  const bool rightHand = steeringSide(&side) && side == 2;
+call    0 returned 52
+branch  1 taken 52 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 0 (fallthrough)
+branch  4 taken 52
+branch  5 never executed
+branch  6 never executed
+     1040:  403:  for (int t = 0; t < kTargetCount; ++t) {
+branch  0 taken 988
+branch  1 taken 52 (fallthrough)
+      988:  404:    const int32_t propId = kTargets[t].propId;
+      988:  405:    const int32_t areaId = kTargets[t].areaId;
+      988:  406:    int32_t next = INT_MIN;  // INT_MIN: keep the last value
+      988:  407:    switch (propId) {
+branch  0 taken 52
+branch  1 taken 52
+branch  2 taken 52
+branch  3 taken 52
+branch  4 taken 52
+branch  5 taken 52
+branch  6 taken 52
+branch  7 taken 52
+branch  8 taken 52
+branch  9 taken 520
+       52:  408:      case kSunshadeMove:
+       52:  409:        if (known(in[kSsOpen]) && known(in[kSsClose]) && in[kSsOpen] + in[kSsClose] <= 1) {
+call    0 returned 52
+branch  1 taken 7 (fallthrough)
+branch  2 taken 45
+call    3 returned 7
+branch  4 taken 3 (fallthrough)
+branch  5 taken 4
+branch  6 taken 3 (fallthrough)
+branch  7 taken 0
+branch  8 taken 3 (fallthrough)
+branch  9 taken 49
+        3:  410:          next = in[kSsOpen] == 1 ? 1 : (in[kSsClose] == 1 ? -1 : 0);
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 1
+        -:  411:        }
+       52:  412:        break;
+       52:  413:      case kSunshadePos:
+       52:  414:        if (in[kSsState] >= 0 && in[kSsState] <= 20) next = in[kSsState];
+branch  0 taken 22 (fallthrough)
+branch  1 taken 30
+branch  2 taken 20 (fallthrough)
+branch  3 taken 2
+       52:  415:        break;
+       52:  416:      case kTiltMove:
+      52*:  417:        if (in[kSrTiltUp] == 0 && in[kSrClose] == 1 && in[kSrSlide] == 15) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 52
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+    #####:  418:          next = -1;
+      52*:  419:        } else if (in[kSrTiltUp] == 1 && in[kSrClose] == 0) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 52
+branch  2 never executed
+branch  3 never executed
+    #####:  420:          next = 1;
+      52*:  421:        } else if (in[kSrTiltUp] == 0 && in[kSrClose] == 0) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 52
+branch  2 never executed
+branch  3 never executed
+    #####:  422:          next = 0;
+        -:  423:        }
+       52:  424:        break;
+       52:  425:      case kTiltPos:
+       52:  426:        if (in[kSrSlide] >= 0 && in[kSrSlide] <= 15 && in[kSrSlide] != 11 && in[kSrSlide] != 12) {
+branch  0 taken 14 (fallthrough)
+branch  1 taken 38
+branch  2 taken 14 (fallthrough)
+branch  3 taken 0
+branch  4 taken 14 (fallthrough)
+branch  5 taken 0
+branch  6 taken 14 (fallthrough)
+branch  7 taken 0
+       14:  427:          next = in[kSrSlide] == 13 || in[kSrSlide] == 15 ? 1 : 0;
+branch  0 taken 13 (fallthrough)
+branch  1 taken 1
+branch  2 taken 0 (fallthrough)
+branch  3 taken 13
+        -:  428:        }
+       52:  429:        break;
+       52:  430:      case kRoofMove: {
+       52:  431:        const int32_t s[4] = {in[kSsOpen], in[kSsClose], in[kSrOpen], in[kSrClose]};
+      52*:  432:        if (s[0] == 0 && s[1] == 1 && s[2] == 0 && s[3] == 1) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 50
+branch  2 taken 1 (fallthrough)
+branch  3 taken 1
+branch  4 taken 0 (fallthrough)
+branch  5 taken 1
+branch  6 never executed
+branch  7 never executed
+    #####:  433:          next = -1;
+      52*:  434:        } else if (s[0] == 1 && s[1] == 0 && s[2] == 1 && s[3] == 0) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 47
+branch  2 taken 1 (fallthrough)
+branch  3 taken 4
+branch  4 taken 0 (fallthrough)
+branch  5 taken 1
+branch  6 never executed
+branch  7 never executed
+    #####:  435:          next = 1;
+      52*:  436:        } else if (s[0] == 0 && s[1] == 0 && s[2] == 0 && s[3] == 0) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 50
+branch  2 taken 1 (fallthrough)
+branch  3 taken 1
+branch  4 taken 0 (fallthrough)
+branch  5 taken 1
+branch  6 never executed
+branch  7 never executed
+    #####:  437:          next = 0;
+        -:  438:        }
+       52:  439:        break;
+        -:  440:      }
+       52:  441:      case kSunshadeAntiPinch:
+       52:  442:        if (in[kSsState] >= 0 && in[kSsState] <= 22) next = in[kSsState] == 21 ? 1 : 0;
+branch  0 taken 22 (fallthrough)
+branch  1 taken 30
+branch  2 taken 22 (fallthrough)
+branch  3 taken 0
+branch  4 taken 2 (fallthrough)
+branch  5 taken 20
+       52:  443:        break;
+       52:  444:      case kSunshadeConflict:
+      52*:  445:        if (in[kSsState] >= 0 && in[kSsState] <= 22) next = in[kSsState] == 22 ? 1 : 0;
+branch  0 taken 22 (fallthrough)
+branch  1 taken 30
+branch  2 taken 22 (fallthrough)
+branch  3 taken 0
+branch  4 taken 0 (fallthrough)
+branch  5 taken 22
+       52:  446:        break;
+       52:  447:      case kVoiceAction:
+       52:  448:        if (in[kVoice] == 0 || in[kVoice] == 1) next = in[kVoice];
+branch  0 taken 52 (fallthrough)
+branch  1 taken 0
+branch  2 taken 8 (fallthrough)
+branch  3 taken 44
+       52:  449:        break;
+       52:  450:      case kPwTimer:
+      52*:  451:        if (in[kTimer] == 0 || in[kTimer] == 1) next = in[kTimer];
+branch  0 taken 52 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 52
+       52:  452:        break;
+      520:  453:      default: {  // kWindowAntiPinch, kWindowConflict
+      520:  454:        const int32_t state = windowState(u, areaId, rightHand);
+call    0 returned 520
+      520:  455:        const int32_t hi = areaId == kRoofTop1 ? 15 : 12;
+branch  0 taken 104 (fallthrough)
+branch  1 taken 416
+      520:  456:        if (state >= 0 && state <= hi) {
+branch  0 taken 30 (fallthrough)
+branch  1 taken 490
+branch  2 taken 30 (fallthrough)
+branch  3 taken 0
+       30:  457:          next = state == (propId == kWindowAntiPinch ? 11 : 12) ? 1 : 0;
+branch  0 taken 15 (fallthrough)
+branch  1 taken 15
+branch  2 taken 1 (fallthrough)
+branch  3 taken 29
+        -:  458:        }
+      520:  459:        break;
+        -:  460:      }
+        -:  461:    }
+      988:  462:    if (!u.holding[t] && next != INT_MIN) {
+branch  0 taken 980 (fallthrough)
+branch  1 taken 8
+branch  2 taken 114 (fallthrough)
+branch  3 taken 866
+      114:  463:      u.value[t] = next;
+        -:  464:    }
+        -:  465:    const PropStatus status =
+      988:  466:        windowUnavailable(propId, areaId) ? PropStatus::UNAVAILABLE : PropStatus::AVAILABLE;
+call    0 returned 988
+branch  1 taken 988 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 318 (fallthrough)
+branch  4 taken 670
+      988:  467:    if (u.shown[t] == u.value[t] && u.shownStatus[t] == static_cast<int>(status)) {
+branch  0 taken 704 (fallthrough)
+branch  1 taken 284
+branch  2 taken 639 (fallthrough)
+branch  3 taken 65
+      639:  468:      continue;
+        -:  469:    }
+      349:  470:    u.shown[t] = u.value[t];
+      349:  471:    u.shownStatus[t] = static_cast<int>(status);
+      349:  472:    setStatus(propId, areaId, status);
+call    0 returned 349
+branch  1 taken 349 (fallthrough)
+branch  2 taken 0 (throw)
+      698:  473:    VehiclePropValue v{};
+call    0 returned 349
+call    1 returned 349
+call    2 returned 349
+call    3 returned 349
+call    4 returned 349
+call    5 returned 349
+call    6 returned 349
+call    7 never executed
+      349:  474:    v.prop = propId;
+      349:  475:    v.areaId = areaId;
+      349:  476:    v.value.int32Values = {u.value[t]};
+call    0 returned 349
+branch  1 taken 349 (fallthrough)
+branch  2 taken 0 (throw)
+      349:  477:    v.status = statusFor(status);
+call    0 returned 349
+branch  1 taken 349 (fallthrough)
+branch  2 taken 0 (throw)
+      349:  478:    (void)writeAndNotify(v);
+call    0 returned 349
+branch  1 taken 349 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  479:  }
+       52:  480:}
+call    0 returned 52
+call    1 never executed
+        -:  481:
+function _ZN5honda3oem7modules17HondaWindowModule11windowWriteERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 12 returned 100% blocks executed 82%
+       12:  482:bool HondaWindowModule::windowWrite(const VehiclePropValue &value, StatusCode *result) {
+       12:  483:  const int t = targetOf(value.prop);
+call    0 returned 12
+       12:  484:  const int32_t propId = value.prop;
+       12:  485:  if (t < 0 || (propId != kSunshadeMove && propId != kSunshadePos && propId != kTiltMove &&
+branch  0 taken 11 (fallthrough)
+branch  1 taken 1
+branch  2 taken 7 (fallthrough)
+branch  3 taken 4
+branch  4 taken 4 (fallthrough)
+branch  5 taken 3
+branch  6 taken 3 (fallthrough)
+branch  7 taken 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 2
+        1:  486:                propId != kTiltPos && propId != kRoofMove)) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+        1:  487:    return false;
+        -:  488:  }
+      11*:  489:  const int32_t want = value.value.int32Values.empty() ? INT_MIN : value.value.int32Values[0];
+call    0 returned 11
+branch  1 taken 0 (fallthrough)
+branch  2 taken 11
+call    3 returned 11
+       11:  490:  const int32_t lo = propId == kSunshadePos || propId == kTiltPos ? 0 : -1;
+branch  0 taken 8 (fallthrough)
+branch  1 taken 3
+branch  2 taken 2 (fallthrough)
+branch  3 taken 6
+       11:  491:  const int32_t hi = propId == kSunshadePos ? 20 : 1;
+branch  0 taken 3 (fallthrough)
+branch  1 taken 8
+       11:  492:  if (want < lo || want > hi) {
+branch  0 taken 11 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 10
+        1:  493:    *result = StatusCode::INVALID_ARG;
+        1:  494:    return true;
+        -:  495:  }
+       10:  496:  const HondaBinding *b = binding(propId);
+call    0 returned 10
+      10*:  497:  if (b != nullptr && !gateByPower(*b)) {
+branch  0 taken 10 (fallthrough)
+branch  1 taken 0
+call    2 returned 10
+branch  3 taken 0 (fallthrough)
+branch  4 taken 10
+branch  5 taken 0 (fallthrough)
+branch  6 taken 10
+    #####:  498:    *result = StatusCode::NOT_AVAILABLE;
+    #####:  499:    return true;
+        -:  500:  }
+       10:  501:  uint32_t gen = 0U;
+        -:  502:  {
+       10:  503:    std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 10
+branch  1 taken 10 (fallthrough)
+branch  2 taken 0 (throw)
+       10:  504:    WindowUnit &u = gUnit;
+       10:  505:    const int32_t current =
+       10:  506:        u.in[kSsState] >= 0 && u.in[kSsState] <= 20 ? u.in[kSsState] : u.value[1];
+branch  0 taken 7 (fallthrough)
+branch  1 taken 3
+branch  2 taken 7 (fallthrough)
+branch  3 taken 0
+       13:  507:    const bool sunshadeClose = (propId == kSunshadeMove && want == -1) ||
+branch  0 taken 3 (fallthrough)
+branch  1 taken 7
+branch  2 taken 2 (fallthrough)
+branch  3 taken 1
+branch  4 taken 3 (fallthrough)
+branch  5 taken 6
+        3:  508:                               (propId == kSunshadePos && want < current);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 2
+       12:  509:    if (u.lost[0] || u.lost[1] || windowUnavailable(propId, 0) ||
+branch  0 taken 9 (fallthrough)
+branch  1 taken 1
+branch  2 taken 9 (fallthrough)
+branch  3 taken 0
+call    4 returned 9
+branch  5 taken 9 (fallthrough)
+branch  6 taken 0 (throw)
+branch  7 taken 9 (fallthrough)
+branch  8 taken 0
+branch  9 taken 2 (fallthrough)
+branch 10 taken 7
+branch 11 taken 2 (fallthrough)
+branch 12 taken 8
+        2:  510:        (sunshadeClose && u.in[kPosLimit] == 1)) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        2:  511:      *result = StatusCode::NOT_AVAILABLE;
+        2:  512:      return true;
+        -:  513:    }
+        8:  514:    switch (propId) {
+branch  0 taken 1
+branch  1 taken 3
+branch  2 taken 1
+branch  3 taken 2
+branch  4 taken 1
+        1:  515:      case kSunshadeMove:
+       1*:  516:        u.ssTov = want == -1 ? 0 : (want == 1 ? 20 : kSsTovIdle);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+       1*:  517:        u.ssAct = want == -1 ? 1 : (want == 1 ? 2 : 3);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+        1:  518:        break;
+        3:  519:      case kSunshadePos:
+        3:  520:        u.ssTov = want;
+        3:  521:        u.ssAct = want == current ? 0 : (want < current ? 1 : 2);
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 1
+        3:  522:        break;
+        1:  523:      case kTiltMove:
+       1*:  524:        u.srAct = want == -1 ? 5 : (want == 1 ? 4 : 6);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+        1:  525:        break;
+        2:  526:      case kTiltPos:
+        2:  527:        u.srAct = want == 0 ? 5 : 4;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        2:  528:        break;
+        1:  529:      default:  // kRoofMove
+       1*:  530:        u.ssTov = want == -1 ? 0 : (want == 1 ? 20 : kSsTovIdle);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+       1*:  531:        u.ssAct = want == -1 ? 1 : (want == 1 ? 2 : 3);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+       1*:  532:        u.srTov = want == -1 ? 0 : (want == 1 ? 10 : kSrTovIdle);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+       1*:  533:        u.srAct = want == -1 ? 1 : (want == 1 ? 2 : 3);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+        1:  534:        break;
+        -:  535:    }
+        8:  536:    u.unit = 1;
+        8:  537:    *result = sendPwActReq();
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  538:    u.srTov = kSrTovIdle;
+        8:  539:    u.srAct = 0;
+        8:  540:    u.ssTov = kSsTovIdle;
+        8:  541:    u.ssAct = 0;
+        8:  542:    u.unit = 0;
+        8:  543:    if (*result != StatusCode::OK) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 8
+    #####:  544:      return true;
+        -:  545:    }
+        8:  546:    u.value[t] = want;
+        8:  547:    u.holding[t] = true;
+        8:  548:    gen = ++u.holdGen[t];
+       10:  549:  }
+call    0 returned 10
+branch  1 taken 8 (fallthrough)
+branch  2 taken 2
+call    3 never executed
+function _ZZN5honda3oem7modules17HondaWindowModule11windowWriteERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeEENKUlvE_clEv called 1 returned 100% blocks executed 100%
+        9:  550:  scheduleKeyed((int64_t{5} << 40) | t, kHoldMs, [this, t, gen] { windowHoldEnded(t, gen); });
+call    0 returned 8
+call    1 returned 8
+branch  2 taken 8 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 8
+call    5 never executed
+call    6 returned 1
+        8:  551:  publishWindow();
+call    0 returned 8
+        8:  552:  return true;
+        -:  553:}
+        -:  554:
+function _ZN5honda3oem7modules17HondaWindowModule15windowHoldEndedEij called 1 returned 100% blocks executed 82%
+        1:  555:void HondaWindowModule::windowHoldEnded(int target, uint32_t gen) {
+        -:  556:  {
+        1:  557:    std::lock_guard<std::mutex> lock(gWindowMutex);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  558:    if (gUnit.holdGen[target] != gen) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:  559:      return;  // GCOVR_EXCL_LINE: written again since; that write's hold is armed
+        -:  560:    }
+        1:  561:    gUnit.holding[target] = false;
+        1:  562:  }
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+        1:  563:  publishWindow();
+call    0 returned 1
+        -:  564:}
+        -:  565:
+        -:  566:}  // namespace modules
+        -:  567:}  // namespace oem
+        -:  568:}  // namespace honda

@@ -1,0 +1,90 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024
+ */
+
+cc_library_shared
+{
+    name: "libcanlib-system_ext",
+    system_ext_specific: true,
+    srcs:
+    [
+        "src/canlib.c",
+    ],
+
+    local_include_dirs:
+    [
+        "inc",
+    ],
+
+    include_dirs:
+    [
+//        "kernel/msm-5.4/include/uapi",
+    ],
+
+    shared_libs:
+    [
+        "libcutils",
+        "libutils",
+        "liblog",
+        "libusrcmm-system_ext",
+    ],
+
+    cflags: [
+        "-Wno-incompatible-pointer-types",
+    ],
+}
+
+cc_library_shared
+{
+    name: "libcanlib",
+    vendor: true,
+    srcs:
+    [
+        "src/canlib.c",
+    ],
+
+    local_include_dirs:
+    [
+        "inc",
+    ],
+
+    include_dirs:
+    [
+//        "kernel/msm-5.4/include/uapi",
+    ],
+
+    export_include_dirs: [
+        "inc",
+    ],
+
+    shared_libs:
+    [
+        "libcutils",
+        "libutils",
+        "liblog",
+        "libusrcmm",
+    ],
+
+    cflags: [
+        "-Wno-incompatible-pointer-types",
+    ],
+}
+cc_library_headers {
+    name: "canlib_headers",
+    vendor_available: true,
+
+    export_include_dirs: [
+        "inc",
+    ],
+}
+
+// Tests compile the actual parser with isolated USRCMM/logging stand-ins.
+cc_test {
+    name: "canlib_packet_validation_test",
+    vendor: true,
+    gtest: false,
+    srcs: ["tests/canlib_packet_validation_test.c"],
+    local_include_dirs: ["inc", "tests/stubs"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+    test_suites: ["general-tests"],
+}

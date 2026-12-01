@@ -1,0 +1,671 @@
+        -:    0:Source:honda_modules/test_honda_power_dispatcher.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_power_dispatcher.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_power_dispatcher.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for HondaPowerDispatcher (ASPICE SWE.4)
+        -:    5: */
+        -:    6:#include <gtest/gtest.h>
+        -:    7:#include <honda/oem/modules/HondaPowerDispatcher.h>
+        -:    8:#include <honda/oem/modules/HondaModuleBase.h>
+        -:    9:
+        -:   10:namespace honda {
+        -:   11:namespace oem {
+        -:   12:namespace modules {
+        -:   13:namespace test {
+        -:   14:
+        -:   15:// Concrete stub module for testing dispatcher registration and callbacks
+        -:   16:class MockHondaModule : public HondaModuleBase {
+        -:   17:public:
+function _ZN5honda3oem7modules4test15MockHondaModuleC2Ev called 6 returned 100% blocks executed 100%
+        6:   18:    MockHondaModule() : HondaModuleBase(nullptr, nullptr) {}
+call    0 returned 6
+       6*:   19:    ~MockHondaModule() override = default;
+------------------
+_ZN5honda3oem7modules4test15MockHondaModuleD0Ev:
+function _ZN5honda3oem7modules4test15MockHondaModuleD0Ev called 0 returned 0% blocks executed 0%
+    #####:   19:    ~MockHondaModule() override = default;
+call    0 never executed
+call    1 never executed
+------------------
+_ZN5honda3oem7modules4test15MockHondaModuleD2Ev:
+function _ZN5honda3oem7modules4test15MockHondaModuleD2Ev called 6 returned 100% blocks executed 100%
+        6:   19:    ~MockHondaModule() override = default;
+call    0 returned 6
+------------------
+        -:   20:
+function _ZNK5honda3oem7modules4test15MockHondaModule7getNameB5cxx11Ev called 0 returned 0% blocks executed 0%
+    #####:   21:    std::string getName() const override { return "mock_honda_module"; }
+call    0 never executed
+call    1 never executed
+branch  2 never executed
+branch  3 never executed
+call    4 never executed
+call    5 never executed
+function _ZN5honda3oem7modules4test15MockHondaModule17isManagedPropertyEi called 0 returned 0% blocks executed 0%
+    #####:   22:    bool isManagedProperty(int32_t /*propId*/) override { return false; }
+function _ZN5honda3oem7modules4test15MockHondaModule8onCreateEv called 0 returned 0% blocks executed 0%
+    #####:   23:    void onCreate() override {}
+        -:   24:
+function _ZN5honda3oem7modules4test15MockHondaModule19onPowerStateChangedEb called 4 returned 100% blocks executed 100%
+        4:   25:    void onPowerStateChanged(bool fullPower) override {
+        4:   26:        lastFullPowerState = fullPower;
+        4:   27:        powerStateChangeCount++;
+        4:   28:    }
+        -:   29:
+function _ZN5honda3oem7modules4test15MockHondaModule18resetAllPropertiesEv called 2 returned 100% blocks executed 100%
+        2:   30:    void resetAllProperties() override {
+        2:   31:        resetCount++;
+        2:   32:    }
+        -:   33:
+        -:   34:    bool lastFullPowerState = false;
+        -:   35:    int powerStateChangeCount = 0;
+        -:   36:    int resetCount = 0;
+        -:   37:};
+        -:   38:
+        -:   39:class HondaPowerDispatcherTest : public ::testing::Test {
+        -:   40:protected:
+function _ZN5honda3oem7modules4test24HondaPowerDispatcherTest5SetUpEv called 5 returned 100% blocks executed 100%
+        5:   41:    void SetUp() override {
+        -:   42:        // Ensure dispatcher starts in a clean state if any modules remain
+        5:   43:    }
+        -:   44:};
+        -:   45:
+        -:   46:// UT_PWR_01: Singleton Instance
+        3:   47:TEST_F(HondaPowerDispatcherTest, SingletonInstance) {
+        1:   48:    HondaPowerDispatcher& inst1 = HondaPowerDispatcher::instance();
+        1:   49:    HondaPowerDispatcher& inst2 = HondaPowerDispatcher::instance();
+        1:   50:    EXPECT_EQ(&inst1, &inst2);
+        1:   51:}
+------------------
+_ZN5honda3oem7modules4test47HondaPowerDispatcherTest_SingletonInstance_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test47HondaPowerDispatcherTest_SingletonInstance_Test8TestBodyEv called 1 returned 100% blocks executed 67%
+        1:   47:TEST_F(HondaPowerDispatcherTest, SingletonInstance) {
+        1:   48:    HondaPowerDispatcher& inst1 = HondaPowerDispatcher::instance();
+call    0 returned 1
+        1:   49:    HondaPowerDispatcher& inst2 = HondaPowerDispatcher::instance();
+call    0 returned 1
+        1:   50:    EXPECT_EQ(&inst1, &inst2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   51:}
+------------------
+_ZNK5honda3oem7modules4testL53HondaPowerDispatcherTest_SingletonInstance_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL53HondaPowerDispatcherTest_SingletonInstance_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   47:TEST_F(HondaPowerDispatcherTest, SingletonInstance) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL50HondaPowerDispatcherTest_SingletonInstance_FactoryEv:
+function _ZN5honda3oem7modules4testL50HondaPowerDispatcherTest_SingletonInstance_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   47:TEST_F(HondaPowerDispatcherTest, SingletonInstance) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   52:
+        -:   53:// UT_PWR_02: Module Registration Lifecycle & Count
+        3:   54:TEST_F(HondaPowerDispatcherTest, RegistrationLifecycle) {
+        1:   55:    HondaPowerDispatcher& dispatcher = HondaPowerDispatcher::instance();
+        1:   56:    std::size_t initialCount = dispatcher.registeredCount();
+        -:   57:
+        -:   58:    // Test registering nullptr
+        1:   59:    dispatcher.registerModule(nullptr);
+        1:   60:    EXPECT_EQ(dispatcher.registeredCount(), initialCount);
+        -:   61:
+        -:   62:    {
+        1:   63:        MockHondaModule module1;
+        -:   64:        // HondaModuleBase ctor registers module automatically
+        1:   65:        EXPECT_EQ(dispatcher.registeredCount(), initialCount + 1);
+        -:   66:
+        1:   67:        MockHondaModule module2;
+        1:   68:        EXPECT_EQ(dispatcher.registeredCount(), initialCount + 2);
+        1:   69:    }
+        -:   70:    // dtor automatically unregisters module
+        1:   71:    EXPECT_EQ(dispatcher.registeredCount(), initialCount);
+        1:   72:}
+------------------
+_ZN5honda3oem7modules4test51HondaPowerDispatcherTest_RegistrationLifecycle_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test51HondaPowerDispatcherTest_RegistrationLifecycle_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:   54:TEST_F(HondaPowerDispatcherTest, RegistrationLifecycle) {
+        1:   55:    HondaPowerDispatcher& dispatcher = HondaPowerDispatcher::instance();
+call    0 returned 1
+        1:   56:    std::size_t initialCount = dispatcher.registeredCount();
+call    0 returned 1
+        -:   57:
+        -:   58:    // Test registering nullptr
+        1:   59:    dispatcher.registerModule(nullptr);
+call    0 returned 1
+        1:   60:    EXPECT_EQ(dispatcher.registeredCount(), initialCount);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        -:   61:
+        -:   62:    {
+        1:   63:        MockHondaModule module1;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   64:        // HondaModuleBase ctor registers module automatically
+        1:   65:        EXPECT_EQ(dispatcher.registeredCount(), initialCount + 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:   66:
+        1:   67:        MockHondaModule module2;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   68:        EXPECT_EQ(dispatcher.registeredCount(), initialCount + 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   69:    }
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+        -:   70:    // dtor automatically unregisters module
+        1:   71:    EXPECT_EQ(dispatcher.registeredCount(), initialCount);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   72:}
+------------------
+_ZNK5honda3oem7modules4testL57HondaPowerDispatcherTest_RegistrationLifecycle_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL57HondaPowerDispatcherTest_RegistrationLifecycle_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   54:TEST_F(HondaPowerDispatcherTest, RegistrationLifecycle) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL54HondaPowerDispatcherTest_RegistrationLifecycle_FactoryEv:
+function _ZN5honda3oem7modules4testL54HondaPowerDispatcherTest_RegistrationLifecycle_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   54:TEST_F(HondaPowerDispatcherTest, RegistrationLifecycle) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   73:
+        -:   74:// UT_PWR_03: Equivalence partitioning for isFullPower mapping
+        3:   75:TEST_F(HondaPowerDispatcherTest, IsFullPower_StateMapping) {
+        1:   76:    EXPECT_TRUE(HondaPowerDispatcher::isFullPower(PowerMode::FULL_OPERATION));
+        1:   77:    EXPECT_TRUE(HondaPowerDispatcher::isFullPower(PowerMode::IDLE));
+        1:   78:    EXPECT_TRUE(HondaPowerDispatcher::isFullPower(PowerMode::INVALID));
+        1:   79:    EXPECT_FALSE(HondaPowerDispatcher::isFullPower(PowerMode::SUSPEND_TO_RAM));
+        1:   80:    EXPECT_FALSE(HondaPowerDispatcher::isFullPower(PowerMode::DEEP_SLEEP));
+        1:   81:}
+------------------
+_ZN5honda3oem7modules4test54HondaPowerDispatcherTest_IsFullPower_StateMapping_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test54HondaPowerDispatcherTest_IsFullPower_StateMapping_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:   75:TEST_F(HondaPowerDispatcherTest, IsFullPower_StateMapping) {
+        1:   76:    EXPECT_TRUE(HondaPowerDispatcher::isFullPower(PowerMode::FULL_OPERATION));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   77:    EXPECT_TRUE(HondaPowerDispatcher::isFullPower(PowerMode::IDLE));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   78:    EXPECT_TRUE(HondaPowerDispatcher::isFullPower(PowerMode::INVALID));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   79:    EXPECT_FALSE(HondaPowerDispatcher::isFullPower(PowerMode::SUSPEND_TO_RAM));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   80:    EXPECT_FALSE(HondaPowerDispatcher::isFullPower(PowerMode::DEEP_SLEEP));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   81:}
+------------------
+_ZNK5honda3oem7modules4testL60HondaPowerDispatcherTest_IsFullPower_StateMapping_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL60HondaPowerDispatcherTest_IsFullPower_StateMapping_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   75:TEST_F(HondaPowerDispatcherTest, IsFullPower_StateMapping) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL57HondaPowerDispatcherTest_IsFullPower_StateMapping_FactoryEv:
+function _ZN5honda3oem7modules4testL57HondaPowerDispatcherTest_IsFullPower_StateMapping_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   75:TEST_F(HondaPowerDispatcherTest, IsFullPower_StateMapping) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   82:
+        -:   83:// UT_PWR_04: Power Mode Fan-out Dispatch
+        3:   84:TEST_F(HondaPowerDispatcherTest, DispatchPowerMode_FanOut) {
+        1:   85:    HondaPowerDispatcher& dispatcher = HondaPowerDispatcher::instance();
+        -:   86:
+        1:   87:    MockHondaModule module1;
+        1:   88:    MockHondaModule module2;
+        -:   89:
+        1:   90:    dispatcher.dispatchPowerMode(PowerMode::SUSPEND_TO_RAM);
+        1:   91:    EXPECT_FALSE(module1.lastFullPowerState);
+        1:   92:    EXPECT_FALSE(module2.lastFullPowerState);
+        -:   93:
+        1:   94:    dispatcher.dispatchPowerMode(PowerMode::FULL_OPERATION);
+        1:   95:    EXPECT_TRUE(module1.lastFullPowerState);
+        1:   96:    EXPECT_TRUE(module2.lastFullPowerState);
+        1:   97:    EXPECT_EQ(module1.powerStateChangeCount, 2);
+        1:   98:    EXPECT_EQ(module2.powerStateChangeCount, 2);
+        1:   99:}
+------------------
+_ZN5honda3oem7modules4test54HondaPowerDispatcherTest_DispatchPowerMode_FanOut_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test54HondaPowerDispatcherTest_DispatchPowerMode_FanOut_Test8TestBodyEv called 1 returned 100% blocks executed 53%
+        1:   84:TEST_F(HondaPowerDispatcherTest, DispatchPowerMode_FanOut) {
+        1:   85:    HondaPowerDispatcher& dispatcher = HondaPowerDispatcher::instance();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   86:
+        1:   87:    MockHondaModule module1;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   88:    MockHondaModule module2;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   89:
+        1:   90:    dispatcher.dispatchPowerMode(PowerMode::SUSPEND_TO_RAM);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   91:    EXPECT_FALSE(module1.lastFullPowerState);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   92:    EXPECT_FALSE(module2.lastFullPowerState);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        -:   93:
+        1:   94:    dispatcher.dispatchPowerMode(PowerMode::FULL_OPERATION);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   95:    EXPECT_TRUE(module1.lastFullPowerState);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   96:    EXPECT_TRUE(module2.lastFullPowerState);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   97:    EXPECT_EQ(module1.powerStateChangeCount, 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   98:    EXPECT_EQ(module2.powerStateChangeCount, 2);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   99:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL60HondaPowerDispatcherTest_DispatchPowerMode_FanOut_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL60HondaPowerDispatcherTest_DispatchPowerMode_FanOut_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   84:TEST_F(HondaPowerDispatcherTest, DispatchPowerMode_FanOut) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL57HondaPowerDispatcherTest_DispatchPowerMode_FanOut_FactoryEv:
+function _ZN5honda3oem7modules4testL57HondaPowerDispatcherTest_DispatchPowerMode_FanOut_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   84:TEST_F(HondaPowerDispatcherTest, DispatchPowerMode_FanOut) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  100:
+        -:  101:// UT_PWR_05: Reset Fan-out Dispatch
+        3:  102:TEST_F(HondaPowerDispatcherTest, DispatchReset_FanOut) {
+        1:  103:    HondaPowerDispatcher& dispatcher = HondaPowerDispatcher::instance();
+        -:  104:
+        1:  105:    MockHondaModule module1;
+        1:  106:    MockHondaModule module2;
+        -:  107:
+        1:  108:    dispatcher.dispatchReset();
+        1:  109:    EXPECT_EQ(module1.resetCount, 1);
+        1:  110:    EXPECT_EQ(module2.resetCount, 1);
+        1:  111:}
+------------------
+_ZN5honda3oem7modules4test50HondaPowerDispatcherTest_DispatchReset_FanOut_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test50HondaPowerDispatcherTest_DispatchReset_FanOut_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  102:TEST_F(HondaPowerDispatcherTest, DispatchReset_FanOut) {
+        1:  103:    HondaPowerDispatcher& dispatcher = HondaPowerDispatcher::instance();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  104:
+        1:  105:    MockHondaModule module1;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  106:    MockHondaModule module2;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  107:
+        1:  108:    dispatcher.dispatchReset();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  109:    EXPECT_EQ(module1.resetCount, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  110:    EXPECT_EQ(module2.resetCount, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  111:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL56HondaPowerDispatcherTest_DispatchReset_FanOut_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL56HondaPowerDispatcherTest_DispatchReset_FanOut_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  102:TEST_F(HondaPowerDispatcherTest, DispatchReset_FanOut) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL53HondaPowerDispatcherTest_DispatchReset_FanOut_FactoryEv:
+function _ZN5honda3oem7modules4testL53HondaPowerDispatcherTest_DispatchReset_FanOut_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  102:TEST_F(HondaPowerDispatcherTest, DispatchReset_FanOut) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  112:
+        -:  113:}  // namespace test
+        -:  114:}  // namespace modules
+        -:  115:}  // namespace oem
+        -:  116:}  // namespace honda

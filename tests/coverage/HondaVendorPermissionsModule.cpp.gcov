@@ -1,0 +1,163 @@
+        -:    0:Source:../honda_modules/src/HondaVendorPermissionsModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaVendorPermissionsModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaVendorPermissionsModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaVendorPermissionsModule.cpp — see the header for why the
+        -:    5: * SUPPORT_CUSTOMIZE_VENDOR_PERMISSION config is registered by a module
+        -:    6: * of its own, and for what Panasonic has to remove on their side.
+        -:    7: */
+        -:    8:// LOG_TAG must be defined BEFORE any include — same reason as the
+        -:    9:// generated domain modules: Panasonic's Logger.h concatenates it, and
+        -:   10:// liblog defines it as NULL when unset.
+        -:   11:#define LOG_TAG "HondaVendorPermissionsModule"
+        -:   12:
+        -:   13:#include <honda/oem/modules/HondaVendorPermissionsModule.h>
+        -:   14:
+        -:   15:#include <honda/oem/modules/DefaultConfigHondaVendorPermissions.h>
+        -:   16:
+        -:   17:#if defined(__ANDROID__)
+        -:   18:#include <log/log.h>
+        -:   19:#else
+        -:   20:#include <cstdio>
+        -:   21:#endif
+        -:   22:
+        -:   23:namespace honda {
+        -:   24:namespace oem {
+        -:   25:namespace modules {
+        -:   26:
+function _ZN5honda3oem7modules28HondaVendorPermissionsModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 7 returned 100% blocks executed 100%
+        7:   27:HondaVendorPermissionsModule::HondaVendorPermissionsModule(
+        -:   28:        ::honda::oem::VehiclePropertyStore* propStore,
+        7:   29:        ::honda::oem::IVehicleHardware* vehicleHal)
+        7:   30:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 7
+       14:   31:HondaVendorPermissionsModule::~HondaVendorPermissionsModule() = default;
+------------------
+_ZN5honda3oem7modules28HondaVendorPermissionsModuleD0Ev:
+function _ZN5honda3oem7modules28HondaVendorPermissionsModuleD0Ev called 7 returned 100% blocks executed 100%
+        7:   31:HondaVendorPermissionsModule::~HondaVendorPermissionsModule() = default;
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules28HondaVendorPermissionsModuleD2Ev:
+function _ZN5honda3oem7modules28HondaVendorPermissionsModuleD2Ev called 7 returned 100% blocks executed 100%
+        7:   31:HondaVendorPermissionsModule::~HondaVendorPermissionsModule() = default;
+call    0 returned 7
+------------------
+        -:   32:
+function _ZNK5honda3oem7modules28HondaVendorPermissionsModule23configAlreadyRegisteredEv called 0 returned 0% blocks executed 0%
+    #####:   33:bool HondaVendorPermissionsModule::configAlreadyRegistered() const {
+        -:   34:    // Someone registered 0x11200F05 before us — initStaticConfig() will
+        -:   35:    // skip ours and our whole configArray is lost.
+    #####:   36:    return mPropStore != nullptr &&
+branch  0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:   37:      mPropStore->getPropConfig(kSupportCustomizeVendorPermissionPropId).ok();
+call    0 never executed
+call    1 never executed
+        -:   38:}
+        -:   39:
+function _ZN5honda3oem7modules28HondaVendorPermissionsModule8onCreateEv called 0 returned 0% blocks executed 0%
+    #####:   40:void HondaVendorPermissionsModule::onCreate() {
+        -:   41:    // Ask BEFORE registering. Registration is first-writer-wins and
+        -:   42:    // Panasonic declare this same property in kVehiclePropertiesCommon[];
+        -:   43:    // if theirs got in first, initStaticConfig() silently drops ours and
+        -:   44:    // every one of these properties keeps CAR_VENDOR_EXTENSION. Observed
+        -:   45:    // on target exactly that way — their config at 09.163, ours skipped
+        -:   46:    // at 09.194 — so this is reported as an error rather than inferred
+        -:   47:    // later from a fleet of "no custom vendor read permission" lines.
+    #####:   48:    const bool lost = configAlreadyRegistered();
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   49:
+        -:   50:    const ::honda::oem::ConfigDeclaration cfg =
+    #####:   51:        makeHondaVendorPermissionConfig();
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:   52:    initStaticConfig(&cfg, 1);
+call    0 never executed
+        -:   53:
+    #####:   54:    const int triples = static_cast<int>(cfg.config.configArray.size() / 3);
+call    0 never executed
+    #####:   55:    if (lost) {
+branch  0 never executed
+branch  1 never executed
+        -:   56:#if defined(__ANDROID__)
+        -:   57:        (void)__android_log_print(
+        -:   58:            ANDROID_LOG_ERROR, "honda_vendor_permissions",
+        -:   59:            "SUPPORT_CUSTOMIZE_VENDOR_PERMISSION (0x%08X) was ALREADY "
+        -:   60:            "registered — our %d properties were DISCARDED and will fall back "
+        -:   61:            "to CAR_VENDOR_EXTENSION. Remove the entry from Panasonic's "
+        -:   62:            "kVehiclePropertiesCommon[].",
+        -:   63:            kSupportCustomizeVendorPermissionPropId, triples);
+        -:   64:#else
+    #####:   65:        (void)std::fprintf(
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   66:            stderr,
+        -:   67:            "E/honda_vendor_permissions: SUPPORT_CUSTOMIZE_VENDOR_PERMISSION "
+        -:   68:            "(0x%08X) was ALREADY registered — our %d properties were "
+        -:   69:            "DISCARDED\n",
+        -:   70:            kSupportCustomizeVendorPermissionPropId, triples);
+        -:   71:#endif
+    #####:   72:        return;
+        -:   73:    }
+        -:   74:#if defined(__ANDROID__)
+        -:   75:    (void)__android_log_print(
+        -:   76:        ANDROID_LOG_INFO, "honda_vendor_permissions",
+        -:   77:        "registered SUPPORT_CUSTOMIZE_VENDOR_PERMISSION (0x%08X) with %d "
+        -:   78:        "properties",
+        -:   79:        kSupportCustomizeVendorPermissionPropId, triples);
+        -:   80:#else
+    #####:   81:    (void)std::fprintf(
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   82:        stderr,
+        -:   83:        "I/honda_vendor_permissions: registered "
+        -:   84:        "SUPPORT_CUSTOMIZE_VENDOR_PERMISSION (0x%08X) with %d properties\n",
+        -:   85:        kSupportCustomizeVendorPermissionPropId, triples);
+        -:   86:#endif
+    #####:   87:}
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+        -:   88:
+        -:   89:// isManagedProperty() is always false, so the FunctionStore never routes
+        -:   90:// anything here. These bodies exist to make that explicit rather than
+        -:   91:// leaving inherited behaviour to be read as an oversight.
+function _ZN5honda3oem7modules28HondaVendorPermissionsModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 0 returned 0% blocks executed 0%
+    #####:   92:VehiclePropValuePtr HondaVendorPermissionsModule::get(
+        -:   93:        const VehiclePropValue& /*request*/, StatusCode* outStatus) {
+    #####:   94:    if (outStatus != nullptr) {
+branch  0 never executed
+branch  1 never executed
+    #####:   95:        *outStatus = StatusCode::INVALID_ARG;
+        -:   96:    }
+    #####:   97:    return nullptr;
+call    0 never executed
+        -:   98:}
+        -:   99:
+function _ZN5honda3oem7modules28HondaVendorPermissionsModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 0 returned 0% blocks executed 0%
+    #####:  100:StatusCode HondaVendorPermissionsModule::set(const VehiclePropValue& /*value*/) {
+    #####:  101:    return StatusCode::INVALID_ARG;
+        -:  102:}
+        -:  103:
+function _ZN5honda3oem7modules28HondaVendorPermissionsModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 0 returned 0% blocks executed 0%
+    #####:  104:bool HondaVendorPermissionsModule::setPropertyFromVehicle(
+        -:  105:        const VehiclePropValue& /*value*/) {
+    #####:  106:    return false;
+        -:  107:}
+        -:  108:
+        -:  109:}  // namespace modules
+        -:  110:}  // namespace oem
+        -:  111:}  // namespace honda

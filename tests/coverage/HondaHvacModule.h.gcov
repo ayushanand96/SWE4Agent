@@ -1,0 +1,114 @@
+        -:    0:Source:../honda_modules/domains/hvac/HondaHvacModule.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_hvac_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_hvac_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * AUTO-GENERATED — DO NOT EDIT
+        -:    3: * HondaHvacModule — Honda FunctionStore module for the
+        -:    4: * Panasonic Honda VHAL, hvac domain (Option B —
+        -:    5: * HONDA-DOMAIN-MODULES-LLD).
+        -:    6: *
+        -:    7: * Source: HAPPIDesignSpecification(VendorVehicleProperty-HVAC)_r4.07_JA_EN.xlsx
+        -:    8: * Properties: 137 (vendor, hex propIds only)
+        -:    9: *
+        -:   10: * Registered by makeAllHondaModules() BEFORE Panasonic's base module.
+        -:   11: * Business logic only — CAN geometry lives in signalconf_honda.xml;
+        -:   12: * threads / transport / store are Panasonic's.
+        -:   13: */
+        -:   14:#pragma once
+        -:   15:
+        -:   16:#include <honda/oem/modules/HondaHvacPlatformLink.h>
+        -:   17:#include <honda/oem/modules/HondaModuleBase.h>
+        -:   18:
+        -:   19:#include <cstddef>
+        -:   20:#include <map>
+        -:   21:#include <mutex>
+        -:   22:#include <set>
+        -:   23:#include <string>
+        -:   24:
+        -:   25:namespace honda {
+        -:   26:namespace oem {
+        -:   27:namespace modules {
+        -:   28:
+        -:   29:class HondaHvacModule : public HondaModuleBase {
+        -:   30:public:
+        -:   31:  HondaHvacModule(::honda::oem::VehiclePropertyStore *propStore,
+        -:   32:                  ::honda::oem::IVehicleHardware *vehicleHal);
+        -:   33:  ~HondaHvacModule() override;
+        -:   34:
+function _ZNK5honda3oem7modules15HondaHvacModule7getNameB5cxx11Ev called 18 returned 100% blocks executed 75%
+       18:   35:  std::string getName() const override { return "honda_hvac"; }
+call    0 returned 18
+call    1 returned 18
+branch  2 taken 18 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 18
+call    5 never executed
+        -:   36:
+        -:   37:  // Routing — binary search over this domain's sorted propId slice.
+        -:   38:  bool isManagedProperty(int32_t propId) override;
+        -:   39:
+        -:   40:  // Register kConfigs (ConfigDeclaration) + seed kBindings.
+        -:   41:  void onCreate() override;
+        -:   42:
+        -:   43:  // Read: served from the store, gated by PropStatus.
+        -:   44:  VehiclePropValuePtr get(const VehiclePropValue &request,
+        -:   45:                          StatusCode *outStatus) override;
+        -:   46:
+        -:   47:  // Write: dependency + power gate → R08 clamp → encode via
+        -:   48:  // Panasonic DataParser (geometry from signalconf_honda.xml).
+        -:   49:  StatusCode set(const VehiclePropValue &value) override;
+        -:   50:
+        -:   51:  // Inbound decoded CAN update on rx_canDaemonThread: value table →
+        -:   52:  // judge status → writeAndNotify.
+        -:   53:  bool setPropertyFromVehicle(const VehiclePropValue &value) override;
+        -:   54:
+        -:   55:  // A frame the HVAC platform accepted (hvacFrameReceived()).
+        -:   56:  void onFrame(uint32_t frameId);
+        -:   57:
+        -:   58:protected:
+        -:   59:  // The VendorVehicleProperty-HVAC writes the platform wires for transmit
+        -:   60:  // go out through it, encoded from the property value.
+        -:   61:  StatusCode sendValue(const HondaBinding &b,
+        -:   62:                       const VehiclePropValue &value) override;
+        -:   63:  // Every other write is planned here and sent by signal id: the platform
+        -:   64:  // encodes a signal signalconf_hvac_platform.xml defines, the main encoder
+        -:   65:  // any other.
+        -:   66:  StatusCode transmit(const VehiclePropValue &rawValue) override;
+        -:   67:  StatusCode transmitMulti(const HondaWritePlan &plan) override;
+        -:   68:
+        -:   69:private:
+        -:   70:  // VendorVehicleProperty-HVAC rules (HondaHvacPlatformLink.cpp).
+        -:   71:  // This instance receives hvacFrameReceived(); called from onCreate()
+        -:   72:  // and the destructor.
+        -:   73:  void linkCreated();
+        -:   74:  void linkDestroyed();
+        -:   75:  bool takeInput(const VehiclePropValue &value);
+        -:   76:  void swapDriverSide(VehiclePropValue *value) const;
+        -:   77:  void afterInbound(const VehiclePropValue &value);
+        -:   78:  bool gateOpen(int32_t propId) const;
+        -:   79:  void applyGate(int32_t propId);
+        -:   80:  // withTimer / noTimer: C_*HCS and C_*HCS_NOTIMER, -1 while not received.
+        -:   81:  void publishNoTimer(int32_t areaId, int32_t withTimer, int32_t noTimer);
+        -:   82:  void frameLost(uint32_t frameId, uint32_t gen);
+        -:   83:  StatusCode checkWrite(const VehiclePropValue &value) const;
+        -:   84:  void publishWithStatus(const HondaBinding &b, int32_t areaId,
+        -:   85:                         PropStatus status, bool initial);
+        -:   86:
+        -:   87:  // Guards the maps below; never held across a publish.
+        -:   88:  mutable std::mutex mInputMutex;
+        -:   89:  // Gate input -> its last raw value; absent while not received.
+        -:   90:  std::map<int32_t, int32_t> mGateRaw;
+        -:   91:  // HONDA_HCS_STATE_NOTIMER inputs by area: {with timer, without timer},
+        -:   92:  // -1 while not received.
+        -:   93:  std::map<int32_t, std::pair<int32_t, int32_t>> mHcsInputs;
+        -:   94:  std::map<uint32_t, uint32_t> mFrameGen;
+        -:   95:  // statusKey of the (property, area) values received, and of those a
+        -:   96:  // closed gate holds UNAVAILABLE.
+        -:   97:  std::set<int64_t> mReceived;
+        -:   98:  std::set<int64_t> mGated;
+        -:   99:};
+        -:  100:
+        -:  101:} // namespace modules
+        -:  102:} // namespace oem
+        -:  103:} // namespace honda

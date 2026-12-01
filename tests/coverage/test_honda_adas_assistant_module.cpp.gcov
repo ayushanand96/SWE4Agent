@@ -1,0 +1,2193 @@
+        -:    0:Source:honda_modules/test_honda_adas_assistant_module.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_adas_assistant_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_adas_assistant_module.gcda
+        -:    0:Runs:1
+        -:    1:#include <gtest/gtest.h>
+        -:    2:#include <chrono>
+        -:    3:#include <thread>
+        -:    4:#include "HondaAdasAssistantModule.h"
+        -:    5:namespace honda::oem::modules::test {
+        -:    6:class TestableHondaAdasAssistantModule : public HondaAdasAssistantModule {
+        -:    7:public:
+function _ZN5honda3oem7modules4test32TestableHondaAdasAssistantModuleC2Ev called 7 returned 100% blocks executed 100%
+        7:    8:  TestableHondaAdasAssistantModule() : HondaAdasAssistantModule(nullptr, nullptr) {}
+call    0 returned 7
+call    1 returned 7
+        -:    9:  using HondaModuleBase::getStatus;
+        -:   10:  std::vector<HondaWritePlan> plans;
+        -:   11:  StatusCode sendResult = StatusCode::OK;
+        -:   12:protected:
+function _ZN5honda3oem7modules4test32TestableHondaAdasAssistantModule13transmitMultiERKNS1_15HondaModuleBase14HondaWritePlanE called 6 returned 100% blocks executed 100%
+        6:   13:  StatusCode transmitMulti(const HondaWritePlan& plan) override {
+        6:   14:    plans.push_back(plan);
+call    0 returned 6
+        6:   15:    return sendResult;
+        -:   16:  }
+        -:   17:};
+        -:   18:class HondaAdasAssistantModuleTest : public ::testing::Test {};
+        -:   19:// UT_ADASASSISTANT_01: Ownership and unknown input.
+        3:   20:TEST(HondaAdasAssistantModuleTest, OwnershipAndUnknownInput) {
+        1:   21:  HondaAdasAssistantModule module(nullptr, nullptr);
+        1:   22:  EXPECT_EQ(module.getName(), "honda_adas_assistant");
+        1:   23:  EXPECT_TRUE(module.isManagedProperty(0x2120F200));
+        1:   24:  EXPECT_TRUE(module.isManagedProperty(0x2140F201));
+        1:   25:  EXPECT_FALSE(module.isManagedProperty(0x2120F201));
+        1:   26:  VehiclePropValue v{}; v.prop = 0x7f001234; StatusCode s = StatusCode::OK;
+        1:   27:  EXPECT_EQ(module.get(v, &s), nullptr); EXPECT_EQ(s, StatusCode::INVALID_ARG);
+        1:   28:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG); EXPECT_FALSE(module.setPropertyFromVehicle(v));
+        1:   29:}
+------------------
+_ZN5honda3oem7modules4test58HondaAdasAssistantModuleTest_OwnershipAndUnknownInput_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test58HondaAdasAssistantModuleTest_OwnershipAndUnknownInput_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:   20:TEST(HondaAdasAssistantModuleTest, OwnershipAndUnknownInput) {
+        1:   21:  HondaAdasAssistantModule module(nullptr, nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   22:  EXPECT_EQ(module.getName(), "honda_adas_assistant");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   23:  EXPECT_TRUE(module.isManagedProperty(0x2120F200));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   24:  EXPECT_TRUE(module.isManagedProperty(0x2140F201));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   25:  EXPECT_FALSE(module.isManagedProperty(0x2120F201));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   26:  VehiclePropValue v{}; v.prop = 0x7f001234; StatusCode s = StatusCode::OK;
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:   27:  EXPECT_EQ(module.get(v, &s), nullptr); EXPECT_EQ(s, StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 returned 1
+branch 17 taken 1 (fallthrough)
+branch 18 taken 0 (throw)
+call   19 returned 1
+branch 20 taken 1 (fallthrough)
+branch 21 taken 0 (throw)
+call   22 returned 1
+call   23 returned 1
+call   24 returned 1
+call   25 never executed
+call   26 never executed
+call   27 never executed
+call   28 never executed
+call   29 never executed
+        1:   28:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG); EXPECT_FALSE(module.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+branch 18 taken 1 (fallthrough)
+branch 19 taken 0 (throw)
+call   20 returned 1
+branch 21 taken 1 (fallthrough)
+branch 22 taken 0 (throw)
+call   23 returned 1
+call   24 returned 1
+call   25 returned 1
+call   26 never executed
+call   27 never executed
+call   28 never executed
+call   29 never executed
+        1:   29:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL64HondaAdasAssistantModuleTest_OwnershipAndUnknownInput_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL64HondaAdasAssistantModuleTest_OwnershipAndUnknownInput_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   20:TEST(HondaAdasAssistantModuleTest, OwnershipAndUnknownInput) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL61HondaAdasAssistantModuleTest_OwnershipAndUnknownInput_FactoryEv:
+function _ZN5honda3oem7modules4testL61HondaAdasAssistantModuleTest_OwnershipAndUnknownInput_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   20:TEST(HondaAdasAssistantModuleTest, OwnershipAndUnknownInput) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   30:// UT_ADASASSISTANT_02: Rejects both input properties as writes.
+        3:   31:TEST(HondaAdasAssistantModuleTest, RejectsBothInputPropertiesAsWrites) {
+        1:   32:  HondaAdasAssistantModule module(nullptr, nullptr);
+        1:   33:  VehiclePropValue v{}; v.prop = 0x2140F202; v.value.int32Values = {1};
+        1:   34:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   35:  v.prop = 0x2140F203;
+        1:   36:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   37:}
+------------------
+_ZN5honda3oem7modules4test68HondaAdasAssistantModuleTest_RejectsBothInputPropertiesAsWrites_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test68HondaAdasAssistantModuleTest_RejectsBothInputPropertiesAsWrites_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   31:TEST(HondaAdasAssistantModuleTest, RejectsBothInputPropertiesAsWrites) {
+        1:   32:  HondaAdasAssistantModule module(nullptr, nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   33:  VehiclePropValue v{}; v.prop = 0x2140F202; v.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   34:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   35:  v.prop = 0x2140F203;
+        1:   36:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   37:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL74HondaAdasAssistantModuleTest_RejectsBothInputPropertiesAsWrites_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL74HondaAdasAssistantModuleTest_RejectsBothInputPropertiesAsWrites_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   31:TEST(HondaAdasAssistantModuleTest, RejectsBothInputPropertiesAsWrites) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL71HondaAdasAssistantModuleTest_RejectsBothInputPropertiesAsWrites_FactoryEv:
+function _ZN5honda3oem7modules4testL71HondaAdasAssistantModuleTest_RejectsBothInputPropertiesAsWrites_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   31:TEST(HondaAdasAssistantModuleTest, RejectsBothInputPropertiesAsWrites) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   38:// UT_ADASASSISTANT_03: Rejects output properties as vehicle updates.
+        3:   39:TEST(HondaAdasAssistantModuleTest, RejectsOutputPropertiesAsVehicleUpdates) {
+        1:   40:  HondaAdasAssistantModule module(nullptr, nullptr);
+        1:   41:  VehiclePropValue v{}; v.prop = 0x2120F200; v.value.int32Values = {1};
+        1:   42:  EXPECT_FALSE(module.setPropertyFromVehicle(v));
+        1:   43:  v.prop = 0x2140F201;
+        1:   44:  EXPECT_FALSE(module.setPropertyFromVehicle(v));
+        1:   45:}
+------------------
+_ZN5honda3oem7modules4test73HondaAdasAssistantModuleTest_RejectsOutputPropertiesAsVehicleUpdates_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test73HondaAdasAssistantModuleTest_RejectsOutputPropertiesAsVehicleUpdates_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   39:TEST(HondaAdasAssistantModuleTest, RejectsOutputPropertiesAsVehicleUpdates) {
+        1:   40:  HondaAdasAssistantModule module(nullptr, nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   41:  VehiclePropValue v{}; v.prop = 0x2120F200; v.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   42:  EXPECT_FALSE(module.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   43:  v.prop = 0x2140F201;
+        1:   44:  EXPECT_FALSE(module.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   45:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL79HondaAdasAssistantModuleTest_RejectsOutputPropertiesAsVehicleUpdates_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL79HondaAdasAssistantModuleTest_RejectsOutputPropertiesAsVehicleUpdates_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   39:TEST(HondaAdasAssistantModuleTest, RejectsOutputPropertiesAsVehicleUpdates) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL76HondaAdasAssistantModuleTest_RejectsOutputPropertiesAsVehicleUpdates_FactoryEv:
+function _ZN5honda3oem7modules4testL76HondaAdasAssistantModuleTest_RejectsOutputPropertiesAsVehicleUpdates_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   39:TEST(HondaAdasAssistantModuleTest, RejectsOutputPropertiesAsVehicleUpdates) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   46:// UT_ADASASSISTANT_04: On create seeds output bindings.
+        3:   47:TEST(HondaAdasAssistantModuleTest, OnCreateSeedsOutputBindings) {
+        1:   48:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   49:  StatusCode status = StatusCode::OK; VehiclePropValue request{};
+        1:   50:  request.prop = 0x2120F200;
+        1:   51:  EXPECT_EQ(module.get(request, &status), nullptr);
+        1:   52:  EXPECT_EQ(status, StatusCode::NOT_AVAILABLE);
+        1:   53:}
+------------------
+_ZN5honda3oem7modules4test61HondaAdasAssistantModuleTest_OnCreateSeedsOutputBindings_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test61HondaAdasAssistantModuleTest_OnCreateSeedsOutputBindings_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:   47:TEST(HondaAdasAssistantModuleTest, OnCreateSeedsOutputBindings) {
+        1:   48:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   49:  StatusCode status = StatusCode::OK; VehiclePropValue request{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:   50:  request.prop = 0x2120F200;
+        1:   51:  EXPECT_EQ(module.get(request, &status), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   52:  EXPECT_EQ(status, StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:   53:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL67HondaAdasAssistantModuleTest_OnCreateSeedsOutputBindings_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL67HondaAdasAssistantModuleTest_OnCreateSeedsOutputBindings_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   47:TEST(HondaAdasAssistantModuleTest, OnCreateSeedsOutputBindings) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL64HondaAdasAssistantModuleTest_OnCreateSeedsOutputBindings_FactoryEv:
+function _ZN5honda3oem7modules4testL64HondaAdasAssistantModuleTest_OnCreateSeedsOutputBindings_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   47:TEST(HondaAdasAssistantModuleTest, OnCreateSeedsOutputBindings) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   54:// UT_ADASASSISTANT_05: View set rejects missing value.
+        3:   55:TEST(HondaAdasAssistantModuleTest, ViewSetRejectsMissingValue) {
+        1:   56:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   57:  VehiclePropValue v{}; v.prop = 0x2120F200;
+        1:   58:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   59:}
+------------------
+_ZN5honda3oem7modules4test60HondaAdasAssistantModuleTest_ViewSetRejectsMissingValue_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test60HondaAdasAssistantModuleTest_ViewSetRejectsMissingValue_Test8TestBodyEv called 1 returned 100% blocks executed 66%
+        1:   55:TEST(HondaAdasAssistantModuleTest, ViewSetRejectsMissingValue) {
+        1:   56:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   57:  VehiclePropValue v{}; v.prop = 0x2120F200;
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:   58:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   59:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL66HondaAdasAssistantModuleTest_ViewSetRejectsMissingValue_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL66HondaAdasAssistantModuleTest_ViewSetRejectsMissingValue_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   55:TEST(HondaAdasAssistantModuleTest, ViewSetRejectsMissingValue) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL63HondaAdasAssistantModuleTest_ViewSetRejectsMissingValue_FactoryEv:
+function _ZN5honda3oem7modules4testL63HondaAdasAssistantModuleTest_ViewSetRejectsMissingValue_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   55:TEST(HondaAdasAssistantModuleTest, ViewSetRejectsMissingValue) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   60:// UT_ADASASSISTANT_06: Change set rejects missing value.
+        3:   61:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsMissingValue) {
+        1:   62:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   63:  VehiclePropValue v{}; v.prop = 0x2140F201;
+        1:   64:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   65:}
+------------------
+_ZN5honda3oem7modules4test62HondaAdasAssistantModuleTest_ChangeSetRejectsMissingValue_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaAdasAssistantModuleTest_ChangeSetRejectsMissingValue_Test8TestBodyEv called 1 returned 100% blocks executed 66%
+        1:   61:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsMissingValue) {
+        1:   62:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   63:  VehiclePropValue v{}; v.prop = 0x2140F201;
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:   64:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   65:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL68HondaAdasAssistantModuleTest_ChangeSetRejectsMissingValue_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaAdasAssistantModuleTest_ChangeSetRejectsMissingValue_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   61:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsMissingValue) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaAdasAssistantModuleTest_ChangeSetRejectsMissingValue_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaAdasAssistantModuleTest_ChangeSetRejectsMissingValue_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   61:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsMissingValue) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   66:// UT_ADASASSISTANT_07: Change set rejects zero view.
+        3:   67:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsZeroView) {
+        1:   68:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   69:  VehiclePropValue v{}; v.prop = 0x2140F201; v.value.int32Values = {0};
+        1:   70:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   71:}
+------------------
+_ZN5honda3oem7modules4test58HondaAdasAssistantModuleTest_ChangeSetRejectsZeroView_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test58HondaAdasAssistantModuleTest_ChangeSetRejectsZeroView_Test8TestBodyEv called 1 returned 100% blocks executed 65%
+        1:   67:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsZeroView) {
+        1:   68:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   69:  VehiclePropValue v{}; v.prop = 0x2140F201; v.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   70:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   71:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL64HondaAdasAssistantModuleTest_ChangeSetRejectsZeroView_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL64HondaAdasAssistantModuleTest_ChangeSetRejectsZeroView_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   67:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsZeroView) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL61HondaAdasAssistantModuleTest_ChangeSetRejectsZeroView_FactoryEv:
+function _ZN5honda3oem7modules4testL61HondaAdasAssistantModuleTest_ChangeSetRejectsZeroView_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   67:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsZeroView) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   72:// UT_ADASASSISTANT_08: Change set rejects value above four.
+        3:   73:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsValueAboveFour) {
+        1:   74:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   75:  VehiclePropValue v{}; v.prop = 0x2140F201; v.value.int32Values = {5};
+        1:   76:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+        1:   77:}
+------------------
+_ZN5honda3oem7modules4test64HondaAdasAssistantModuleTest_ChangeSetRejectsValueAboveFour_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaAdasAssistantModuleTest_ChangeSetRejectsValueAboveFour_Test8TestBodyEv called 1 returned 100% blocks executed 65%
+        1:   73:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsValueAboveFour) {
+        1:   74:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   75:  VehiclePropValue v{}; v.prop = 0x2140F201; v.value.int32Values = {5};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   76:  EXPECT_EQ(module.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   77:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL70HondaAdasAssistantModuleTest_ChangeSetRejectsValueAboveFour_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaAdasAssistantModuleTest_ChangeSetRejectsValueAboveFour_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   73:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsValueAboveFour) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaAdasAssistantModuleTest_ChangeSetRejectsValueAboveFour_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaAdasAssistantModuleTest_ChangeSetRejectsValueAboveFour_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   73:TEST(HondaAdasAssistantModuleTest, ChangeSetRejectsValueAboveFour) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   78:// UT_ADASASSISTANT_09: Change set unavailable before any status.
+        3:   79:TEST(HondaAdasAssistantModuleTest, ChangeSetUnavailableBeforeAnyStatus) {
+        1:   80:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   81:  VehiclePropValue v{}; v.prop = 0x2140F201; v.value.int32Values = {1};
+        1:   82:  EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+        1:   83:}
+------------------
+_ZN5honda3oem7modules4test69HondaAdasAssistantModuleTest_ChangeSetUnavailableBeforeAnyStatus_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test69HondaAdasAssistantModuleTest_ChangeSetUnavailableBeforeAnyStatus_Test8TestBodyEv called 1 returned 100% blocks executed 65%
+        1:   79:TEST(HondaAdasAssistantModuleTest, ChangeSetUnavailableBeforeAnyStatus) {
+        1:   80:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   81:  VehiclePropValue v{}; v.prop = 0x2140F201; v.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   82:  EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   83:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL75HondaAdasAssistantModuleTest_ChangeSetUnavailableBeforeAnyStatus_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL75HondaAdasAssistantModuleTest_ChangeSetUnavailableBeforeAnyStatus_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   79:TEST(HondaAdasAssistantModuleTest, ChangeSetUnavailableBeforeAnyStatus) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL72HondaAdasAssistantModuleTest_ChangeSetUnavailableBeforeAnyStatus_FactoryEv:
+function _ZN5honda3oem7modules4testL72HondaAdasAssistantModuleTest_ChangeSetUnavailableBeforeAnyStatus_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   79:TEST(HondaAdasAssistantModuleTest, ChangeSetUnavailableBeforeAnyStatus) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   84:// UT_ADASASSISTANT_10: View enable unavailable before any status.
+        3:   85:TEST(HondaAdasAssistantModuleTest, ViewEnableUnavailableBeforeAnyStatus) {
+        1:   86:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   87:  VehiclePropValue v{}; v.prop = 0x2120F200; v.value.int32Values = {1};
+        1:   88:  EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+        1:   89:}
+------------------
+_ZN5honda3oem7modules4test70HondaAdasAssistantModuleTest_ViewEnableUnavailableBeforeAnyStatus_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test70HondaAdasAssistantModuleTest_ViewEnableUnavailableBeforeAnyStatus_Test8TestBodyEv called 1 returned 100% blocks executed 65%
+        1:   85:TEST(HondaAdasAssistantModuleTest, ViewEnableUnavailableBeforeAnyStatus) {
+        1:   86:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   87:  VehiclePropValue v{}; v.prop = 0x2120F200; v.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   88:  EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   89:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL76HondaAdasAssistantModuleTest_ViewEnableUnavailableBeforeAnyStatus_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL76HondaAdasAssistantModuleTest_ViewEnableUnavailableBeforeAnyStatus_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   85:TEST(HondaAdasAssistantModuleTest, ViewEnableUnavailableBeforeAnyStatus) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL73HondaAdasAssistantModuleTest_ViewEnableUnavailableBeforeAnyStatus_FactoryEv:
+function _ZN5honda3oem7modules4testL73HondaAdasAssistantModuleTest_ViewEnableUnavailableBeforeAnyStatus_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   85:TEST(HondaAdasAssistantModuleTest, ViewEnableUnavailableBeforeAnyStatus) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   90:// UT_ADASASSISTANT_11: View off unavailable before any status.
+        3:   91:TEST(HondaAdasAssistantModuleTest, ViewOffUnavailableBeforeAnyStatus) {
+        1:   92:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+        1:   93:  VehiclePropValue v{}; v.prop = 0x2120F200; v.value.int32Values = {0};
+        1:   94:  EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+        1:   95:}
+------------------
+_ZN5honda3oem7modules4test67HondaAdasAssistantModuleTest_ViewOffUnavailableBeforeAnyStatus_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test67HondaAdasAssistantModuleTest_ViewOffUnavailableBeforeAnyStatus_Test8TestBodyEv called 1 returned 100% blocks executed 65%
+        1:   91:TEST(HondaAdasAssistantModuleTest, ViewOffUnavailableBeforeAnyStatus) {
+        1:   92:  HondaAdasAssistantModule module(nullptr, nullptr); module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:   93:  VehiclePropValue v{}; v.prop = 0x2120F200; v.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   94:  EXPECT_EQ(module.set(v), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   95:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL73HondaAdasAssistantModuleTest_ViewOffUnavailableBeforeAnyStatus_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL73HondaAdasAssistantModuleTest_ViewOffUnavailableBeforeAnyStatus_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   91:TEST(HondaAdasAssistantModuleTest, ViewOffUnavailableBeforeAnyStatus) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL70HondaAdasAssistantModuleTest_ViewOffUnavailableBeforeAnyStatus_FactoryEv:
+function _ZN5honda3oem7modules4testL70HondaAdasAssistantModuleTest_ViewOffUnavailableBeforeAnyStatus_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   91:TEST(HondaAdasAssistantModuleTest, ViewOffUnavailableBeforeAnyStatus) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   96:// UT_ADASASSISTANT_12: Accepts only the two status inputs.
+        3:   97:TEST(HondaAdasAssistantModuleTest, AcceptsOnlyTheTwoStatusInputs) {
+        1:   98:  HondaAdasAssistantModule module(nullptr, nullptr);
+        1:   99:  VehiclePropValue v{}; v.prop = 0x2140F202; v.value.int32Values = {0};
+        1:  100:  EXPECT_TRUE(module.setPropertyFromVehicle(v));
+        1:  101:  v.prop = 0x2140F203; v.value.int32Values = {1};
+        1:  102:  EXPECT_TRUE(module.setPropertyFromVehicle(v));
+        1:  103:}
+------------------
+_ZN5honda3oem7modules4test63HondaAdasAssistantModuleTest_AcceptsOnlyTheTwoStatusInputs_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test63HondaAdasAssistantModuleTest_AcceptsOnlyTheTwoStatusInputs_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:   97:TEST(HondaAdasAssistantModuleTest, AcceptsOnlyTheTwoStatusInputs) {
+        1:   98:  HondaAdasAssistantModule module(nullptr, nullptr);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   99:  VehiclePropValue v{}; v.prop = 0x2140F202; v.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  100:  EXPECT_TRUE(module.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  101:  v.prop = 0x2140F203; v.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  102:  EXPECT_TRUE(module.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  103:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL69HondaAdasAssistantModuleTest_AcceptsOnlyTheTwoStatusInputs_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL69HondaAdasAssistantModuleTest_AcceptsOnlyTheTwoStatusInputs_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   97:TEST(HondaAdasAssistantModuleTest, AcceptsOnlyTheTwoStatusInputs) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL66HondaAdasAssistantModuleTest_AcceptsOnlyTheTwoStatusInputs_FactoryEv:
+function _ZN5honda3oem7modules4testL66HondaAdasAssistantModuleTest_AcceptsOnlyTheTwoStatusInputs_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   97:TEST(HondaAdasAssistantModuleTest, AcceptsOnlyTheTwoStatusInputs) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  104:// UT_ADASASSISTANT_13: View enable sends switch on only when not displayed.
+        3:  105:TEST_F(HondaAdasAssistantModuleTest, ViewEnableSendsSwitchOnOnlyWhenNotDisplayed) {
+        1:  106:  TestableHondaAdasAssistantModule module; module.onCreate();
+        1:  107:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+        1:  108:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  109:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+        1:  110:  EXPECT_EQ(module.set(request), StatusCode::OK);
+        1:  111:  ASSERT_EQ(module.plans.size(), 1u);
+        1:  112:  EXPECT_EQ(module.plans[0].frameId, 0x0B45AA70);
+        1:  113:  EXPECT_EQ(module.plans[0].fields[0].signalId, 0x2140F204);
+        1:  114:  EXPECT_EQ(module.plans[0].fields[0].raw, 1);
+        1:  115:}
+------------------
+_ZN5honda3oem7modules4test77HondaAdasAssistantModuleTest_ViewEnableSendsSwitchOnOnlyWhenNotDisplayed_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test77HondaAdasAssistantModuleTest_ViewEnableSendsSwitchOnOnlyWhenNotDisplayed_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  105:TEST_F(HondaAdasAssistantModuleTest, ViewEnableSendsSwitchOnOnlyWhenNotDisplayed) {
+        1:  106:  TestableHondaAdasAssistantModule module; module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  107:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  108:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  109:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  110:  EXPECT_EQ(module.set(request), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  111:  ASSERT_EQ(module.plans.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  112:  EXPECT_EQ(module.plans[0].frameId, 0x0B45AA70);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  113:  EXPECT_EQ(module.plans[0].fields[0].signalId, 0x2140F204);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  114:  EXPECT_EQ(module.plans[0].fields[0].raw, 1);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  115:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 never executed
+call    4 never executed
+call    5 never executed
+------------------
+_ZNK5honda3oem7modules4testL83HondaAdasAssistantModuleTest_ViewEnableSendsSwitchOnOnlyWhenNotDisplayed_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL83HondaAdasAssistantModuleTest_ViewEnableSendsSwitchOnOnlyWhenNotDisplayed_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  105:TEST_F(HondaAdasAssistantModuleTest, ViewEnableSendsSwitchOnOnlyWhenNotDisplayed) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL80HondaAdasAssistantModuleTest_ViewEnableSendsSwitchOnOnlyWhenNotDisplayed_FactoryEv:
+function _ZN5honda3oem7modules4testL80HondaAdasAssistantModuleTest_ViewEnableSendsSwitchOnOnlyWhenNotDisplayed_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  105:TEST_F(HondaAdasAssistantModuleTest, ViewEnableSendsSwitchOnOnlyWhenNotDisplayed) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  116:// UT_ADASASSISTANT_14: View enable is refused when already displayed.
+        3:  117:TEST_F(HondaAdasAssistantModuleTest, ViewEnableIsRefusedWhenAlreadyDisplayed) {
+        1:  118:  TestableHondaAdasAssistantModule module; module.onCreate();
+        1:  119:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {1};
+        1:  120:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  121:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+        1:  122:  EXPECT_EQ(module.set(request), StatusCode::NOT_AVAILABLE);
+        1:  123:  EXPECT_TRUE(module.plans.empty());
+        1:  124:}
+------------------
+_ZN5honda3oem7modules4test73HondaAdasAssistantModuleTest_ViewEnableIsRefusedWhenAlreadyDisplayed_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test73HondaAdasAssistantModuleTest_ViewEnableIsRefusedWhenAlreadyDisplayed_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:  117:TEST_F(HondaAdasAssistantModuleTest, ViewEnableIsRefusedWhenAlreadyDisplayed) {
+        1:  118:  TestableHondaAdasAssistantModule module; module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  119:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  120:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  121:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  122:  EXPECT_EQ(module.set(request), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  123:  EXPECT_TRUE(module.plans.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  124:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 never executed
+call    4 never executed
+call    5 never executed
+------------------
+_ZNK5honda3oem7modules4testL79HondaAdasAssistantModuleTest_ViewEnableIsRefusedWhenAlreadyDisplayed_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL79HondaAdasAssistantModuleTest_ViewEnableIsRefusedWhenAlreadyDisplayed_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  117:TEST_F(HondaAdasAssistantModuleTest, ViewEnableIsRefusedWhenAlreadyDisplayed) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL76HondaAdasAssistantModuleTest_ViewEnableIsRefusedWhenAlreadyDisplayed_FactoryEv:
+function _ZN5honda3oem7modules4testL76HondaAdasAssistantModuleTest_ViewEnableIsRefusedWhenAlreadyDisplayed_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  117:TEST_F(HondaAdasAssistantModuleTest, ViewEnableIsRefusedWhenAlreadyDisplayed) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  125:// UT_ADASASSISTANT_15: View disable sends cancel.
+        3:  126:TEST_F(HondaAdasAssistantModuleTest, ViewDisableSendsCancel) {
+        1:  127:  TestableHondaAdasAssistantModule module; module.onCreate();
+        1:  128:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {1};
+        1:  129:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  130:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {0};
+        1:  131:  EXPECT_EQ(module.set(request), StatusCode::OK);
+        1:  132:  ASSERT_EQ(module.plans.size(), 1u);
+        1:  133:  EXPECT_EQ(module.plans[0].fields[0].signalId, 0x2140F205);
+        1:  134:}
+------------------
+_ZN5honda3oem7modules4test56HondaAdasAssistantModuleTest_ViewDisableSendsCancel_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaAdasAssistantModuleTest_ViewDisableSendsCancel_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:  126:TEST_F(HondaAdasAssistantModuleTest, ViewDisableSendsCancel) {
+        1:  127:  TestableHondaAdasAssistantModule module; module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  128:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  129:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  130:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  131:  EXPECT_EQ(module.set(request), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  132:  ASSERT_EQ(module.plans.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  133:  EXPECT_EQ(module.plans[0].fields[0].signalId, 0x2140F205);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  134:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 never executed
+call    4 never executed
+call    5 never executed
+------------------
+_ZNK5honda3oem7modules4testL62HondaAdasAssistantModuleTest_ViewDisableSendsCancel_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaAdasAssistantModuleTest_ViewDisableSendsCancel_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  126:TEST_F(HondaAdasAssistantModuleTest, ViewDisableSendsCancel) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaAdasAssistantModuleTest_ViewDisableSendsCancel_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaAdasAssistantModuleTest_ViewDisableSendsCancel_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  126:TEST_F(HondaAdasAssistantModuleTest, ViewDisableSendsCancel) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  135:// UT_ADASASSISTANT_16: Change request requires displayed and switching enabled.
+        3:  136:TEST_F(HondaAdasAssistantModuleTest, ChangeRequestRequiresDisplayedAndSwitchingEnabled) {
+        1:  137:  TestableHondaAdasAssistantModule module; module.onCreate();
+        1:  138:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {1};
+        1:  139:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  140:  input.prop = 0x2140F203; input.value.int32Values = {0};
+        1:  141:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  142:  VehiclePropValue request{}; request.prop = 0x2140F201; request.value.int32Values = {4};
+        1:  143:  EXPECT_EQ(module.set(request), StatusCode::NOT_AVAILABLE);
+        1:  144:  input.value.int32Values = {1};
+        1:  145:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  146:  EXPECT_EQ(module.set(request), StatusCode::OK);
+        1:  147:  ASSERT_EQ(module.plans.size(), 1u);
+        1:  148:  EXPECT_EQ(module.plans[0].fields[0].signalId, 0x2140F206);
+        1:  149:  EXPECT_EQ(module.plans[0].fields[0].raw, 4);
+        1:  150:}
+------------------
+_ZN5honda3oem7modules4test83HondaAdasAssistantModuleTest_ChangeRequestRequiresDisplayedAndSwitchingEnabled_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test83HondaAdasAssistantModuleTest_ChangeRequestRequiresDisplayedAndSwitchingEnabled_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:  136:TEST_F(HondaAdasAssistantModuleTest, ChangeRequestRequiresDisplayedAndSwitchingEnabled) {
+        1:  137:  TestableHondaAdasAssistantModule module; module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  138:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  139:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  140:  input.prop = 0x2140F203; input.value.int32Values = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  141:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  142:  VehiclePropValue request{}; request.prop = 0x2140F201; request.value.int32Values = {4};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  143:  EXPECT_EQ(module.set(request), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  144:  input.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  145:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  146:  EXPECT_EQ(module.set(request), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  147:  ASSERT_EQ(module.plans.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  148:  EXPECT_EQ(module.plans[0].fields[0].signalId, 0x2140F206);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  149:  EXPECT_EQ(module.plans[0].fields[0].raw, 4);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  150:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 never executed
+call    4 never executed
+call    5 never executed
+------------------
+_ZNK5honda3oem7modules4testL89HondaAdasAssistantModuleTest_ChangeRequestRequiresDisplayedAndSwitchingEnabled_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL89HondaAdasAssistantModuleTest_ChangeRequestRequiresDisplayedAndSwitchingEnabled_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  136:TEST_F(HondaAdasAssistantModuleTest, ChangeRequestRequiresDisplayedAndSwitchingEnabled) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL86HondaAdasAssistantModuleTest_ChangeRequestRequiresDisplayedAndSwitchingEnabled_FactoryEv:
+function _ZN5honda3oem7modules4testL86HondaAdasAssistantModuleTest_ChangeRequestRequiresDisplayedAndSwitchingEnabled_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  136:TEST_F(HondaAdasAssistantModuleTest, ChangeRequestRequiresDisplayedAndSwitchingEnabled) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  151:// UT_ADASASSISTANT_17: Failed transport result propagates to caller.
+        3:  152:TEST_F(HondaAdasAssistantModuleTest, FailedTransportResultPropagatesToCaller) {
+        1:  153:  TestableHondaAdasAssistantModule module; module.onCreate();
+        1:  154:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+        1:  155:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  156:  module.sendResult = StatusCode::INTERNAL_ERROR;
+        1:  157:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+        1:  158:  EXPECT_EQ(module.set(request), StatusCode::INTERNAL_ERROR);
+        1:  159:  EXPECT_EQ(module.plans.size(), 1u);
+        1:  160:}
+------------------
+_ZN5honda3oem7modules4test73HondaAdasAssistantModuleTest_FailedTransportResultPropagatesToCaller_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test73HondaAdasAssistantModuleTest_FailedTransportResultPropagatesToCaller_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:  152:TEST_F(HondaAdasAssistantModuleTest, FailedTransportResultPropagatesToCaller) {
+        1:  153:  TestableHondaAdasAssistantModule module; module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  154:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  155:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  156:  module.sendResult = StatusCode::INTERNAL_ERROR;
+        1:  157:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  158:  EXPECT_EQ(module.set(request), StatusCode::INTERNAL_ERROR);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  159:  EXPECT_EQ(module.plans.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  160:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 never executed
+call    4 never executed
+call    5 never executed
+------------------
+_ZNK5honda3oem7modules4testL79HondaAdasAssistantModuleTest_FailedTransportResultPropagatesToCaller_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL79HondaAdasAssistantModuleTest_FailedTransportResultPropagatesToCaller_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  152:TEST_F(HondaAdasAssistantModuleTest, FailedTransportResultPropagatesToCaller) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL76HondaAdasAssistantModuleTest_FailedTransportResultPropagatesToCaller_FactoryEv:
+function _ZN5honda3oem7modules4testL76HondaAdasAssistantModuleTest_FailedTransportResultPropagatesToCaller_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  152:TEST_F(HondaAdasAssistantModuleTest, FailedTransportResultPropagatesToCaller) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  161:
+        -:  162:// UT_ADASASSISTANT_18: Successful pulse transmits its matching zero frame after one cycle.
+        3:  163:TEST_F(HondaAdasAssistantModuleTest, SuccessfulPulseEndsAfterOneCycle) {
+        1:  164:  TestableHondaAdasAssistantModule module; module.onCreate();
+        1:  165:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+        1:  166:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  167:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+        1:  168:  ASSERT_EQ(module.set(request), StatusCode::OK);
+        1:  169:  std::this_thread::sleep_for(std::chrono::milliseconds(80));
+        1:  170:  ASSERT_EQ(module.plans.size(), 2u);
+        1:  171:  EXPECT_EQ(module.plans[1].fields[0].signalId, 0x2140F204);
+        1:  172:  EXPECT_EQ(module.plans[1].fields[0].raw, 0);
+        1:  173:}
+------------------
+_ZN5honda3oem7modules4test66HondaAdasAssistantModuleTest_SuccessfulPulseEndsAfterOneCycle_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test66HondaAdasAssistantModuleTest_SuccessfulPulseEndsAfterOneCycle_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  163:TEST_F(HondaAdasAssistantModuleTest, SuccessfulPulseEndsAfterOneCycle) {
+        1:  164:  TestableHondaAdasAssistantModule module; module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  165:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  166:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  167:  VehiclePropValue request{}; request.prop = 0x2120F200; request.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  168:  ASSERT_EQ(module.set(request), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  169:  std::this_thread::sleep_for(std::chrono::milliseconds(80));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  170:  ASSERT_EQ(module.plans.size(), 2u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  171:  EXPECT_EQ(module.plans[1].fields[0].signalId, 0x2140F204);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  172:  EXPECT_EQ(module.plans[1].fields[0].raw, 0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  173:}
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 never executed
+call    4 never executed
+call    5 never executed
+------------------
+_ZNK5honda3oem7modules4testL72HondaAdasAssistantModuleTest_SuccessfulPulseEndsAfterOneCycle_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL72HondaAdasAssistantModuleTest_SuccessfulPulseEndsAfterOneCycle_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  163:TEST_F(HondaAdasAssistantModuleTest, SuccessfulPulseEndsAfterOneCycle) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL69HondaAdasAssistantModuleTest_SuccessfulPulseEndsAfterOneCycle_FactoryEv:
+function _ZN5honda3oem7modules4testL69HondaAdasAssistantModuleTest_SuccessfulPulseEndsAfterOneCycle_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  163:TEST_F(HondaAdasAssistantModuleTest, SuccessfulPulseEndsAfterOneCycle) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  174:
+        -:  175:// UT_ADASASSISTANT_19: Status changes to communication error after inputs are lost.
+        3:  176:TEST_F(HondaAdasAssistantModuleTest, StatusReportsCommunicationLoss) {
+        1:  177:  TestableHondaAdasAssistantModule module; module.onCreate();
+        1:  178:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+        1:  179:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+        1:  180:  std::this_thread::sleep_for(std::chrono::milliseconds(2100));
+        1:  181:  EXPECT_EQ(module.getStatus(0x2120F200, 0), PropStatus::ERROR_COMM);
+        1:  182:}
+------------------
+_ZN5honda3oem7modules4test64HondaAdasAssistantModuleTest_StatusReportsCommunicationLoss_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaAdasAssistantModuleTest_StatusReportsCommunicationLoss_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  176:TEST_F(HondaAdasAssistantModuleTest, StatusReportsCommunicationLoss) {
+        1:  177:  TestableHondaAdasAssistantModule module; module.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        1:  178:  VehiclePropValue input{}; input.prop = 0x2140F202; input.value.int32Values = {0};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  179:  EXPECT_TRUE(module.setPropertyFromVehicle(input));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  180:  std::this_thread::sleep_for(std::chrono::milliseconds(2100));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  181:  EXPECT_EQ(module.getStatus(0x2120F200, 0), PropStatus::ERROR_COMM);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  182:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL70HondaAdasAssistantModuleTest_StatusReportsCommunicationLoss_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaAdasAssistantModuleTest_StatusReportsCommunicationLoss_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  176:TEST_F(HondaAdasAssistantModuleTest, StatusReportsCommunicationLoss) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaAdasAssistantModuleTest_StatusReportsCommunicationLoss_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaAdasAssistantModuleTest_StatusReportsCommunicationLoss_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  176:TEST_F(HondaAdasAssistantModuleTest, StatusReportsCommunicationLoss) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  183:}

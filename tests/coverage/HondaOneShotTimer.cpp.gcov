@@ -1,0 +1,226 @@
+        -:    0:Source:../honda_modules/src/HondaOneShotTimer.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaOneShotTimer.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaOneShotTimer.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: */
+        -:    4:#include <honda/oem/modules/HondaOneShotTimer.h>
+        -:    5:
+        -:    6:#include <algorithm>
+        -:    7:#include <utility>
+        -:    8:
+        -:    9:namespace honda {
+        -:   10:namespace oem {
+        -:   11:namespace modules {
+        -:   12:
+function _ZN5honda3oem7modules17HondaOneShotTimerC2Ev called 110 returned 100% blocks executed 60%
+      110:   13:HondaOneShotTimer::HondaOneShotTimer() {
+call    0 returned 110
+call    1 returned 110
+call    2 returned 110
+call    3 returned 110
+        -:   14:    // Started here, after every other member exists, so run() never sees
+        -:   15:    // a half-built object whatever the member order in the header.
+function _ZZN5honda3oem7modules17HondaOneShotTimerC4EvENKUlvE_clEv called 110 returned 99% blocks executed 100%
+      220:   16:    mThread = std::thread([this] { run(); });
+call    0 returned 110
+branch  1 taken 110 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 110
+call    4 returned 110
+call    5 returned 109
+      110:   17:}
+call    0 never executed
+call    1 never executed
+call    2 never executed
+        -:   18:
+function _ZN5honda3oem7modules17HondaOneShotTimerD2Ev called 109 returned 100% blocks executed 100%
+      109:   19:HondaOneShotTimer::~HondaOneShotTimer() {
+        -:   20:    {
+      109:   21:        std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 109
+        -:   22:
+      109:   23:        mStop = true;
+      109:   24:        mEntries.clear();
+call    0 returned 109
+      109:   25:    }
+call    0 returned 109
+      109:   26:    mCv.notify_all();
+call    0 returned 109
+      109:   27:    mThread.join();
+call    0 returned 109
+      109:   28:}
+call    0 returned 109
+call    1 returned 109
+call    2 returned 109
+        -:   29:
+function _ZN5honda3oem7modules17HondaOneShotTimer3armEliSt8functionIFvvEE called 489 returned 100% blocks executed 69%
+      489:   30:void HondaOneShotTimer::arm(int64_t key, int32_t afterMs,
+        -:   31:                            std::function<void()> fn) {
+      489:   32:    if (!fn) {
+call    0 returned 489
+branch  1 taken 296 (fallthrough)
+branch  2 taken 193
+      296:   33:        cancel(key);
+call    0 returned 296
+branch  1 taken 296 (fallthrough)
+branch  2 taken 0 (throw)
+      296:   34:        return;
+        -:   35:    }
+        -:   36:
+      193:   37:    const auto due = std::chrono::steady_clock::now() +
+call    0 returned 193
+      386:   38:                     std::chrono::milliseconds(afterMs);
+call    0 returned 193
+call    1 returned 193
+branch  2 taken 193 (fallthrough)
+branch  3 taken 0 (throw)
+        -:   39:
+        -:   40:    {
+      193:   41:        std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 193
+branch  1 taken 193 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   42:
+      193:   43:        mEntries[key] = Entry{due, std::move(fn)};
+call    0 returned 193
+call    1 returned 193
+call    2 returned 193
+branch  3 taken 193 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 193
+call    6 returned 193
+call    7 never executed
+      193:   44:    }
+call    0 returned 193
+call    1 never executed
+      193:   45:    mCv.notify_all();
+call    0 returned 193
+        -:   46:}
+        -:   47:
+function _ZN5honda3oem7modules17HondaOneShotTimer6cancelEl called 301 returned 100% blocks executed 71%
+      301:   48:void HondaOneShotTimer::cancel(int64_t key) {
+      301:   49:    std::lock_guard<std::mutex> lock(mMutex);
+call    0 returned 301
+branch  1 taken 301 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   50:
+      301:   51:    (void)mEntries.erase(key);
+call    0 returned 301
+branch  1 taken 301 (fallthrough)
+branch  2 taken 0 (throw)
+      301:   52:}
+call    0 returned 301
+call    1 never executed
+        -:   53:
+function _ZNK5honda3oem7modules17HondaOneShotTimer7pendingEv called 0 returned 0% blocks executed 0%
+    #####:   54:std::size_t HondaOneShotTimer::pending() const {
+    #####:   55:    std::lock_guard<std::mutex> lock(mMutex);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:   56:
+    #####:   57:    return mEntries.size();
+call    0 never executed
+    #####:   58:}
+call    0 never executed
+        -:   59:
+function _ZN5honda3oem7modules17HondaOneShotTimer8earliestEv called 167 returned 100% blocks executed 100%
+      167:   60:HondaOneShotTimer::Entries::iterator HondaOneShotTimer::earliest() {
+      167:   61:    return std::min_element(mEntries.begin(), mEntries.end(),
+call    0 returned 167
+call    1 returned 167
+call    2 returned 167
+function _ZZN5honda3oem7modules17HondaOneShotTimer8earliestEvENKUlRKSt4pairIKlNS2_5EntryEES8_E_clES8_S8_ called 251 returned 100% blocks executed 100%
+      251:   62:                            [](const Entries::value_type& a,
+        -:   63:                               const Entries::value_type& b) {
+      251:   64:                                return a.second.due < b.second.due;
+call    0 returned 251
+      167:   65:                            });
+        -:   66:}
+        -:   67:
+function _ZN5honda3oem7modules17HondaOneShotTimer7takeDueEPSt8functionIFvvEE called 131 returned 99% blocks executed 86%
+      131:   68:bool HondaOneShotTimer::takeDue(std::function<void()>* fn) {
+      131:   69:    std::unique_lock<std::mutex> lock(mMutex);
+call    0 returned 131
+branch  1 taken 131 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   70:
+        -:   71:    // Every pass starts from the current set of entries. arm() and
+        -:   72:    // cancel() notify mCv, so a wait ends as soon as the set changes and
+        -:   73:    // the earliest entry is chosen afresh.
+      276:   74:    while (!mStop) {
+branch  0 taken 167
+branch  1 taken 109 (fallthrough)
+      167:   75:        const auto next = earliest();
+call    0 returned 167
+branch  1 taken 167 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   76:
+      167:   77:        if (next == mEntries.end()) {
+call    0 returned 167
+call    1 returned 167
+branch  2 taken 11 (fallthrough)
+branch  3 taken 156
+       11:   78:            mCv.wait(lock);
+call    0 returned 10
+      156:   79:        } else if (next->second.due > std::chrono::steady_clock::now()) {
+call    0 returned 156
+call    1 returned 156
+call    2 returned 156
+branch  3 taken 156 (fallthrough)
+branch  4 taken 0 (throw)
+branch  5 taken 135 (fallthrough)
+branch  6 taken 21
+      135:   80:            mCv.wait_until(lock, next->second.due);
+call    0 returned 135
+call    1 returned 135
+branch  2 taken 135 (fallthrough)
+branch  3 taken 0 (throw)
+        -:   81:        } else {
+       21:   82:            *fn = std::move(next->second.fn);
+call    0 returned 21
+call    1 returned 21
+call    2 returned 21
+       21:   83:            mEntries.erase(next);
+call    0 returned 21
+branch  1 taken 21 (fallthrough)
+branch  2 taken 0 (throw)
+       21:   84:            return true;
+        -:   85:        }
+        -:   86:    }
+      109:   87:    return false;
+      130:   88:}
+call    0 returned 130
+call    1 never executed
+        -:   89:
+function _ZN5honda3oem7modules17HondaOneShotTimer3runEv called 110 returned 99% blocks executed 82%
+      110:   90:void HondaOneShotTimer::run() {
+      110:   91:    std::function<void()> fn;
+call    0 returned 110
+        -:   92:
+        -:   93:    // The callback runs with mMutex released: it may call arm() or
+        -:   94:    // cancel(), and the module's own lock is taken inside it, so holding
+        -:   95:    // mMutex here would invert the lock order against the request thread
+        -:   96:    // (module lock, then arm()).
+      131:   97:    while (takeDue(&fn)) {
+call    0 returned 130
+branch  1 taken 130 (fallthrough)
+branch  2 taken 0 (throw)
+branch  3 taken 21
+branch  4 taken 109 (fallthrough)
+       21:   98:        fn();
+call    0 returned 21
+branch  1 taken 21 (fallthrough)
+branch  2 taken 0 (throw)
+       21:   99:        fn = nullptr;
+call    0 returned 21
+        -:  100:    }
+      109:  101:}
+call    0 returned 109
+call    1 never executed
+        -:  102:
+        -:  103:}  // namespace modules
+        -:  104:}  // namespace oem
+        -:  105:}  // namespace honda

@@ -1,0 +1,19 @@
+cc_binary {
+    name: "ipc-simulator",
+    vendor: true,
+    srcs: ["main.cpp"],
+     shared_libs: [
+        "libbase",
+        "libutils",
+        "liblog",
+        "libcutils",
+    ],
+    cflags: [
+        "-Wno-macro-redefined",
+        "-Wno-format-security",
+    ],
+    cppflags: [
+        "-fexceptions",
+        "-pthread",
+    ]
+}

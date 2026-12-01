@@ -1,0 +1,59 @@
+/*
+ * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+ */
+cc_defaults {
+    name: "vendor_vhal_v1_0_impl_ipc_defaults",
+    header_libs: [
+        "vendor_vhal_v1_0_impl_ipc_headers",
+        "vendor_vhal_v1_0_common_ipc_headers",
+ //       "collectlog_export_headers",
+    ],
+    shared_libs: [
+ //       "libsmIF_GVM",
+          "libusrcmm",
+          "libcutils",
+          "libbase",
+ //       "libcfg",
+ //       "libsyslogh",
+         "lib_config",
+        "libdomainmanager_client"
+    ],
+
+    static_libs:
+    [
+ //       "libpanalog",
+    ],
+}
+
+cc_library_static {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m@1.0-default-impl-ipc-lib",
+    vendor: true,
+    defaults: [
+        "vendor_vhal_v1_0_impl_common_defaults",
+        "vendor_vhal_v1_0_impl_ipc_defaults",
+    ],
+    srcs: [
+        "*.cpp",
+        "utils/*.cpp",
+        "state_machine/*.cpp",
+        "animation_state_machine/*.cpp",
+    ],
+
+    cflags: [
+        "-Wno-unused-parameter",
+        "-Wno-unused-but-set-variable",
+        "-Wno-unused-const-variable",
+        "-Wno-unused-function",
+        "-Wno-unused-value",
+    ],
+}
+
+cc_library_headers {
+    name: "vendor_vhal_v1_0_impl_ipc_headers",
+    vendor: true,
+    export_include_dirs: [
+        ".",
+        "utils",
+        "animation_state_machine",
+    ],
+}

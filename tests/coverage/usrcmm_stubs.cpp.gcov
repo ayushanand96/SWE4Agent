@@ -1,0 +1,76 @@
+        -:    0:Source:stubs/usrcmm_stubs.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/canlib_swe4_tests-usrcmm_stubs.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/canlib_swe4_tests-usrcmm_stubs.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (C) Panasonic Automotive Systems Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * C/C++ Stubs for UsrCmm and Logger functions used in host unit testing.
+        -:    5: */
+        -:    6:#include <cstdint>
+        -:    7:#include <cstdlib>
+        -:    8:
+        -:    9:extern "C" {
+        -:   10:
+        -:   11:typedef void (cbFuncType)(void * p, uint32_t category, uint32_t opc, uint32_t opcExt, uint8_t * pData, uint32_t length);
+        -:   12:
+        -:   13:static int g_dummyHandle = 0x1234;
+        -:   14:
+function UsrCmmStartSelectSocketPathKind called 0 returned 0% blocks executed 0%
+    #####:   15:void* UsrCmmStartSelectSocketPathKind(cbFuncType* /*cb*/, int /*kind*/) {
+    #####:   16:    return &g_dummyHandle;
+        -:   17:}
+        -:   18:
+function UsrCmmStop called 0 returned 0% blocks executed 0%
+    #####:   19:int UsrCmmStop(void* userdata) {
+    #####:   20:    if (userdata == &g_dummyHandle) {
+branch  0 never executed
+branch  1 never executed
+    #####:   21:        return 0;
+        -:   22:    }
+    #####:   23:    return -1;
+        -:   24:}
+        -:   25:
+function UsrCmmSend called 1 returned 100% blocks executed 75%
+        1:   26:int UsrCmmSend(void* userdata, uint32_t /*category*/, uint32_t /*opc*/, uint32_t /*opcExt*/, unsigned char* /*pData*/, uint32_t /*length*/) {
+        1:   27:    if (userdata == &g_dummyHandle) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:   28:        return 0;
+        -:   29:    }
+        1:   30:    return -1;
+        -:   31:}
+        -:   32:
+        -:   33:}
+        -:   34:
+        -:   35:namespace vendor {
+        -:   36:namespace panasonic {
+        -:   37:namespace hardware {
+        -:   38:namespace automotive {
+        -:   39:namespace vehicle_m {
+        -:   40:namespace V1_0 {
+        -:   41:namespace impl {
+        -:   42:namespace ipc {
+        -:   43:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc16isIpcDebugEnableEv called 0 returned 0% blocks executed 0%
+    #####:   44:bool isIpcDebugEnable() {
+    #####:   45:    return false;
+        -:   46:}
+        -:   47:
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc12ipcWriteLogDEhPKc called 0 returned 0% blocks executed 0%
+    #####:   48:void ipcWriteLogD(unsigned char, const char*) {}
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc12ipcWriteLogEEhPKc called 0 returned 0% blocks executed 0%
+    #####:   49:void ipcWriteLogE(unsigned char, const char*) {}
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc12ipcWriteLogWEhPKc called 0 returned 0% blocks executed 0%
+    #####:   50:void ipcWriteLogW(unsigned char, const char*) {}
+function _ZN6vendor9panasonic8hardware10automotive9vehicle_m4V1_04impl3ipc12ipcWriteLogIEhPKc called 0 returned 0% blocks executed 0%
+    #####:   51:void ipcWriteLogI(unsigned char, const char*) {}
+        -:   52:
+        -:   53:}  // namespace ipc
+        -:   54:}  // namespace impl
+        -:   55:}  // namespace V1_0
+        -:   56:}  // namespace vehicle_m
+        -:   57:}  // namespace automotive
+        -:   58:}  // namespace hardware
+        -:   59:}  // namespace panasonic
+        -:   60:}  // namespace vendor

@@ -1,0 +1,1306 @@
+        -:    0:Source:../honda_modules/domains/hvac/HondaHvacPlatformLink.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaHvacPlatformLink.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaHvacPlatformLink.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * HondaHvacPlatformLink.cpp — HondaHvacModule's VendorVehicleProperty-HVAC
+        -:    3: * rules (r4.07) over the HVAC platform, which decodes and encodes their
+        -:    4: * frames from signalconf_hvac_platform.xml.
+        -:    5: *
+        -:    6: *   - transmit: a VendorVehicleProperty-HVAC write the platform wires for
+        -:    7: *     transmit is sent through it, one frame after another 30 ms apart (the
+        -:    8: *     sheet's 25-75 ms); the ACCOM commands return to 0 after 300 ms
+        -:    9: *   - every other write keeps HondaModuleBase's plan (value tables, write
+        -:   10: *     shapes, pulses, request sequences) and is sent by signal id; the
+        -:   11: *     platform encodes each signal signalconf_hvac_platform.xml defines
+        -:   12: *   - areas: DR / AS values arrive on areas 1 / 4 and are swapped on a
+        -:   13: *     right-hand-drive car (INFO_DRIVER_SEAT)
+        -:   14: *   - gates: a property is UNAVAILABLE while C_ACTIVE_AC / C_ACTIVE_HCS /
+        -:   15: *     C_ACTIVE_HSW or its *_AVAIL_INFO reads 0; a write is refused then
+        -:   16: *   - interruption: a frame missing for its loss time sets its properties
+        -:   17: *     ERROR, and its next copy is decoded in full
+        -:   18: *   - HONDA_HCS_STATE_NOTIMER from C_*HCS and C_*HCS_NOTIMER
+        -:   19: */
+        -:   20:#ifdef LOG_TAG
+        -:   21:#undef LOG_TAG
+        -:   22:#endif
+        -:   23:#define LOG_TAG "HondaHvacModule"
+        -:   24:
+        -:   25:#include "HondaHvacModule.h"
+        -:   26:
+        -:   27:#include <honda/oem/modules/HondaWriteSignals.h>
+        -:   28:
+        -:   29:#include <algorithm>
+        -:   30:#include <atomic>
+        -:   31:#include <cstdio>
+        -:   32:#include <vector>
+        -:   33:
+        -:   34:#if defined(__ANDROID__)
+        -:   35:#include <log/log.h>
+        -:   36:#define HONDA_HVAC_ERROR(tag, msg) \
+        -:   37:    ((void)__android_log_print(ANDROID_LOG_ERROR, (tag), "%s", (msg)))
+        -:   38:#else
+        -:   39:#define HONDA_HVAC_ERROR(tag, msg) ((void)std::fprintf(stderr, "E/%s: %s\n", (tag), (msg)))
+        -:   40:#endif
+        -:   41:
+        -:   42:namespace honda {
+        -:   43:namespace oem {
+        -:   44:namespace modules {
+        -:   45:
+        -:   46:namespace {
+        -:   47:
+        -:   48:constexpr int32_t kLastInput = 0x2140B040;
+        -:   49:constexpr int32_t kHcsLastInput = 0x2140B041;
+        -:   50:constexpr int32_t kHswLastInput = 0x2140B042;
+        -:   51:constexpr int32_t kRapidHot = 0x2120B044;
+        -:   52:constexpr int32_t kRecommend = 0x2120B045;
+        -:   53:constexpr int32_t kFrFanAuto = 0x2540B046;
+        -:   54:constexpr int32_t kModeAuto = 0x2540B047;
+        -:   55:constexpr int32_t kRecFrsAuto = 0x2540B048;
+        -:   56:constexpr int32_t kHcsAuto = 0x2540B049;
+        -:   57:constexpr int32_t kDrAsAc = 0x2541B04A;
+        -:   58:constexpr int32_t kHcsCooperation = 0x2540B04B;
+        -:   59:constexpr int32_t kActiveAc = 0x2140B04C;
+        -:   60:constexpr int32_t kActiveHcs = 0x2140B04D;
+        -:   61:constexpr int32_t kActiveHsw = 0x2140B04E;
+        -:   62:constexpr int32_t kHcsFeature = 0x2141B04F;
+        -:   63:constexpr int32_t kHswFeature = 0x2141B050;
+        -:   64:constexpr int32_t kRapidCool = 0x2120B051;
+        -:   65:constexpr int32_t kMaxCoolFeature = 0x2141B052;
+        -:   66:constexpr int32_t kNoTimer = 0x2540B053;
+        -:   67:constexpr int32_t kWithRr = 0x2141B057;
+        -:   68:constexpr int32_t kAsiaMode = 0x2140B059;
+        -:   69:constexpr int32_t kAsiaModeFeature = 0x2140B05A;
+        -:   70:
+        -:   71:// Inputs signalconf_hvac_platform.xml delivers under ids no property has.
+        -:   72:constexpr int32_t kInHcs = 0x2140F0A0;         // C_DRHCS (area 1) / C_ASHCS (area 4)
+        -:   73:constexpr int32_t kInNoTimer = 0x2140F0A1;     // C_DRHCS_NOTIMER / C_ASHCS_NOTIMER
+        -:   74:constexpr int32_t kInHcsAvail = 0x2140F0A2;    // C_HCS_AVAIL_INFO
+        -:   75:constexpr int32_t kInRapidHotAvail = 0x2140F0A3;
+        -:   76:constexpr int32_t kInRecommendAvail = 0x2140F0A4;
+        -:   77:constexpr int32_t kInRapidCoolAvail = 0x2140F0A5;
+        -:   78:
+        -:   79:constexpr int32_t kAreaLeft = 1;   // SEAT_ROW_1_LEFT
+        -:   80:constexpr int32_t kAreaRight = 4;  // SEAT_ROW_1_RIGHT
+        -:   81:
+        -:   82:// Between the frames of one write, within the sheet's 25-75 ms.
+        -:   83:constexpr int32_t kFrameGapMs = 30;
+        -:   84:// The ACCOM command fields return to 0 after one 300 ms window.
+        -:   85:constexpr int32_t kCommandMs = 300;
+        -:   86:// HONDA_HVAC_PERSONAL_ACSET_WITH_RR, 26M layout.
+        -:   87:constexpr std::size_t kWithRrElements = 30U;
+        -:   88:
+        -:   89:struct Gate {
+        -:   90:  int32_t propId;
+        -:   91:  int32_t gates[2];  // 0 = none
+        -:   92:};
+        -:   93:constexpr Gate kGates[] = {
+        -:   94:    {kLastInput, {kActiveAc, 0}},
+        -:   95:    {kHcsLastInput, {kActiveHcs, 0}},
+        -:   96:    {kHswLastInput, {kActiveAc, kActiveHsw}},
+        -:   97:    {kFrFanAuto, {kActiveAc, 0}},
+        -:   98:    {kModeAuto, {kActiveAc, 0}},
+        -:   99:    {kRecFrsAuto, {kActiveAc, 0}},
+        -:  100:    {kHcsAuto, {kActiveHcs, 0}},
+        -:  101:    {kDrAsAc, {kActiveAc, 0}},
+        -:  102:    {kHcsCooperation, {kActiveAc, 0}},
+        -:  103:    {kNoTimer, {kActiveHcs, kInHcsAvail}},
+        -:  104:    {kRapidHot, {kActiveAc, kInRapidHotAvail}},
+        -:  105:    {kRecommend, {kActiveAc, kInRecommendAvail}},
+        -:  106:    {kRapidCool, {kActiveAc, kInRapidCoolAvail}},
+        -:  107:    {kWithRr, {kActiveAc, kActiveHcs}},
+        -:  108:};
+        -:  109:
+function _ZN5honda3oem7modules12_GLOBAL__N_16gateOfEi called 20 returned 100% blocks executed 100%
+       20:  110:const Gate *gateOf(int32_t propId) {
+      181:  111:  for (const Gate &g : kGates) {
+branch  0 taken 179
+branch  1 taken 2 (fallthrough)
+      179:  112:    if (g.propId == propId) {
+branch  0 taken 18 (fallthrough)
+branch  1 taken 161
+       18:  113:      return &g;
+        -:  114:    }
+        -:  115:  }
+        2:  116:  return nullptr;
+        -:  117:}
+        -:  118:
+function _ZN5honda3oem7modules12_GLOBAL__N_111isGateInputEi called 10 returned 100% blocks executed 100%
+       10:  119:bool isGateInput(int32_t propId) {
+      122:  120:  for (const Gate &g : kGates) {
+branch  0 taken 114
+branch  1 taken 8 (fallthrough)
+      114:  121:    if (g.gates[0] == propId || g.gates[1] == propId) {
+branch  0 taken 112 (fallthrough)
+branch  1 taken 2
+branch  2 taken 0 (fallthrough)
+branch  3 taken 112
+        2:  122:      return true;
+        -:  123:    }
+        -:  124:  }
+        8:  125:  return false;
+        -:  126:}
+        -:  127:
+function _ZN5honda3oem7modules12_GLOBAL__N_17isWriteEi called 142 returned 100% blocks executed 100%
+      142:  128:bool isWrite(int32_t propId) {
+      142:  129:  return propId == kRapidHot || propId == kRecommend || propId == kRapidCool ||
+branch  0 taken 136 (fallthrough)
+branch  1 taken 6
+branch  2 taken 135 (fallthrough)
+branch  3 taken 1
+branch  4 taken 134 (fallthrough)
+branch  5 taken 1
+branch  6 taken 3 (fallthrough)
+branch  7 taken 131
+      142:  130:         propId == kWithRr;
+        -:  131:}
+        -:  132:
+function _ZN5honda3oem7modules12_GLOBAL__N_19isCommandEi called 5 returned 100% blocks executed 100%
+        5:  133:bool isCommand(int32_t propId) {
+        5:  134:  return propId == kRapidHot || propId == kRecommend || propId == kRapidCool;
+branch  0 taken 2 (fallthrough)
+branch  1 taken 3
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+branch  4 taken 0 (fallthrough)
+branch  5 taken 2
+        -:  135:}
+        -:  136:
+function _ZN5honda3oem7modules12_GLOBAL__N_17areasOfEi called 529 returned 100% blocks executed 55%
+      529:  137:std::vector<int32_t> areasOf(int32_t propId) {
+      529:  138:  switch (propId) {
+branch  0 taken 68
+branch  1 taken 50
+branch  2 taken 17
+branch  3 taken 100
+branch  4 taken 294
+       68:  139:    case kFrFanAuto:
+        -:  140:    case kRecFrsAuto:
+       68:  141:      return {117};
+call    0 returned 68
+call    1 returned 68
+branch  2 taken 68 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 68
+call    5 never executed
+call    6 never executed
+       50:  142:    case kModeAuto:
+       50:  143:      return {kAreaLeft, kAreaRight, 112};
+call    0 returned 50
+call    1 returned 50
+branch  2 taken 50 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 50
+call    5 never executed
+call    6 never executed
+       17:  144:    case kDrAsAc:
+       17:  145:      return {49, 68};
+call    0 returned 17
+call    1 returned 17
+branch  2 taken 17 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 17
+call    5 never executed
+call    6 never executed
+      100:  146:    case kHcsAuto:
+        -:  147:    case kHcsCooperation:
+        -:  148:    case kNoTimer:
+      100:  149:      return {kAreaLeft, kAreaRight};
+call    0 returned 100
+call    1 returned 100
+branch  2 taken 100 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 100
+call    5 never executed
+call    6 never executed
+      294:  150:    default:
+      294:  151:      return {0};
+call    0 returned 294
+call    1 returned 294
+branch  2 taken 294 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 294
+call    5 never executed
+        -:  152:  }
+        -:  153:}
+        -:  154:
+function _ZN5honda3oem7modules12_GLOBAL__N_115swapsWithDriverEi called 3 returned 100% blocks executed 100%
+        3:  155:bool swapsWithDriver(int32_t propId) {
+        3:  156:  return propId == kModeAuto || propId == kHcsAuto || propId == kHcsCooperation ||
+branch  0 taken 2 (fallthrough)
+branch  1 taken 1
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0
+        6:  157:         propId == kInHcs || propId == kInNoTimer;
+branch  0 taken 3 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 2
+        -:  158:}
+        -:  159:
+        -:  160:struct Frame {
+        -:  161:  uint32_t frameId;
+        -:  162:  int32_t lossMs;  // HAPPI Common: 5 x cycle, at least 2000 ms
+        -:  163:  int32_t props[8];
+        -:  164:};
+        -:  165:constexpr Frame kFrames[] = {
+        -:  166:    {0x0DF97B51U, 2000,
+        -:  167:     {kLastInput, kFrFanAuto, kModeAuto, kRecFrsAuto, kActiveAc, kAsiaMode,
+        -:  168:      kAsiaModeFeature, 0}},
+        -:  169:    {0x0DF98351U, 2000, {kModeAuto, 0, 0, 0, 0, 0, 0, 0}},
+        -:  170:    {0x0DF99E51U, 2000, {kHswLastInput, kActiveHsw, kHswFeature, 0, 0, 0, 0, 0}},
+        -:  171:    {0x11F8B0A2U, 5000,
+        -:  172:     {kHcsLastInput, kHcsAuto, kActiveHcs, kHcsFeature, kNoTimer, kInHcsAvail, 0, 0}},
+        -:  173:    {0x11F8B151U, 2000, {kHcsCooperation, 0, 0, 0, 0, 0, 0, 0}},
+        -:  174:    {0x11F99D51U, 2000,
+        -:  175:     {kMaxCoolFeature, kInRapidHotAvail, kInRecommendAvail, kInRapidCoolAvail, 0, 0, 0,
+        -:  176:      0}},
+        -:  177:};
+        -:  178:
+function _ZN5honda3oem7modules12_GLOBAL__N_17frameOfEj called 3 returned 100% blocks executed 100%
+        3:  179:const Frame *frameOf(uint32_t frameId) {
+        9:  180:  for (const Frame &f : kFrames) {
+branch  0 taken 8
+branch  1 taken 1 (fallthrough)
+        8:  181:    if (f.frameId == frameId) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 6
+        2:  182:      return &f;
+        -:  183:    }
+        -:  184:  }
+        1:  185:  return nullptr;
+        -:  186:}
+        -:  187:
+        -:  188:// The raw scalarOutbound() put in the member the property's type names.
+function _ZN5honda3oem7modules12_GLOBAL__N_17wireRawERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPi called 3 returned 100% blocks executed 93%
+        3:  189:bool wireRaw(const VehiclePropValue &value, int32_t *raw) {
+        3:  190:  if (!value.value.int32Values.empty()) {
+call    0 returned 3
+branch  1 taken 1 (fallthrough)
+branch  2 taken 2
+        1:  191:    *raw = value.value.int32Values[0];
+call    0 returned 1
+        2:  192:  } else if (!value.value.byteValues.empty()) {
+call    0 returned 2
+branch  1 taken 1 (fallthrough)
+branch  2 taken 1
+        1:  193:    *raw = value.value.byteValues[0];
+call    0 returned 1
+        1:  194:  } else if (!value.value.int64Values.empty()) {
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+        1:  195:    *raw = static_cast<int32_t>(value.value.int64Values[0]);
+call    0 returned 1
+        -:  196:  } else {
+    #####:  197:    return false;
+        -:  198:  }
+        3:  199:  return true;
+        -:  200:}
+        -:  201:
+function _ZN5honda3oem7modules12_GLOBAL__N_113frameTimerKeyEj called 1 returned 100% blocks executed 100%
+        1:  202:int64_t frameTimerKey(uint32_t frameId) {
+        1:  203:  return (int64_t{1} << 40) | static_cast<int64_t>(frameId);
+        -:  204:}
+        -:  205:
+function _ZN5honda3oem7modules12_GLOBAL__N_110txTimerKeyEim called 2 returned 100% blocks executed 100%
+        2:  206:int64_t txTimerKey(int32_t propId, std::size_t index) {
+        2:  207:  return (int64_t{2} << 40) | (static_cast<int64_t>(index) << 32) |
+        2:  208:         static_cast<uint32_t>(propId);
+        -:  209:}
+        -:  210:
+        -:  211:std::mutex gLinkMutex;
+        -:  212:HondaHvacPlatformLink gLink;
+        -:  213:std::atomic<HondaHvacModule *> gModule{nullptr};
+        -:  214:
+function _ZN5honda3oem7modules12_GLOBAL__N_111currentLinkEv called 247 returned 100% blocks executed 78%
+      247:  215:HondaHvacPlatformLink currentLink() {
+      247:  216:  std::lock_guard<std::mutex> lock(gLinkMutex);
+call    0 returned 247
+branch  1 taken 247 (fallthrough)
+branch  2 taken 0 (throw)
+      494:  217:  return gLink;
+call    0 returned 247
+branch  1 taken 247 (fallthrough)
+branch  2 taken 0 (throw)
+      247:  218:}
+call    0 returned 247
+call    1 never executed
+        -:  219:
+        -:  220:} // namespace
+        -:  221:
+function _ZN5honda3oem7modules18attachHvacPlatformERKNS1_21HondaHvacPlatformLinkE called 28 returned 100% blocks executed 71%
+       28:  222:void attachHvacPlatform(const HondaHvacPlatformLink &link) {
+       28:  223:  std::lock_guard<std::mutex> lock(gLinkMutex);
+call    0 returned 28
+branch  1 taken 28 (fallthrough)
+branch  2 taken 0 (throw)
+       28:  224:  gLink = link;
+call    0 returned 28
+branch  1 taken 28 (fallthrough)
+branch  2 taken 0 (throw)
+       28:  225:}
+call    0 returned 28
+call    1 never executed
+        -:  226:
+function _ZN5honda3oem7modules15HondaHvacModule11linkCreatedEv called 16 returned 100% blocks executed 90%
+       16:  227:void HondaHvacModule::linkCreated() {
+        -:  228:  // Every (property, area) status exists before the RX and timer threads
+        -:  229:  // run, so setStatus() only ever assigns.
+      112:  230:  for (const Frame &f : kFrames) {
+branch  0 taken 96
+branch  1 taken 16 (fallthrough)
+      864:  231:    for (int32_t propId : f.props) {
+branch  0 taken 768
+branch  1 taken 96 (fallthrough)
+      768:  232:      if (binding(propId) == nullptr) {
+call    0 returned 768
+branch  1 taken 480 (fallthrough)
+branch  2 taken 288
+      480:  233:        continue;
+        -:  234:      }
+      688:  235:      for (int32_t areaId : areasOf(propId)) {
+call    0 returned 288
+branch  1 taken 288 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 288
+call    4 returned 288
+call    5 returned 400
+call    6 returned 400
+call    7 returned 688
+branch  8 taken 400
+branch  9 taken 288 (fallthrough)
+      400:  236:        if (areaId != 0) {
+branch  0 taken 224 (fallthrough)
+branch  1 taken 176
+      224:  237:          setStatus(propId, areaId, getStatus(propId, areaId));
+call    0 returned 224
+branch  1 taken 224 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 224
+branch  4 taken 224 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  238:        }
+      288:  239:      }
+call    0 returned 288
+call    1 never executed
+        -:  240:    }
+        -:  241:  }
+      240:  242:  for (const Gate &g : kGates) {
+branch  0 taken 224
+branch  1 taken 16 (fallthrough)
+      544:  243:    for (int32_t areaId : areasOf(g.propId)) {
+call    0 returned 224
+branch  1 taken 224 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 224
+call    4 returned 224
+call    5 returned 320
+call    6 returned 320
+call    7 returned 544
+branch  8 taken 320
+branch  9 taken 224 (fallthrough)
+      320:  244:      if (areaId != 0 && binding(g.propId) != nullptr) {
+branch  0 taken 208 (fallthrough)
+branch  1 taken 112
+call    2 returned 208
+branch  3 taken 208 (fallthrough)
+branch  4 taken 0 (throw)
+branch  5 taken 208 (fallthrough)
+branch  6 taken 0
+branch  7 taken 208 (fallthrough)
+branch  8 taken 112
+      208:  245:        setStatus(g.propId, areaId, getStatus(g.propId, areaId));
+call    0 returned 208
+branch  1 taken 208 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 208
+branch  4 taken 208 (fallthrough)
+branch  5 taken 0 (throw)
+        -:  246:      }
+      224:  247:    }
+call    0 returned 224
+call    1 never executed
+        -:  248:  }
+       16:  249:  gModule.store(this);
+call    0 returned 16
+       16:  250:}
+        -:  251:
+function _ZN5honda3oem7modules15HondaHvacModule13linkDestroyedEv called 29 returned 100% blocks executed 100%
+       29:  252:void HondaHvacModule::linkDestroyed() {
+       29:  253:  HondaHvacModule *self = this;
+       29:  254:  (void)gModule.compare_exchange_strong(self, nullptr);
+call    0 returned 29
+       29:  255:}
+        -:  256:
+function _ZN5honda3oem7modules17hvacFrameReceivedEj called 1 returned 100% blocks executed 100%
+        1:  257:void hvacFrameReceived(uint32_t frameId) {
+        1:  258:  HondaHvacModule *module = gModule.load();
+call    0 returned 1
+        1:  259:  if (module != nullptr) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+        1:  260:    module->onFrame(frameId);
+call    0 returned 1
+        -:  261:  }
+        1:  262:}
+        -:  263:
+function _ZN5honda3oem7modules15HondaHvacModule7onFrameEj called 2 returned 100% blocks executed 68%
+        2:  264:void HondaHvacModule::onFrame(uint32_t frameId) {
+        2:  265:  const Frame *f = frameOf(frameId);
+call    0 returned 2
+        2:  266:  if (f == nullptr) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        1:  267:    return;
+        -:  268:  }
+        1:  269:  uint32_t gen = 0U;
+        -:  270:  {
+        1:  271:    std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  272:    gen = ++mFrameGen[frameId];
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  273:  }
+call    0 returned 1
+call    1 never executed
+        1:  274:  scheduleKeyed(frameTimerKey(frameId), f->lossMs,
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 never executed
+function _ZZN5honda3oem7modules15HondaHvacModule7onFrameEjENKUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:  275:                [this, frameId, gen] { frameLost(frameId, gen); });
+call    0 returned 1
+        -:  276:}
+        -:  277:
+function _ZN5honda3oem7modules15HondaHvacModule9frameLostEjj called 1 returned 100% blocks executed 77%
+        1:  278:void HondaHvacModule::frameLost(uint32_t frameId, uint32_t gen) {
+        1:  279:  const Frame *f = frameOf(frameId);
+call    0 returned 1
+        -:  280:  {
+        1:  281:    std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+       1*:  282:    if (f == nullptr || mFrameGen[frameId] != gen) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+branch  5 taken 0 (fallthrough)
+branch  6 taken 1
+branch  7 taken 0 (fallthrough)
+branch  8 taken 1
+    #####:  283:      return;  // GCOVR_EXCL_LINE: re-arming replaces the callback; this is one popped just before
+        -:  284:    }
+        9:  285:    for (int32_t propId : f->props) {
+branch  0 taken 8
+branch  1 taken 1 (fallthrough)
+        8:  286:      mGateRaw.erase(propId);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  287:    }
+        1:  288:    if (frameId == 0x11F8B0A2U) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:  289:      mHcsInputs.clear();
+call    0 never executed
+        -:  290:    }
+        1:  291:  }
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+call    3 never executed
+        -:  292:  char line[96];
+        1:  293:  (void)std::snprintf(line, sizeof(line), "frame 0x%08X not received: communication interrupted",
+        -:  294:                      static_cast<unsigned>(frameId));
+        1:  295:  HONDA_HVAC_ERROR(logTag(), line);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+        9:  296:  for (int32_t propId : f->props) {
+branch  0 taken 8
+branch  1 taken 1 (fallthrough)
+        8:  297:    if (propId == 0 || binding(propId) == nullptr) {
+branch  0 taken 7 (fallthrough)
+branch  1 taken 1
+call    2 returned 7
+branch  3 taken 7 (fallthrough)
+branch  4 taken 0 (throw)
+branch  5 taken 0 (fallthrough)
+branch  6 taken 7
+branch  7 taken 1 (fallthrough)
+branch  8 taken 7
+        1:  298:      continue;
+        -:  299:    }
+       16:  300:    for (int32_t areaId : areasOf(propId)) {
+call    0 returned 7
+branch  1 taken 7 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 7
+call    4 returned 7
+call    5 returned 9
+call    6 returned 9
+call    7 returned 16
+branch  8 taken 9
+branch  9 taken 7 (fallthrough)
+       9*:  301:      if (frameId == 0x0DF98351U && propId == kModeAuto && areaId != 112) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 9
+branch  2 never executed
+branch  3 never executed
+branch  4 never executed
+branch  5 never executed
+    #####:  302:        continue;  // the front areas come with CENTER_0DF97B51
+        -:  303:      }
+        9:  304:      if (frameId == 0x0DF97B51U && propId == kModeAuto && areaId == 112) {
+branch  0 taken 9 (fallthrough)
+branch  1 taken 0
+branch  2 taken 3 (fallthrough)
+branch  3 taken 6
+branch  4 taken 1 (fallthrough)
+branch  5 taken 2
+        1:  305:        continue;
+        -:  306:      }
+        8:  307:      const HondaBinding &b = *binding(propId);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  308:      publishWithStatus(b, areaId, PropStatus::ERROR_COMM,
+        8:  309:                        b.onCommunicationError == ErrorAction::USE_INITIAL_VALUE);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  310:      notifyPropertyError(propId, areaId, StatusCode::NOT_AVAILABLE);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        7:  311:    }
+call    0 returned 7
+call    1 never executed
+        -:  312:  }
+        1:  313:  const HondaHvacPlatformLink link = currentLink();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  314:  if (link.forgetFrame) {
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+        1:  315:    link.forgetFrame(frameId);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  316:  }
+        1:  317:}
+call    0 returned 1
+call    1 never executed
+        -:  318:
+function _ZN5honda3oem7modules15HondaHvacModule17publishWithStatusERKNS1_12HondaBindingEiNS1_10PropStatusEb called 8 returned 100% blocks executed 70%
+        8:  319:void HondaHvacModule::publishWithStatus(const HondaBinding &b, int32_t areaId,
+        -:  320:                                        PropStatus status, bool initial) {
+        8:  321:  const int32_t propId = b.propId;
+        8:  322:  bool received = false;
+        -:  323:  {
+        8:  324:    std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  325:    received = mReceived.count(statusKey(propId, areaId)) != 0U;
+call    0 returned 8
+call    1 returned 8
+branch  2 taken 8 (fallthrough)
+branch  3 taken 0 (throw)
+        8:  326:  }
+call    0 returned 8
+call    1 never executed
+        8:  327:  VehiclePropValue value{};
+call    0 returned 8
+call    1 returned 8
+call    2 returned 8
+call    3 returned 8
+call    4 returned 8
+call    5 returned 8
+        8:  328:  value.prop = propId;
+        8:  329:  value.areaId = areaId;
+       8*:  330:  if (initial || !received || !readStoredInt32(propId, areaId, &value.value.int32Values)) {
+branch  0 taken 7 (fallthrough)
+branch  1 taken 1
+branch  2 taken 0 (fallthrough)
+branch  3 taken 7
+call    4 never executed
+branch  5 never executed
+branch  6 never executed
+branch  7 never executed
+branch  8 never executed
+branch  9 taken 8 (fallthrough)
+branch 10 taken 0
+        8:  331:    applyInitialValue(b, value);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  332:  }
+        8:  333:  setStatus(propId, areaId, status);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  334:  value.status = statusFor(status);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  335:  (void)writeAndNotify(value);
+call    0 returned 8
+branch  1 taken 8 (fallthrough)
+branch  2 taken 0 (throw)
+        8:  336:}
+call    0 returned 8
+call    1 never executed
+        -:  337:
+function _ZNK5honda3oem7modules15HondaHvacModule8gateOpenEi called 15 returned 100% blocks executed 88%
+       15:  338:bool HondaHvacModule::gateOpen(int32_t propId) const {
+       15:  339:  const Gate *g = gateOf(propId);
+call    0 returned 15
+       15:  340:  std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 returned 15
+branch  1 taken 15 (fallthrough)
+branch  2 taken 0 (throw)
+       29:  341:  for (int i = 0; g != nullptr && i < 2; ++i) {
+branch  0 taken 29 (fallthrough)
+branch  1 taken 0
+branch  2 taken 22
+branch  3 taken 7 (fallthrough)
+       22:  342:    const auto it = mGateRaw.find(g->gates[i]);
+call    0 returned 22
+branch  1 taken 22 (fallthrough)
+branch  2 taken 0 (throw)
+       22:  343:    if (g->gates[i] != 0 && it != mGateRaw.end() && it->second == 0) {
+branch  0 taken 21 (fallthrough)
+branch  1 taken 1
+call    2 returned 21
+call    3 returned 21
+branch  4 taken 8 (fallthrough)
+branch  5 taken 13
+call    6 returned 8
+branch  7 taken 8 (fallthrough)
+branch  8 taken 0
+branch  9 taken 8 (fallthrough)
+branch 10 taken 14
+        8:  344:      return false;
+        -:  345:    }
+        -:  346:  }
+        7:  347:  return true;
+       15:  348:}
+call    0 returned 15
+call    1 never executed
+        -:  349:
+function _ZN5honda3oem7modules15HondaHvacModule9applyGateEi called 14 returned 100% blocks executed 73%
+       14:  350:void HondaHvacModule::applyGate(int32_t propId) {
+       14:  351:  if (isWrite(propId) || binding(propId) == nullptr) {
+call    0 returned 14
+branch  1 taken 10 (fallthrough)
+branch  2 taken 4
+call    3 returned 10
+branch  4 taken 0 (fallthrough)
+branch  5 taken 10
+branch  6 taken 4 (fallthrough)
+branch  7 taken 10
+        4:  352:    return;  // a write is refused in checkWrite()
+        -:  353:  }
+       10:  354:  const bool open = gateOpen(propId);
+call    0 returned 10
+       27:  355:  for (int32_t areaId : areasOf(propId)) {
+call    0 returned 10
+branch  1 taken 10 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 10
+call    4 returned 10
+call    5 returned 17
+call    6 returned 17
+call    7 returned 27
+branch  8 taken 17
+branch  9 taken 10 (fallthrough)
+       17:  356:    const int64_t key = statusKey(propId, areaId);
+call    0 returned 17
+       17:  357:    bool received = false;
+       17:  358:    bool wasGated = false;
+        -:  359:    {
+       17:  360:      std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 returned 17
+branch  1 taken 17 (fallthrough)
+branch  2 taken 0 (throw)
+       17:  361:      received = mReceived.count(key) != 0U;
+call    0 returned 17
+branch  1 taken 17 (fallthrough)
+branch  2 taken 0 (throw)
+       17:  362:      wasGated = mGated.count(key) != 0U;
+call    0 returned 17
+branch  1 taken 17 (fallthrough)
+branch  2 taken 0 (throw)
+       17:  363:      if (open) {
+branch  0 taken 6 (fallthrough)
+branch  1 taken 11
+        6:  364:        mGated.erase(key);
+call    0 returned 6
+branch  1 taken 6 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  365:      } else {
+       11:  366:        mGated.insert(key);
+call    0 returned 11
+branch  1 taken 11 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  367:      }
+       17:  368:    }
+call    0 returned 17
+call    1 never executed
+       17:  369:    if (!open) {
+branch  0 taken 11 (fallthrough)
+branch  1 taken 6
+       11:  370:      if (received) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 11
+    #####:  371:        publishWithStatus(*binding(propId), areaId, PropStatus::UNAVAILABLE, false);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+        -:  372:      } else {
+       11:  373:        setStatus(propId, areaId, PropStatus::UNAVAILABLE);
+call    0 returned 11
+branch  1 taken 11 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  374:      }
+        6:  375:    } else if (wasGated) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 6
+    #####:  376:      if (received) {
+branch  0 never executed
+branch  1 never executed
+    #####:  377:        publishWithStatus(*binding(propId), areaId, PropStatus::AVAILABLE, false);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+call    3 never executed
+branch  4 never executed
+branch  5 never executed
+        -:  378:      } else {
+    #####:  379:        setStatus(propId, areaId, PropStatus::NOT_INITIALIZED);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  380:      }
+        -:  381:    }
+       10:  382:  }
+call    0 returned 10
+call    1 never executed
+        -:  383:}
+        -:  384:
+function _ZNK5honda3oem7modules15HondaHvacModule14swapDriverSideEPN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 3 returned 100% blocks executed 88%
+        3:  385:void HondaHvacModule::swapDriverSide(VehiclePropValue *value) const {
+        3:  386:  int32_t side = 0;
+        3:  387:  if (!swapsWithDriver(value->prop) || !steeringSide(&side) || side != 2) {
+call    0 returned 3
+branch  1 taken 1 (fallthrough)
+branch  2 taken 2
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0
+branch  8 taken 0 (fallthrough)
+branch  9 taken 1
+branch 10 taken 2 (fallthrough)
+branch 11 taken 1
+        2:  388:    return;
+        -:  389:  }
+        1:  390:  if (value->areaId == kAreaLeft) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+        1:  391:    value->areaId = kAreaRight;
+    #####:  392:  } else if (value->areaId == kAreaRight) {
+branch  0 never executed
+branch  1 never executed
+    #####:  393:    value->areaId = kAreaLeft;
+        -:  394:  }
+        -:  395:}
+        -:  396:
+function _ZN5honda3oem7modules15HondaHvacModule9takeInputERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 7 returned 100% blocks executed 55%
+        7:  397:bool HondaHvacModule::takeInput(const VehiclePropValue &value) {
+        7:  398:  if (value.prop < kInHcs || value.prop > kInRapidCoolAvail) {
+branch  0 taken 6 (fallthrough)
+branch  1 taken 1
+branch  2 taken 2 (fallthrough)
+branch  3 taken 4
+        3:  399:    return false;
+        -:  400:  }
+       4*:  401:  const int32_t raw = value.value.int32Values.empty() ? -1 : value.value.int32Values[0];
+call    0 returned 4
+branch  1 taken 0 (fallthrough)
+branch  2 taken 4
+call    3 returned 4
+        4:  402:  if (value.prop == kInHcs || value.prop == kInNoTimer) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 2
+branch  2 taken 2 (fallthrough)
+branch  3 taken 0
+        4:  403:    std::pair<int32_t, int32_t> inputs;
+        -:  404:    {
+        4:  405:      std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  406:      auto it = mHcsInputs.emplace(value.areaId, std::make_pair(-1, -1)).first;
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 4
+branch  4 taken 4 (fallthrough)
+branch  5 taken 0 (throw)
+        4:  407:      (value.prop == kInHcs ? it->second.first : it->second.second) = raw;
+branch  0 taken 2 (fallthrough)
+branch  1 taken 2
+call    2 returned 2
+call    3 returned 2
+        4:  408:      inputs = it->second;
+call    0 returned 4
+call    1 returned 4
+        4:  409:    }
+call    0 returned 4
+call    1 never executed
+        4:  410:    publishNoTimer(value.areaId, inputs.first, inputs.second);
+call    0 returned 4
+branch  1 taken 4 (fallthrough)
+branch  2 taken 0 (throw)
+        4:  411:    return true;
+        -:  412:  }
+        -:  413:  {
+    #####:  414:    std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  415:    mGateRaw[value.prop] = raw;
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+    #####:  416:  }
+call    0 never executed
+call    1 never executed
+    #####:  417:  for (const Gate &g : kGates) {
+branch  0 never executed
+branch  1 never executed
+    #####:  418:    if (g.gates[0] == value.prop || g.gates[1] == value.prop) {
+branch  0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  419:      applyGate(g.propId);
+call    0 never executed
+        -:  420:    }
+        -:  421:  }
+    #####:  422:  return true;
+        -:  423:}
+        -:  424:
+function _ZN5honda3oem7modules15HondaHvacModule14publishNoTimerEiii called 4 returned 100% blocks executed 80%
+        4:  425:void HondaHvacModule::publishNoTimer(int32_t areaId, int32_t withTimer, int32_t noTimer) {
+        -:  426:  // 4-7 (fan cooling) as received; 0-3 (heating) from the state without
+        -:  427:  // timer, 0 High / 1 Medium / 2 Low / 3 OFF -> 1 / 2 / 3 / 0.
+        4:  428:  int32_t state = -1;
+       4*:  429:  if (withTimer >= 4 && withTimer <= 7) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 4
+branch  2 never executed
+branch  3 never executed
+    #####:  430:    state = withTimer;
+        4:  431:  } else if (withTimer >= 0 && withTimer <= 3 && noTimer >= 0 && noTimer <= 3) {
+branch  0 taken 4 (fallthrough)
+branch  1 taken 0
+branch  2 taken 4 (fallthrough)
+branch  3 taken 0
+branch  4 taken 2 (fallthrough)
+branch  5 taken 2
+branch  6 taken 2 (fallthrough)
+branch  7 taken 0
+        2:  432:    state = (noTimer + 1) % 4;
+        -:  433:  } else {
+        2:  434:    return;  // not received yet, or out of range: the last value stands
+        -:  435:  }
+        2:  436:  VehiclePropValue value{};
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+call    3 returned 2
+call    4 returned 2
+call    5 returned 2
+        2:  437:  value.prop = kNoTimer;
+        2:  438:  value.areaId = areaId;
+        2:  439:  value.value.int32Values = {state};
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  440:  (void)handleInbound(value);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  441:  afterInbound(value);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  442:}
+call    0 returned 2
+call    1 never executed
+        -:  443:
+function _ZN5honda3oem7modules15HondaHvacModule12afterInboundERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 5 returned 100% blocks executed 90%
+        5:  444:void HondaHvacModule::afterInbound(const VehiclePropValue &value) {
+        -:  445:  {
+        5:  446:    std::lock_guard<std::mutex> lock(mInputMutex);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        5:  447:    mReceived.insert(statusKey(value.prop, value.areaId));
+call    0 returned 5
+call    1 returned 5
+branch  2 taken 5 (fallthrough)
+branch  3 taken 0 (throw)
+        5:  448:    if (isGateInput(value.prop) && !value.value.int32Values.empty()) {
+call    0 returned 5
+branch  1 taken 1 (fallthrough)
+branch  2 taken 4
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0
+branch  6 taken 1 (fallthrough)
+branch  7 taken 4
+        1:  449:      mGateRaw[value.prop] = value.value.int32Values[0];
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  450:    }
+        5:  451:  }
+call    0 returned 5
+call    1 never executed
+        5:  452:  if (isGateInput(value.prop)) {
+call    0 returned 5
+branch  1 taken 1 (fallthrough)
+branch  2 taken 4
+       15:  453:    for (const Gate &g : kGates) {
+branch  0 taken 14
+branch  1 taken 1 (fallthrough)
+       14:  454:      if (g.gates[0] == value.prop || g.gates[1] == value.prop) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 11
+branch  2 taken 0 (fallthrough)
+branch  3 taken 3
+       11:  455:        applyGate(g.propId);
+call    0 returned 11
+        -:  456:      }
+        -:  457:    }
+        -:  458:  }
+        5:  459:  if (gateOf(value.prop) != nullptr) {
+call    0 returned 5
+branch  1 taken 3 (fallthrough)
+branch  2 taken 2
+        3:  460:    applyGate(value.prop);
+call    0 returned 3
+        -:  461:  }
+        5:  462:}
+        -:  463:
+function _ZNK5honda3oem7modules15HondaHvacModule10checkWriteERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 6 returned 100% blocks executed 92%
+        6:  464:StatusCode HondaHvacModule::checkWrite(const VehiclePropValue &value) const {
+        6:  465:  if (!isWrite(value.prop)) {
+call    0 returned 6
+branch  1 taken 1 (fallthrough)
+branch  2 taken 5
+        1:  466:    return StatusCode::OK;
+        -:  467:  }
+        5:  468:  if (!gateOpen(value.prop)) {
+call    0 returned 5
+branch  1 taken 1 (fallthrough)
+branch  2 taken 4
+        1:  469:    return StatusCode::NOT_AVAILABLE;
+        -:  470:  }
+        -:  471:  // The sheets support TRUE only: OFF is not a request the unit takes.
+       8*:  472:  if (isCommand(value.prop) &&
+call    0 returned 4
+branch  1 taken 2 (fallthrough)
+branch  2 taken 2
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0
+branch  5 taken 0 (fallthrough)
+branch  6 taken 4
+        4:  473:      (value.value.int32Values.empty() || value.value.int32Values[0] == 0)) {
+call    0 returned 2
+call    1 returned 2
+branch  2 taken 0 (fallthrough)
+branch  3 taken 2
+    #####:  474:    return StatusCode::NOT_AVAILABLE;
+        -:  475:  }
+        4:  476:  if (value.prop == kWithRr && value.value.int32Values.size() != kWithRrElements) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 2
+call    2 returned 2
+branch  3 taken 2 (fallthrough)
+branch  4 taken 0
+branch  5 taken 2 (fallthrough)
+branch  6 taken 2
+        2:  477:    return StatusCode::INVALID_ARG;
+        -:  478:  }
+        2:  479:  return StatusCode::OK;
+        -:  480:}
+        -:  481:
+function _ZN5honda3oem7modules15HondaHvacModule9sendValueERKNS1_12HondaBindingERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 122 returned 100% blocks executed 77%
+      122:  482:StatusCode HondaHvacModule::sendValue(const HondaBinding &b, const VehiclePropValue &value) {
+      122:  483:  const HondaHvacPlatformLink link = currentLink();
+call    0 returned 122
+branch  1 taken 122 (fallthrough)
+branch  2 taken 0 (throw)
+      122:  484:  const std::size_t frames = (isWrite(b.propId) && link.txFrames) ? link.txFrames(b.propId) : 0U;
+call    0 returned 122
+branch  1 taken 2 (fallthrough)
+branch  2 taken 120
+call    3 returned 2
+branch  4 taken 2 (fallthrough)
+branch  5 taken 0
+call    6 returned 2
+branch  7 taken 2 (fallthrough)
+branch  8 taken 0 (throw)
+      122:  485:  if (frames == 0U || !link.transmit) {
+branch  0 taken 2 (fallthrough)
+branch  1 taken 120
+call    2 returned 2
+branch  3 taken 0 (fallthrough)
+branch  4 taken 2
+branch  5 taken 120 (fallthrough)
+branch  6 taken 2
+      120:  486:    return HondaModuleBase::sendValue(b, value);
+call    0 returned 120
+branch  1 taken 120 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  487:  }
+        2:  488:  logWrittenOutputs(b, value.areaId, value.value.int32Values);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  489:  const StatusCode sent = link.transmit(value, false, 0U);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        2:  490:  if (sent != StatusCode::OK) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        1:  491:    return sent;
+        -:  492:  }
+        2:  493:  for (std::size_t i = 1U; i < frames; ++i) {
+branch  0 taken 1
+branch  1 taken 1 (fallthrough)
+        1:  494:    scheduleKeyed(txTimerKey(b.propId, i), kFrameGapMs * static_cast<int32_t>(i),
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+function _ZZN5honda3oem7modules15HondaHvacModule9sendValueERKNS1_12HondaBindingERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE_clEv called 0 returned 0% blocks executed 0%
+    #####:  495:                  [link, value, i] { (void)link.transmit(value, false, i); });
+call    0 never executed
+        -:  496:  }
+        1:  497:  if (isCommand(b.propId)) {
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+        1:  498:    scheduleKeyed(txTimerKey(b.propId, 0U), kCommandMs,
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+call    3 returned 1
+branch  4 taken 1 (fallthrough)
+branch  5 taken 0 (throw)
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+branch 11 taken 1 (fallthrough)
+branch 12 taken 0 (throw)
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+function _ZZN5honda3oem7modules15HondaHvacModule9sendValueERKNS1_12HondaBindingERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEENKUlvE0_clEv called 0 returned 0% blocks executed 0%
+    #####:  499:                  [link, value] { (void)link.transmit(value, true, 0U); });
+call    0 never executed
+        -:  500:  }
+        1:  501:  return writeAndNotify(value);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+      122:  502:}
+call    0 returned 122
+call    1 never executed
+        -:  503:
+function _ZN5honda3oem7modules15HondaHvacModule8transmitERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 123 returned 100% blocks executed 74%
+      123:  504:StatusCode HondaHvacModule::transmit(const VehiclePropValue &rawValue) {
+      123:  505:  const HondaHvacPlatformLink link = currentLink();
+call    0 returned 123
+branch  1 taken 123 (fallthrough)
+branch  2 taken 0 (throw)
+      123:  506:  const uint32_t frame = link.frameOfSignal ? link.frameOfSignal(rawValue.prop) : 0U;
+call    0 returned 123
+branch  1 taken 3 (fallthrough)
+branch  2 taken 120
+call    3 returned 3
+branch  4 taken 3 (fallthrough)
+branch  5 taken 0 (throw)
+      123:  507:  int32_t raw = 0;
+      123:  508:  if (frame == 0U || !link.transmitSignals || !wireRaw(rawValue, &raw)) {
+branch  0 taken 3 (fallthrough)
+branch  1 taken 120
+call    2 returned 3
+branch  3 taken 3 (fallthrough)
+branch  4 taken 0
+call    5 returned 3
+branch  6 taken 0 (fallthrough)
+branch  7 taken 3
+branch  8 taken 120 (fallthrough)
+branch  9 taken 3
+      120:  509:    return HondaModuleBase::transmit(rawValue);
+call    0 returned 120
+branch  1 taken 120 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  510:  }
+        3:  511:  const StatusCode sent = link.transmitSignals(frame, {{rawValue.prop, raw}});
+call    0 returned 3
+call    1 returned 3
+call    2 returned 3
+branch  3 taken 3 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 3
+branch  6 taken 3 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 3
+call    9 returned 3
+call   10 never executed
+call   11 never executed
+        3:  512:  if (sent != StatusCode::OK) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 3
+    #####:  513:    return sent;
+        -:  514:  }
+        3:  515:  return writeAndNotify(rawValue);
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+      123:  516:}
+call    0 returned 123
+call    1 never executed
+        -:  517:
+function _ZN5honda3oem7modules15HondaHvacModule13transmitMultiERKNS1_15HondaModuleBase14HondaWritePlanE called 1 returned 100% blocks executed 74%
+        1:  518:StatusCode HondaHvacModule::transmitMulti(const HondaWritePlan &plan) {
+        1:  519:  const HondaHvacPlatformLink link = currentLink();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+       1*:  520:  if (!link.frameOfSignal || !link.transmitSignals) {
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+call    3 returned 1
+branch  4 taken 0 (fallthrough)
+branch  5 taken 1
+branch  6 taken 0 (fallthrough)
+branch  7 taken 1
+    #####:  521:    return HondaModuleBase::transmitMulti(plan);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  522:  }
+        1:  523:  std::vector<std::pair<int32_t, int32_t>> fields;
+call    0 returned 1
+        1:  524:  if (plan.clearFrame) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+        -:  525:    // The platform frame also carries signals of other writes, so the clear
+        -:  526:    // zeroes the fields kHondaWriteSignals puts on it rather than the frame.
+       65:  527:    for (std::size_t i = 0U; i < kHondaWriteSignalCount; ++i) {
+branch  0 taken 64
+branch  1 taken 1 (fallthrough)
+       64:  528:      if (kHondaWriteSignals[i].frameId == plan.frameId) {
+branch  0 taken 5 (fallthrough)
+branch  1 taken 59
+        5:  529:        fields.emplace_back(kHondaWriteSignals[i].signalId, 0);
+call    0 returned 5
+branch  1 taken 5 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  530:      }
+        -:  531:    }
+        -:  532:  }
+        3:  533:  for (const HondaWriteField &f : plan.fields) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 2
+call    3 returned 2
+call    4 returned 3
+branch  5 taken 2
+branch  6 taken 1 (fallthrough)
+        2:  534:    fields.emplace_back(f.signalId, f.raw);
+call    0 returned 2
+branch  1 taken 2 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  535:  }
+        1:  536:  if (fields.empty()) {
+call    0 returned 1
+branch  1 taken 0 (fallthrough)
+branch  2 taken 1
+    #####:  537:    return StatusCode::OK;
+        -:  538:  }
+        1:  539:  if (link.frameOfSignal(fields.front().first) != static_cast<uint32_t>(plan.frameId)) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+branch  4 taken 0 (fallthrough)
+branch  5 taken 1
+    #####:  540:    return HondaModuleBase::transmitMulti(plan);
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  541:  }
+        1:  542:  return link.transmitSignals(static_cast<uint32_t>(plan.frameId), fields);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  543:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+        -:  544:
+        -:  545:} // namespace modules
+        -:  546:} // namespace oem
+        -:  547:} // namespace honda

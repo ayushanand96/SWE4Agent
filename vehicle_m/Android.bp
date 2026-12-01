@@ -1,0 +1,35 @@
+aidl_interface {
+    name: "vendor.panasonic.hardware.automotive.vehicle_m",
+    vendor_available: true,
+    srcs: ["vendor/panasonic/hardware/automotive/vehicle_m/*.aidl"],
+    stability: "vintf",
+    //freeze_api: true, // freeze the APIs explicitly. Does not work in sg3p build tree because of the outdated build system.
+    //frozen: false, //build system fails if you put this in and no changes in interface are detected
+    imports: [
+        // A16: V2 -> V4
+        "android.hardware.automotive.vehicle-V4",
+        "android.hardware.automotive.vehicle.property-V4",
+    ],
+    backend: {
+        cpp: {
+            enabled: false,
+        },
+        java: {
+            sdk_version: "module_current",
+        },
+        ndk: {
+            enabled: true,
+        },
+    },
+    versions_with_info: [
+        {
+            version: "1",
+            imports: [
+                // A16: V2 -> V4
+                "android.hardware.automotive.vehicle-V4",
+                "android.hardware.automotive.vehicle.property-V4",
+            ],
+        },
+    ],
+
+}

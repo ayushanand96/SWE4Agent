@@ -1,0 +1,2500 @@
+        -:    0:Source:honda_modules/test_honda_window_module.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_window_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_window_module.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. / KPIT Technologies
+        -:    3: *
+        -:    4: * Unit tests for HondaWindowModule (ASPICE SWE.4).
+        -:    5: */
+        -:    6:#include <gtest/gtest.h>
+        -:    7:
+        -:    8:#include <algorithm>
+        -:    9:#include <chrono>
+        -:   10:#include <numeric>
+        -:   11:#include <thread>
+        -:   12:#include <vector>
+        -:   13:
+        -:   14:#include "../window/HondaWindowModule.h"
+        -:   15:
+        -:   16:namespace honda::oem::modules::test {
+        -:   17:
+        -:   18:class TestableHondaWindowModule : public HondaWindowModule {
+        -:   19:public:
+function _ZN5honda3oem7modules4test25TestableHondaWindowModuleC2Ev called 19 returned 100% blocks executed 100%
+       19:   20:    TestableHondaWindowModule() : HondaWindowModule(nullptr, nullptr) {}
+call    0 returned 19
+call    1 returned 19
+call    2 returned 19
+        -:   21:    using HondaModuleBase::getStatus;
+        -:   22:
+        -:   23:    struct Frame {
+        -:   24:        int32_t id;
+        -:   25:        std::vector<uint8_t> bytes;
+        -:   26:    };
+        -:   27:
+        -:   28:    std::vector<Frame> frames;
+        -:   29:    std::vector<VehiclePropValue> notifications;
+        -:   30:    int64_t clockMs = 1000;
+        -:   31:
+        -:   32:protected:
+function _ZN5honda3oem7modules4test25TestableHondaWindowModule18transmitFrameBytesEiRKSt6vectorIhSaIhEE called 16 returned 100% blocks executed 75%
+       16:   33:    StatusCode transmitFrameBytes(int32_t frameId,
+        -:   34:                                  const std::vector<uint8_t>& data) override {
+       16:   35:        frames.push_back({frameId, data});
+call    0 returned 16
+call    1 returned 16
+branch  2 taken 16 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 16
+call    5 never executed
+       16:   36:        return StatusCode::OK;
+        -:   37:    }
+        -:   38:
+function _ZN5honda3oem7modules4test25TestableHondaWindowModule14writeAndNotifyERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 349 returned 100% blocks executed 100%
+      349:   39:    StatusCode writeAndNotify(const VehiclePropValue& value) override {
+      349:   40:        notifications.push_back(value);
+call    0 returned 349
+      349:   41:        return StatusCode::OK;
+        -:   42:    }
+        -:   43:
+function _ZNK5honda3oem7modules4test25TestableHondaWindowModule5nowMsEv called 1114 returned 100% blocks executed 100%
+     1114:   44:    int64_t nowMs() const override { return clockMs; }
+        -:   45:};
+        -:   46:
+        -:   47:class HondaWindowModuleTest : public ::testing::Test {
+        -:   48:protected:
+        -:   49:    TestableHondaWindowModule module;
+        -:   50:
+function _ZN5honda3oem7modules4test21HondaWindowModuleTest5SetUpEv called 19 returned 100% blocks executed 100%
+       19:   51:    void SetUp() override { module.onCreate(); }
+call    0 returned 19
+        -:   52:
+function _ZN5honda3oem7modules4test21HondaWindowModuleTest9sendInputEii called 38 returned 100% blocks executed 65%
+       38:   53:    void sendInput(int32_t prop, int32_t raw) {
+       38:   54:        VehiclePropValue value{};
+call    0 returned 38
+call    1 returned 38
+call    2 returned 38
+call    3 returned 38
+call    4 returned 38
+call    5 returned 38
+       38:   55:        value.prop = prop;
+       38:   56:        value.value.int32Values = {raw};
+call    0 returned 38
+branch  1 taken 38 (fallthrough)
+branch  2 taken 0 (throw)
+       38:   57:        ASSERT_TRUE(module.setPropertyFromVehicle(value));
+call    0 returned 38
+call    1 returned 38
+branch  2 taken 38 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 38
+branch  5 taken 38 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 38
+branch  8 taken 38 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 38
+call   11 returned 38
+call   12 returned 38
+call   13 never executed
+call   14 never executed
+       38:   58:    }
+call    0 returned 38
+call    1 never executed
+        -:   59:
+function _ZN5honda3oem7modules4test21HondaWindowModuleTest21makeSunshadeAvailableEv called 5 returned 100% blocks executed 100%
+        5:   60:    void makeSunshadeAvailable() {
+        5:   61:        sendInput(0x2140F0B4, 1);  // Window-fail signal: no fault.
+call    0 returned 5
+        5:   62:        sendInput(0x2140F0B6, 1);  // Sunshade feature is installed.
+call    0 returned 5
+        5:   63:        sendInput(0x2140F0B0, 10); // Sunshade position/state.
+call    0 returned 5
+        5:   64:        module.clockMs += 100;
+        5:   65:    }
+        -:   66:};
+        -:   67:
+        -:   68:// UT_WINDOW_01: Reports its name and manages the window property boundaries.
+        3:   69:TEST_F(HondaWindowModuleTest, NameAndManagedPropertyBoundaries) {
+        1:   70:    EXPECT_EQ(module.getName(), "honda_window");
+        1:   71:    EXPECT_TRUE(module.isManagedProperty(0x2120B0A5));
+        1:   72:    EXPECT_TRUE(module.isManagedProperty(0x2140B0A9));
+        1:   73:    EXPECT_TRUE(module.isManagedProperty(0x2320B0A6));
+        1:   74:    EXPECT_FALSE(module.isManagedProperty(0x2120B0A6));
+        1:   75:    EXPECT_FALSE(module.isManagedProperty(0x7F001234));
+        1:   76:}
+------------------
+_ZN5honda3oem7modules4test59HondaWindowModuleTest_NameAndManagedPropertyBoundaries_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test59HondaWindowModuleTest_NameAndManagedPropertyBoundaries_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:   69:TEST_F(HondaWindowModuleTest, NameAndManagedPropertyBoundaries) {
+        1:   70:    EXPECT_EQ(module.getName(), "honda_window");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+call   18 never executed
+        1:   71:    EXPECT_TRUE(module.isManagedProperty(0x2120B0A5));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   72:    EXPECT_TRUE(module.isManagedProperty(0x2140B0A9));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   73:    EXPECT_TRUE(module.isManagedProperty(0x2320B0A6));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   74:    EXPECT_FALSE(module.isManagedProperty(0x2120B0A6));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:   75:    EXPECT_FALSE(module.isManagedProperty(0x7F001234));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   76:}
+------------------
+_ZNK5honda3oem7modules4testL65HondaWindowModuleTest_NameAndManagedPropertyBoundaries_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL65HondaWindowModuleTest_NameAndManagedPropertyBoundaries_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   69:TEST_F(HondaWindowModuleTest, NameAndManagedPropertyBoundaries) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL62HondaWindowModuleTest_NameAndManagedPropertyBoundaries_FactoryEv:
+function _ZN5honda3oem7modules4testL62HondaWindowModuleTest_NameAndManagedPropertyBoundaries_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   69:TEST_F(HondaWindowModuleTest, NameAndManagedPropertyBoundaries) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   77:
+        -:   78:// UT_WINDOW_02: Schedules its periodic NAVI frame without sending during creation.
+        3:   79:TEST_F(HondaWindowModuleTest, CreationWaitsForPeriodicFrameCycle) {
+        1:   80:    EXPECT_TRUE(module.frames.empty());
+        1:   81:}
+------------------
+_ZN5honda3oem7modules4test61HondaWindowModuleTest_CreationWaitsForPeriodicFrameCycle_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test61HondaWindowModuleTest_CreationWaitsForPeriodicFrameCycle_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:   79:TEST_F(HondaWindowModuleTest, CreationWaitsForPeriodicFrameCycle) {
+        1:   80:    EXPECT_TRUE(module.frames.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   81:}
+------------------
+_ZNK5honda3oem7modules4testL67HondaWindowModuleTest_CreationWaitsForPeriodicFrameCycle_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL67HondaWindowModuleTest_CreationWaitsForPeriodicFrameCycle_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   79:TEST_F(HondaWindowModuleTest, CreationWaitsForPeriodicFrameCycle) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL64HondaWindowModuleTest_CreationWaitsForPeriodicFrameCycle_FactoryEv:
+function _ZN5honda3oem7modules4testL64HondaWindowModuleTest_CreationWaitsForPeriodicFrameCycle_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   79:TEST_F(HondaWindowModuleTest, CreationWaitsForPeriodicFrameCycle) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   82:
+        -:   83:// UT_WINDOW_03: Accepts signals in the window input range and rejects the next ID.
+        3:   84:TEST_F(HondaWindowModuleTest, InputSignalRangeIsEnforced) {
+        1:   85:    VehiclePropValue value{};
+        1:   86:    value.prop = 0x2140F0B0;
+        1:   87:    value.value.int32Values = {10};
+        1:   88:    EXPECT_TRUE(module.setPropertyFromVehicle(value));
+        -:   89:
+        1:   90:    value.prop = 0x2140F0C4;
+        1:   91:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+        1:   92:}
+------------------
+_ZN5honda3oem7modules4test53HondaWindowModuleTest_InputSignalRangeIsEnforced_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test53HondaWindowModuleTest_InputSignalRangeIsEnforced_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:   84:TEST_F(HondaWindowModuleTest, InputSignalRangeIsEnforced) {
+        1:   85:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:   86:    value.prop = 0x2140F0B0;
+        1:   87:    value.value.int32Values = {10};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   88:    EXPECT_TRUE(module.setPropertyFromVehicle(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:   89:
+        1:   90:    value.prop = 0x2140F0C4;
+        1:   91:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   92:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL59HondaWindowModuleTest_InputSignalRangeIsEnforced_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL59HondaWindowModuleTest_InputSignalRangeIsEnforced_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   84:TEST_F(HondaWindowModuleTest, InputSignalRangeIsEnforced) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL56HondaWindowModuleTest_InputSignalRangeIsEnforced_FactoryEv:
+function _ZN5honda3oem7modules4testL56HondaWindowModuleTest_InputSignalRangeIsEnforced_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   84:TEST_F(HondaWindowModuleTest, InputSignalRangeIsEnforced) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:   93:
+        -:   94:// UT_WINDOW_04: Publishes sunshade movement from the open and close signals.
+        3:   95:TEST_F(HondaWindowModuleTest, SunshadeMoveStateMapsOpenAndCloseInputs) {
+        1:   96:    sendInput(0x2140F0B1, 1); // Open.
+        1:   97:    sendInput(0x2140F0B2, 0); // Close.
+        1:   98:    ASSERT_FALSE(module.notifications.empty());
+        1:   99:    EXPECT_EQ(module.notifications.back().prop, 0x2140B0A0);
+        1:  100:    EXPECT_EQ(module.notifications.back().value.int32Values,
+        -:  101:              (std::vector<int32_t>{1}));
+        -:  102:
+        1:  103:    sendInput(0x2140F0B1, 0);
+        1:  104:    sendInput(0x2140F0B2, 1);
+        1:  105:    EXPECT_EQ(module.notifications.back().value.int32Values,
+        -:  106:              (std::vector<int32_t>{-1}));
+        1:  107:}
+------------------
+_ZN5honda3oem7modules4test66HondaWindowModuleTest_SunshadeMoveStateMapsOpenAndCloseInputs_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test66HondaWindowModuleTest_SunshadeMoveStateMapsOpenAndCloseInputs_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   95:TEST_F(HondaWindowModuleTest, SunshadeMoveStateMapsOpenAndCloseInputs) {
+        1:   96:    sendInput(0x2140F0B1, 1); // Open.
+call    0 returned 1
+        1:   97:    sendInput(0x2140F0B2, 0); // Close.
+call    0 returned 1
+        1:   98:    ASSERT_FALSE(module.notifications.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+call   13 never executed
+        1:   99:    EXPECT_EQ(module.notifications.back().prop, 0x2140B0A0);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+call   13 never executed
+        1:  100:    EXPECT_EQ(module.notifications.back().value.int32Values,
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+call   24 never executed
+        -:  101:              (std::vector<int32_t>{1}));
+        -:  102:
+        1:  103:    sendInput(0x2140F0B1, 0);
+call    0 returned 1
+        1:  104:    sendInput(0x2140F0B2, 1);
+call    0 returned 1
+        1:  105:    EXPECT_EQ(module.notifications.back().value.int32Values,
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        -:  106:              (std::vector<int32_t>{-1}));
+        1:  107:}
+------------------
+_ZNK5honda3oem7modules4testL72HondaWindowModuleTest_SunshadeMoveStateMapsOpenAndCloseInputs_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL72HondaWindowModuleTest_SunshadeMoveStateMapsOpenAndCloseInputs_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   95:TEST_F(HondaWindowModuleTest, SunshadeMoveStateMapsOpenAndCloseInputs) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL69HondaWindowModuleTest_SunshadeMoveStateMapsOpenAndCloseInputs_FactoryEv:
+function _ZN5honda3oem7modules4testL69HondaWindowModuleTest_SunshadeMoveStateMapsOpenAndCloseInputs_FactoryEv called 1 returned 100% blocks executed 83%
+        1:   95:TEST_F(HondaWindowModuleTest, SunshadeMoveStateMapsOpenAndCloseInputs) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  108:
+        -:  109:// UT_WINDOW_05: Maps sunshade positions and excludes out-of-range raw states.
+        3:  110:TEST_F(HondaWindowModuleTest, SunshadePositionKeepsLastValidState) {
+        1:  111:    sendInput(0x2140F0B0, 8);
+        -:  112:    auto position = std::find_if(
+        1:  113:        module.notifications.rbegin(), module.notifications.rend(),
+       19:  114:        [](const VehiclePropValue& value) { return value.prop == 0x2140B0A1; });
+        1:  115:    ASSERT_NE(position, module.notifications.rend());
+        1:  116:    EXPECT_EQ(position->value.int32Values, (std::vector<int32_t>{8}));
+        -:  117:
+        1:  118:    sendInput(0x2140F0B0, 21);
+        1:  119:    position = std::find_if(
+        1:  120:        module.notifications.rbegin(), module.notifications.rend(),
+       19:  121:        [](const VehiclePropValue& value) { return value.prop == 0x2140B0A1; });
+        1:  122:    ASSERT_NE(position, module.notifications.rend());
+        1:  123:    EXPECT_EQ(position->value.int32Values, (std::vector<int32_t>{8}));
+        1:  124:    EXPECT_EQ(module.getStatus(0x2140B0A1, 0), PropStatus::UNAVAILABLE);
+        -:  125:
+        1:  126:    const std::size_t notificationCount = module.notifications.size();
+        1:  127:    sendInput(0x2140F0B0, 21);
+        1:  128:    EXPECT_EQ(module.notifications.size(), notificationCount);
+        1:  129:}
+------------------
+_ZN5honda3oem7modules4test62HondaWindowModuleTest_SunshadePositionKeepsLastValidState_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaWindowModuleTest_SunshadePositionKeepsLastValidState_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:  110:TEST_F(HondaWindowModuleTest, SunshadePositionKeepsLastValidState) {
+        1:  111:    sendInput(0x2140F0B0, 8);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  112:    auto position = std::find_if(
+        1:  113:        module.notifications.rbegin(), module.notifications.rend(),
+call    0 returned 1
+call    1 returned 1
+        1:  114:        [](const VehiclePropValue& value) { return value.prop == 0x2140B0A1; });
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  115:    ASSERT_NE(position, module.notifications.rend());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 never executed
+call   15 never executed
+        1:  116:    EXPECT_EQ(position->value.int32Values, (std::vector<int32_t>{8}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 never executed
+call   23 never executed
+call   24 never executed
+call   25 never executed
+        -:  117:
+        1:  118:    sendInput(0x2140F0B0, 21);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  119:    position = std::find_if(
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  120:        module.notifications.rbegin(), module.notifications.rend(),
+call    0 returned 1
+call    1 returned 1
+        -:  121:        [](const VehiclePropValue& value) { return value.prop == 0x2140B0A1; });
+        1:  122:    ASSERT_NE(position, module.notifications.rend());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 never executed
+call   15 never executed
+        1:  123:    EXPECT_EQ(position->value.int32Values, (std::vector<int32_t>{8}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+branch 12 taken 1 (fallthrough)
+branch 13 taken 0 (throw)
+call   14 returned 1
+branch 15 taken 1 (fallthrough)
+branch 16 taken 0 (throw)
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 returned 1
+call   21 returned 1
+call   22 never executed
+call   23 never executed
+call   24 never executed
+call   25 never executed
+        1:  124:    EXPECT_EQ(module.getStatus(0x2140B0A1, 0), PropStatus::UNAVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  125:
+        1:  126:    const std::size_t notificationCount = module.notifications.size();
+call    0 returned 1
+        1:  127:    sendInput(0x2140F0B0, 21);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  128:    EXPECT_EQ(module.notifications.size(), notificationCount);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  129:}
+------------------
+_ZNK5honda3oem7modules4testL68HondaWindowModuleTest_SunshadePositionKeepsLastValidState_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaWindowModuleTest_SunshadePositionKeepsLastValidState_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  110:TEST_F(HondaWindowModuleTest, SunshadePositionKeepsLastValidState) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaWindowModuleTest_SunshadePositionKeepsLastValidState_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaWindowModuleTest_SunshadePositionKeepsLastValidState_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  110:TEST_F(HondaWindowModuleTest, SunshadePositionKeepsLastValidState) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  130:
+        -:  131:// UT_WINDOW_06: Decodes an anti-pinch window state into its area value.
+        3:  132:TEST_F(HondaWindowModuleTest, WindowAntiPinchUsesDriverWindowState) {
+        1:  133:    sendInput(0x2140F0B8, 11); // Driver window state.
+        1:  134:    const auto found = std::find_if(
+        -:  135:        module.notifications.begin(), module.notifications.end(),
+       10:  136:        [](const VehiclePropValue& value) {
+       10:  137:            return value.prop == 0x2320B0A4 && value.areaId == 0x0010;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 9
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+        -:  138:        });
+        1:  139:    ASSERT_NE(found, module.notifications.end());
+        1:  140:    EXPECT_EQ(found->value.int32Values, (std::vector<int32_t>{1}));
+        1:  141:}
+------------------
+_ZN5honda3oem7modules4test63HondaWindowModuleTest_WindowAntiPinchUsesDriverWindowState_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test63HondaWindowModuleTest_WindowAntiPinchUsesDriverWindowState_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  132:TEST_F(HondaWindowModuleTest, WindowAntiPinchUsesDriverWindowState) {
+        1:  133:    sendInput(0x2140F0B8, 11); // Driver window state.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  134:    const auto found = std::find_if(
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+        -:  135:        module.notifications.begin(), module.notifications.end(),
+        -:  136:        [](const VehiclePropValue& value) {
+        -:  137:            return value.prop == 0x2320B0A4 && value.areaId == 0x0010;
+        -:  138:        });
+        1:  139:    ASSERT_NE(found, module.notifications.end());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  140:    EXPECT_EQ(found->value.int32Values, (std::vector<int32_t>{1}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  141:}
+------------------
+_ZNK5honda3oem7modules4testL69HondaWindowModuleTest_WindowAntiPinchUsesDriverWindowState_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL69HondaWindowModuleTest_WindowAntiPinchUsesDriverWindowState_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  132:TEST_F(HondaWindowModuleTest, WindowAntiPinchUsesDriverWindowState) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL66HondaWindowModuleTest_WindowAntiPinchUsesDriverWindowState_FactoryEv:
+function _ZN5honda3oem7modules4testL66HondaWindowModuleTest_WindowAntiPinchUsesDriverWindowState_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  132:TEST_F(HondaWindowModuleTest, WindowAntiPinchUsesDriverWindowState) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  142:
+        -:  143:// UT_WINDOW_07: A sunshade close request is blocked by the position limit.
+        3:  144:TEST_F(HondaWindowModuleTest, SunshadeCloseBlockedAtPositionLimit) {
+        1:  145:    makeSunshadeAvailable();
+        1:  146:    sendInput(0x2140F0B3, 1);
+        -:  147:
+        1:  148:    VehiclePropValue close{};
+        1:  149:    close.prop = 0x2140B0A0;
+        1:  150:    close.value.int32Values = {-1};
+        1:  151:    const std::size_t before = module.frames.size();
+        1:  152:    EXPECT_EQ(module.set(close), StatusCode::NOT_AVAILABLE);
+        1:  153:    EXPECT_EQ(module.frames.size(), before);
+        1:  154:}
+------------------
+_ZN5honda3oem7modules4test62HondaWindowModuleTest_SunshadeCloseBlockedAtPositionLimit_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaWindowModuleTest_SunshadeCloseBlockedAtPositionLimit_Test8TestBodyEv called 1 returned 100% blocks executed 64%
+        1:  144:TEST_F(HondaWindowModuleTest, SunshadeCloseBlockedAtPositionLimit) {
+        1:  145:    makeSunshadeAvailable();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  146:    sendInput(0x2140F0B3, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  147:
+        1:  148:    VehiclePropValue close{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  149:    close.prop = 0x2140B0A0;
+        1:  150:    close.value.int32Values = {-1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  151:    const std::size_t before = module.frames.size();
+call    0 returned 1
+        1:  152:    EXPECT_EQ(module.set(close), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  153:    EXPECT_EQ(module.frames.size(), before);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  154:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL68HondaWindowModuleTest_SunshadeCloseBlockedAtPositionLimit_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaWindowModuleTest_SunshadeCloseBlockedAtPositionLimit_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  144:TEST_F(HondaWindowModuleTest, SunshadeCloseBlockedAtPositionLimit) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaWindowModuleTest_SunshadeCloseBlockedAtPositionLimit_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaWindowModuleTest_SunshadeCloseBlockedAtPositionLimit_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  144:TEST_F(HondaWindowModuleTest, SunshadeCloseBlockedAtPositionLimit) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  155:
+        -:  156:// UT_WINDOW_08: An allowed sunshade command encodes the action and checksum.
+        3:  157:TEST_F(HondaWindowModuleTest, SunshadeOpenEncodesRequestAndChecksum) {
+        1:  158:    makeSunshadeAvailable();
+        1:  159:    VehiclePropValue open{};
+        1:  160:    open.prop = 0x2140B0A0;
+        1:  161:    open.value.int32Values = {1};
+        -:  162:
+        1:  163:    ASSERT_EQ(module.set(open), StatusCode::OK);
+        1:  164:    ASSERT_EQ(module.frames.size(), 1u);
+        1:  165:    const auto& frame = module.frames.back();
+        1:  166:    EXPECT_EQ(frame.id, 0x0DF99A55);
+        1:  167:    EXPECT_EQ(frame.bytes[1], 82u); // 20 timeout and open action 2.
+        1:  168:    EXPECT_EQ(frame.bytes[5], 1u);
+        1:  169:    EXPECT_EQ(std::accumulate(frame.bytes.begin(), frame.bytes.end(), 0u) & 0xFFu,
+        -:  170:              0u);
+        -:  171:
+        1:  172:    sendInput(0x2140F0B1, 1); // Movement returns ownership to vehicle feedback.
+        1:  173:    std::this_thread::sleep_for(std::chrono::milliseconds(520));
+        1:  174:}
+------------------
+_ZN5honda3oem7modules4test64HondaWindowModuleTest_SunshadeOpenEncodesRequestAndChecksum_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaWindowModuleTest_SunshadeOpenEncodesRequestAndChecksum_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:  157:TEST_F(HondaWindowModuleTest, SunshadeOpenEncodesRequestAndChecksum) {
+        1:  158:    makeSunshadeAvailable();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  159:    VehiclePropValue open{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  160:    open.prop = 0x2140B0A0;
+        1:  161:    open.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  162:
+        1:  163:    ASSERT_EQ(module.set(open), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  164:    ASSERT_EQ(module.frames.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  165:    const auto& frame = module.frames.back();
+call    0 returned 1
+        1:  166:    EXPECT_EQ(frame.id, 0x0DF99A55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  167:    EXPECT_EQ(frame.bytes[1], 82u); // 20 timeout and open action 2.
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  168:    EXPECT_EQ(frame.bytes[5], 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  169:    EXPECT_EQ(std::accumulate(frame.bytes.begin(), frame.bytes.end(), 0u) & 0xFFu,
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        -:  170:              0u);
+        -:  171:
+        1:  172:    sendInput(0x2140F0B1, 1); // Movement returns ownership to vehicle feedback.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  173:    std::this_thread::sleep_for(std::chrono::milliseconds(520));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        1:  174:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL70HondaWindowModuleTest_SunshadeOpenEncodesRequestAndChecksum_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaWindowModuleTest_SunshadeOpenEncodesRequestAndChecksum_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  157:TEST_F(HondaWindowModuleTest, SunshadeOpenEncodesRequestAndChecksum) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaWindowModuleTest_SunshadeOpenEncodesRequestAndChecksum_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaWindowModuleTest_SunshadeOpenEncodesRequestAndChecksum_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  157:TEST_F(HondaWindowModuleTest, SunshadeOpenEncodesRequestAndChecksum) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  175:
+        -:  176:// UT_WINDOW_09: Rejects movement values outside the supported command range.
+        3:  177:TEST_F(HondaWindowModuleTest, MovementRejectsOutOfRangeValue) {
+        1:  178:    VehiclePropValue move{};
+        1:  179:    move.prop = 0x2140B0A0;
+        1:  180:    move.value.int32Values = {2};
+        1:  181:    EXPECT_EQ(module.set(move), StatusCode::INVALID_ARG);
+        1:  182:    EXPECT_TRUE(module.frames.empty());
+        1:  183:}
+------------------
+_ZN5honda3oem7modules4test57HondaWindowModuleTest_MovementRejectsOutOfRangeValue_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test57HondaWindowModuleTest_MovementRejectsOutOfRangeValue_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:  177:TEST_F(HondaWindowModuleTest, MovementRejectsOutOfRangeValue) {
+        1:  178:    VehiclePropValue move{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  179:    move.prop = 0x2140B0A0;
+        1:  180:    move.value.int32Values = {2};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  181:    EXPECT_EQ(module.set(move), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  182:    EXPECT_TRUE(module.frames.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  183:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL63HondaWindowModuleTest_MovementRejectsOutOfRangeValue_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL63HondaWindowModuleTest_MovementRejectsOutOfRangeValue_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  177:TEST_F(HondaWindowModuleTest, MovementRejectsOutOfRangeValue) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL60HondaWindowModuleTest_MovementRejectsOutOfRangeValue_FactoryEv:
+function _ZN5honda3oem7modules4testL60HondaWindowModuleTest_MovementRejectsOutOfRangeValue_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  177:TEST_F(HondaWindowModuleTest, MovementRejectsOutOfRangeValue) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  184:
+        -:  185:// UT_WINDOW_10: IG1 changes update the published state without changing ownership.
+        3:  186:TEST_F(HondaWindowModuleTest, Ig1TransitionRetainsPropertyOwnership) {
+        1:  187:    module.onIg1Changed(false);
+        1:  188:    module.onIg1Changed(true);
+        1:  189:    EXPECT_TRUE(module.isManagedProperty(0x2140B0A9));
+        1:  190:}
+------------------
+_ZN5honda3oem7modules4test64HondaWindowModuleTest_Ig1TransitionRetainsPropertyOwnership_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaWindowModuleTest_Ig1TransitionRetainsPropertyOwnership_Test8TestBodyEv called 1 returned 100% blocks executed 69%
+        1:  186:TEST_F(HondaWindowModuleTest, Ig1TransitionRetainsPropertyOwnership) {
+        1:  187:    module.onIg1Changed(false);
+call    0 returned 1
+        1:  188:    module.onIg1Changed(true);
+call    0 returned 1
+        1:  189:    EXPECT_TRUE(module.isManagedProperty(0x2140B0A9));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  190:}
+------------------
+_ZNK5honda3oem7modules4testL70HondaWindowModuleTest_Ig1TransitionRetainsPropertyOwnership_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaWindowModuleTest_Ig1TransitionRetainsPropertyOwnership_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  186:TEST_F(HondaWindowModuleTest, Ig1TransitionRetainsPropertyOwnership) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaWindowModuleTest_Ig1TransitionRetainsPropertyOwnership_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaWindowModuleTest_Ig1TransitionRetainsPropertyOwnership_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  186:TEST_F(HondaWindowModuleTest, Ig1TransitionRetainsPropertyOwnership) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  191:
+        -:  192:// UT_WINDOW_11: Maps sunroof slide positions to the tilt-position property.
+        3:  193:TEST_F(HondaWindowModuleTest, SunroofSlideStateMapsToTiltPosition) {
+        1:  194:    sendInput(0x2140F0BC, 13);  // Slide position reports vent-open.
+        1:  195:    const auto position = std::find_if(
+        -:  196:        module.notifications.begin(), module.notifications.end(),
+        4:  197:        [](const VehiclePropValue& value) { return value.prop == 0x2140B0A3; });
+        1:  198:    ASSERT_NE(position, module.notifications.end());
+        1:  199:    EXPECT_EQ(position->value.int32Values, (std::vector<int32_t>{1}));
+        1:  200:}
+------------------
+_ZN5honda3oem7modules4test62HondaWindowModuleTest_SunroofSlideStateMapsToTiltPosition_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaWindowModuleTest_SunroofSlideStateMapsToTiltPosition_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  193:TEST_F(HondaWindowModuleTest, SunroofSlideStateMapsToTiltPosition) {
+        1:  194:    sendInput(0x2140F0BC, 13);  // Slide position reports vent-open.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  195:    const auto position = std::find_if(
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+        -:  196:        module.notifications.begin(), module.notifications.end(),
+        -:  197:        [](const VehiclePropValue& value) { return value.prop == 0x2140B0A3; });
+        1:  198:    ASSERT_NE(position, module.notifications.end());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  199:    EXPECT_EQ(position->value.int32Values, (std::vector<int32_t>{1}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  200:}
+------------------
+_ZNK5honda3oem7modules4testL68HondaWindowModuleTest_SunroofSlideStateMapsToTiltPosition_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaWindowModuleTest_SunroofSlideStateMapsToTiltPosition_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  193:TEST_F(HondaWindowModuleTest, SunroofSlideStateMapsToTiltPosition) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaWindowModuleTest_SunroofSlideStateMapsToTiltPosition_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaWindowModuleTest_SunroofSlideStateMapsToTiltPosition_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  193:TEST_F(HondaWindowModuleTest, SunroofSlideStateMapsToTiltPosition) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  201:
+        -:  202:// UT_WINDOW_12: Voice-action input is published as the matching property value.
+        3:  203:TEST_F(HondaWindowModuleTest, VoiceActionInputIsPublished) {
+        1:  204:    sendInput(0x2140F0B7, 1);
+        1:  205:    const auto voice = std::find_if(
+        -:  206:        module.notifications.begin(), module.notifications.end(),
+        8:  207:        [](const VehiclePropValue& value) { return value.prop == 0x2120B0A8; });
+        1:  208:    ASSERT_NE(voice, module.notifications.end());
+        1:  209:    EXPECT_EQ(voice->value.int32Values, (std::vector<int32_t>{1}));
+        1:  210:}
+------------------
+_ZN5honda3oem7modules4test54HondaWindowModuleTest_VoiceActionInputIsPublished_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test54HondaWindowModuleTest_VoiceActionInputIsPublished_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  203:TEST_F(HondaWindowModuleTest, VoiceActionInputIsPublished) {
+        1:  204:    sendInput(0x2140F0B7, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  205:    const auto voice = std::find_if(
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+        -:  206:        module.notifications.begin(), module.notifications.end(),
+        -:  207:        [](const VehiclePropValue& value) { return value.prop == 0x2120B0A8; });
+        1:  208:    ASSERT_NE(voice, module.notifications.end());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  209:    EXPECT_EQ(voice->value.int32Values, (std::vector<int32_t>{1}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  210:}
+------------------
+_ZNK5honda3oem7modules4testL60HondaWindowModuleTest_VoiceActionInputIsPublished_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL60HondaWindowModuleTest_VoiceActionInputIsPublished_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  203:TEST_F(HondaWindowModuleTest, VoiceActionInputIsPublished) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL57HondaWindowModuleTest_VoiceActionInputIsPublished_FactoryEv:
+function _ZN5honda3oem7modules4testL57HondaWindowModuleTest_VoiceActionInputIsPublished_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  203:TEST_F(HondaWindowModuleTest, VoiceActionInputIsPublished) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  211:
+        -:  212:// UT_WINDOW_13: Tilt movement encodes the sunroof action in the NAVI frame.
+        3:  213:TEST_F(HondaWindowModuleTest, SunroofTiltMoveEncodesAction) {
+        1:  214:    sendInput(0x2140F0B4, 1);  // No window fault.
+        1:  215:    sendInput(0x2140F0BC, 5);  // Valid slide position.
+        1:  216:    sendInput(0x2140F0C0, 1);  // Sunroof feature is installed.
+        1:  217:    sendInput(0x2140F0B7, 1);  // Voice control is available.
+        1:  218:    module.clockMs += 100;
+        -:  219:
+        1:  220:    VehiclePropValue tilt{};
+        1:  221:    tilt.prop = 0x2140B0A2;
+        1:  222:    tilt.value.int32Values = {1};
+        1:  223:    ASSERT_EQ(module.set(tilt), StatusCode::OK);
+        1:  224:    ASSERT_EQ(module.frames.size(), 1u);
+        1:  225:    EXPECT_EQ(module.frames.back().id, 0x0DF99A55);
+        1:  226:    EXPECT_EQ(module.frames.back().bytes[0] & 0x07, 4u);
+        1:  227:    EXPECT_EQ(module.frames.back().bytes[5], 1u);
+        1:  228:}
+------------------
+_ZN5honda3oem7modules4test55HondaWindowModuleTest_SunroofTiltMoveEncodesAction_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test55HondaWindowModuleTest_SunroofTiltMoveEncodesAction_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:  213:TEST_F(HondaWindowModuleTest, SunroofTiltMoveEncodesAction) {
+        1:  214:    sendInput(0x2140F0B4, 1);  // No window fault.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  215:    sendInput(0x2140F0BC, 5);  // Valid slide position.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  216:    sendInput(0x2140F0C0, 1);  // Sunroof feature is installed.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  217:    sendInput(0x2140F0B7, 1);  // Voice control is available.
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  218:    module.clockMs += 100;
+        -:  219:
+        1:  220:    VehiclePropValue tilt{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  221:    tilt.prop = 0x2140B0A2;
+        1:  222:    tilt.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  223:    ASSERT_EQ(module.set(tilt), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  224:    ASSERT_EQ(module.frames.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  225:    EXPECT_EQ(module.frames.back().id, 0x0DF99A55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  226:    EXPECT_EQ(module.frames.back().bytes[0] & 0x07, 4u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  227:    EXPECT_EQ(module.frames.back().bytes[5], 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  228:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL61HondaWindowModuleTest_SunroofTiltMoveEncodesAction_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL61HondaWindowModuleTest_SunroofTiltMoveEncodesAction_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  213:TEST_F(HondaWindowModuleTest, SunroofTiltMoveEncodesAction) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL58HondaWindowModuleTest_SunroofTiltMoveEncodesAction_FactoryEv:
+function _ZN5honda3oem7modules4testL58HondaWindowModuleTest_SunroofTiltMoveEncodesAction_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  213:TEST_F(HondaWindowModuleTest, SunroofTiltMoveEncodesAction) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  229:
+        -:  230:// UT_WINDOW_14: Rejects foreign property reads, writes, and vehicle updates.
+        3:  231:TEST_F(HondaWindowModuleTest, PublicApisRejectForeignProperty) {
+        1:  232:    VehiclePropValue value{};
+        1:  233:    value.prop = 0x7F001234;
+        1:  234:    value.value.int32Values = {1};
+        1:  235:    StatusCode status = StatusCode::OK;
+        -:  236:
+        1:  237:    EXPECT_EQ(module.get(value, &status), nullptr);
+        1:  238:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+        1:  239:    EXPECT_EQ(module.set(value), StatusCode::INVALID_ARG);
+        1:  240:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+        1:  241:}
+------------------
+_ZN5honda3oem7modules4test58HondaWindowModuleTest_PublicApisRejectForeignProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test58HondaWindowModuleTest_PublicApisRejectForeignProperty_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  231:TEST_F(HondaWindowModuleTest, PublicApisRejectForeignProperty) {
+        1:  232:    VehiclePropValue value{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  233:    value.prop = 0x7F001234;
+        1:  234:    value.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  235:    StatusCode status = StatusCode::OK;
+        -:  236:
+        1:  237:    EXPECT_EQ(module.get(value, &status), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  238:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  239:    EXPECT_EQ(module.set(value), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  240:    EXPECT_FALSE(module.setPropertyFromVehicle(value));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  241:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL64HondaWindowModuleTest_PublicApisRejectForeignProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL64HondaWindowModuleTest_PublicApisRejectForeignProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  231:TEST_F(HondaWindowModuleTest, PublicApisRejectForeignProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL61HondaWindowModuleTest_PublicApisRejectForeignProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL61HondaWindowModuleTest_PublicApisRejectForeignProperty_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  231:TEST_F(HondaWindowModuleTest, PublicApisRejectForeignProperty) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  242:
+        -:  243:// UT_WINDOW_15: Sunshade position writes encode stop, upward, and downward actions.
+        3:  244:TEST_F(HondaWindowModuleTest, SunshadePositionWritesEncodeDirection) {
+        1:  245:    makeSunshadeAvailable();
+        1:  246:    VehiclePropValue position{};
+        1:  247:    position.prop = 0x2140B0A1;
+        4:  248:    for (int32_t target : {10, 15, 5}) {
+        3:  249:        position.value.int32Values = {target};
+        3:  250:        ASSERT_EQ(module.set(position), StatusCode::OK);
+        -:  251:    }
+        1:  252:    ASSERT_EQ(module.frames.size(), 3u);
+        1:  253:    EXPECT_EQ(module.frames[0].bytes[1] & 0x03, 0u);
+        1:  254:    EXPECT_EQ(module.frames[1].bytes[1] & 0x03, 2u);
+        1:  255:    EXPECT_EQ(module.frames[2].bytes[1] & 0x03, 1u);
+        1:  256:}
+------------------
+_ZN5honda3oem7modules4test64HondaWindowModuleTest_SunshadePositionWritesEncodeDirection_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaWindowModuleTest_SunshadePositionWritesEncodeDirection_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:  244:TEST_F(HondaWindowModuleTest, SunshadePositionWritesEncodeDirection) {
+        1:  245:    makeSunshadeAvailable();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  246:    VehiclePropValue position{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  247:    position.prop = 0x2140B0A1;
+        4:  248:    for (int32_t target : {10, 15, 5}) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 3
+branch  3 taken 1 (fallthrough)
+        3:  249:        position.value.int32Values = {target};
+call    0 returned 3
+branch  1 taken 3 (fallthrough)
+branch  2 taken 0 (throw)
+        3:  250:        ASSERT_EQ(module.set(position), StatusCode::OK);
+call    0 returned 3
+call    1 returned 3
+branch  2 taken 3 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 3
+branch  5 taken 3 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 3
+branch  8 taken 3 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 3
+call   11 returned 3
+call   12 returned 3
+call   13 never executed
+call   14 never executed
+        -:  251:    }
+        1:  252:    ASSERT_EQ(module.frames.size(), 3u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  253:    EXPECT_EQ(module.frames[0].bytes[1] & 0x03, 0u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  254:    EXPECT_EQ(module.frames[1].bytes[1] & 0x03, 2u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  255:    EXPECT_EQ(module.frames[2].bytes[1] & 0x03, 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  256:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL70HondaWindowModuleTest_SunshadePositionWritesEncodeDirection_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaWindowModuleTest_SunshadePositionWritesEncodeDirection_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  244:TEST_F(HondaWindowModuleTest, SunshadePositionWritesEncodeDirection) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaWindowModuleTest_SunshadePositionWritesEncodeDirection_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaWindowModuleTest_SunshadePositionWritesEncodeDirection_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  244:TEST_F(HondaWindowModuleTest, SunshadePositionWritesEncodeDirection) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  257:
+        -:  258:// UT_WINDOW_16: Sunroof tilt position writes encode the open and close actions.
+        3:  259:TEST_F(HondaWindowModuleTest, SunroofTiltPositionWritesEncodeDirection) {
+        1:  260:    sendInput(0x2140F0B4, 1);
+        1:  261:    sendInput(0x2140F0BC, 5);
+        1:  262:    sendInput(0x2140F0C0, 1);
+        1:  263:    sendInput(0x2140F0B7, 1);
+        1:  264:    module.clockMs += 100;
+        -:  265:
+        1:  266:    VehiclePropValue position{};
+        1:  267:    position.prop = 0x2140B0A3;
+        1:  268:    position.value.int32Values = {0};
+        1:  269:    ASSERT_EQ(module.set(position), StatusCode::OK);
+        1:  270:    EXPECT_EQ(module.frames.back().bytes[0] & 0x07, 5u);
+        1:  271:    position.value.int32Values = {1};
+        1:  272:    ASSERT_EQ(module.set(position), StatusCode::OK);
+        1:  273:    EXPECT_EQ(module.frames.back().bytes[0] & 0x07, 4u);
+        1:  274:}
+------------------
+_ZN5honda3oem7modules4test67HondaWindowModuleTest_SunroofTiltPositionWritesEncodeDirection_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test67HondaWindowModuleTest_SunroofTiltPositionWritesEncodeDirection_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:  259:TEST_F(HondaWindowModuleTest, SunroofTiltPositionWritesEncodeDirection) {
+        1:  260:    sendInput(0x2140F0B4, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  261:    sendInput(0x2140F0BC, 5);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  262:    sendInput(0x2140F0C0, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  263:    sendInput(0x2140F0B7, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  264:    module.clockMs += 100;
+        -:  265:
+        1:  266:    VehiclePropValue position{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  267:    position.prop = 0x2140B0A3;
+        1:  268:    position.value.int32Values = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  269:    ASSERT_EQ(module.set(position), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  270:    EXPECT_EQ(module.frames.back().bytes[0] & 0x07, 5u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  271:    position.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  272:    ASSERT_EQ(module.set(position), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  273:    EXPECT_EQ(module.frames.back().bytes[0] & 0x07, 4u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  274:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL73HondaWindowModuleTest_SunroofTiltPositionWritesEncodeDirection_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL73HondaWindowModuleTest_SunroofTiltPositionWritesEncodeDirection_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  259:TEST_F(HondaWindowModuleTest, SunroofTiltPositionWritesEncodeDirection) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL70HondaWindowModuleTest_SunroofTiltPositionWritesEncodeDirection_FactoryEv:
+function _ZN5honda3oem7modules4testL70HondaWindowModuleTest_SunroofTiltPositionWritesEncodeDirection_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  259:TEST_F(HondaWindowModuleTest, SunroofTiltPositionWritesEncodeDirection) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  275:
+        -:  276:// UT_WINDOW_17: Combined roof movement encodes both the sunroof and sunshade fields.
+        3:  277:TEST_F(HondaWindowModuleTest, CombinedRoofMoveEncodesBothActions) {
+        1:  278:    makeSunshadeAvailable();
+        1:  279:    sendInput(0x2140F0BC, 5);
+        1:  280:    sendInput(0x2140F0C0, 1);
+        1:  281:    sendInput(0x2140F0B7, 1);
+        -:  282:
+        1:  283:    VehiclePropValue move{};
+        1:  284:    move.prop = 0x2140B0A9;
+        1:  285:    move.value.int32Values = {1};
+        1:  286:    ASSERT_EQ(module.set(move), StatusCode::OK);
+        1:  287:    ASSERT_EQ(module.frames.size(), 1u);
+        1:  288:    EXPECT_EQ(module.frames.back().bytes[0], 82u);
+        1:  289:    EXPECT_EQ(module.frames.back().bytes[1], 82u);
+        1:  290:}
+------------------
+_ZN5honda3oem7modules4test61HondaWindowModuleTest_CombinedRoofMoveEncodesBothActions_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test61HondaWindowModuleTest_CombinedRoofMoveEncodesBothActions_Test8TestBodyEv called 1 returned 100% blocks executed 62%
+        1:  277:TEST_F(HondaWindowModuleTest, CombinedRoofMoveEncodesBothActions) {
+        1:  278:    makeSunshadeAvailable();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  279:    sendInput(0x2140F0BC, 5);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  280:    sendInput(0x2140F0C0, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  281:    sendInput(0x2140F0B7, 1);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  282:
+        1:  283:    VehiclePropValue move{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  284:    move.prop = 0x2140B0A9;
+        1:  285:    move.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  286:    ASSERT_EQ(module.set(move), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  287:    ASSERT_EQ(module.frames.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  288:    EXPECT_EQ(module.frames.back().bytes[0], 82u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  289:    EXPECT_EQ(module.frames.back().bytes[1], 82u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  290:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL67HondaWindowModuleTest_CombinedRoofMoveEncodesBothActions_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL67HondaWindowModuleTest_CombinedRoofMoveEncodesBothActions_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  277:TEST_F(HondaWindowModuleTest, CombinedRoofMoveEncodesBothActions) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL64HondaWindowModuleTest_CombinedRoofMoveEncodesBothActions_FactoryEv:
+function _ZN5honda3oem7modules4testL64HondaWindowModuleTest_CombinedRoofMoveEncodesBothActions_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  277:TEST_F(HondaWindowModuleTest, CombinedRoofMoveEncodesBothActions) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  291:
+        -:  292:// UT_WINDOW_18: Periodic frame cycle advances its alive counter and checksum.
+        3:  293:TEST_F(HondaWindowModuleTest, PeriodicCycleSendsAliveCounterFrame) {
+        1:  294:    std::this_thread::sleep_for(std::chrono::milliseconds(320));
+        1:  295:    ASSERT_EQ(module.frames.size(), 1u);
+        1:  296:    EXPECT_EQ(module.frames[0].id, 0x0DF99A55);
+        1:  297:    EXPECT_EQ(module.frames[0].bytes[6], 0u);
+        1:  298:    EXPECT_EQ(std::accumulate(module.frames[0].bytes.begin(),
+        -:  299:                              module.frames[0].bytes.end(), 0u) & 0xFFu,
+        -:  300:              0u);
+        1:  301:}
+------------------
+_ZN5honda3oem7modules4test62HondaWindowModuleTest_PeriodicCycleSendsAliveCounterFrame_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaWindowModuleTest_PeriodicCycleSendsAliveCounterFrame_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  293:TEST_F(HondaWindowModuleTest, PeriodicCycleSendsAliveCounterFrame) {
+        1:  294:    std::this_thread::sleep_for(std::chrono::milliseconds(320));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+        1:  295:    ASSERT_EQ(module.frames.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+call   13 never executed
+        1:  296:    EXPECT_EQ(module.frames[0].id, 0x0DF99A55);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+call   13 never executed
+        1:  297:    EXPECT_EQ(module.frames[0].bytes[6], 0u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+call   14 never executed
+        1:  298:    EXPECT_EQ(std::accumulate(module.frames[0].bytes.begin(),
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+        -:  299:                              module.frames[0].bytes.end(), 0u) & 0xFFu,
+        -:  300:              0u);
+        1:  301:}
+------------------
+_ZNK5honda3oem7modules4testL68HondaWindowModuleTest_PeriodicCycleSendsAliveCounterFrame_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaWindowModuleTest_PeriodicCycleSendsAliveCounterFrame_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  293:TEST_F(HondaWindowModuleTest, PeriodicCycleSendsAliveCounterFrame) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaWindowModuleTest_PeriodicCycleSendsAliveCounterFrame_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaWindowModuleTest_PeriodicCycleSendsAliveCounterFrame_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  293:TEST_F(HondaWindowModuleTest, PeriodicCycleSendsAliveCounterFrame) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  302:
+        -:  303:// UT_WINDOW_19: Bus communication loss makes later movement writes unavailable.
+        3:  304:TEST_F(HondaWindowModuleTest, BusLossBlocksMovementWrite) {
+        1:  305:    makeSunshadeAvailable();
+        1:  306:    std::this_thread::sleep_for(std::chrono::milliseconds(2100));
+        -:  307:
+        1:  308:    VehiclePropValue move{};
+        1:  309:    move.prop = 0x2140B0A0;
+        1:  310:    move.value.int32Values = {1};
+        1:  311:    EXPECT_EQ(module.set(move), StatusCode::NOT_AVAILABLE);
+        1:  312:}
+------------------
+_ZN5honda3oem7modules4test53HondaWindowModuleTest_BusLossBlocksMovementWrite_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test53HondaWindowModuleTest_BusLossBlocksMovementWrite_Test8TestBodyEv called 1 returned 100% blocks executed 65%
+        1:  304:TEST_F(HondaWindowModuleTest, BusLossBlocksMovementWrite) {
+        1:  305:    makeSunshadeAvailable();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  306:    std::this_thread::sleep_for(std::chrono::milliseconds(2100));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  307:
+        1:  308:    VehiclePropValue move{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  309:    move.prop = 0x2140B0A0;
+        1:  310:    move.value.int32Values = {1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  311:    EXPECT_EQ(module.set(move), StatusCode::NOT_AVAILABLE);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  312:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL59HondaWindowModuleTest_BusLossBlocksMovementWrite_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL59HondaWindowModuleTest_BusLossBlocksMovementWrite_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  304:TEST_F(HondaWindowModuleTest, BusLossBlocksMovementWrite) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL56HondaWindowModuleTest_BusLossBlocksMovementWrite_FactoryEv:
+function _ZN5honda3oem7modules4testL56HondaWindowModuleTest_BusLossBlocksMovementWrite_FactoryEv called 1 returned 100% blocks executed 83%
+        1:  304:TEST_F(HondaWindowModuleTest, BusLossBlocksMovementWrite) {
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 never executed
+------------------
+        -:  313:
+        -:  314:}  // namespace honda::oem::modules::test

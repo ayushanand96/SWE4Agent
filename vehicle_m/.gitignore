@@ -1,0 +1,5 @@
+apps/vehiclehald/
+apps/vehicleApp/
+libs/VehicleManager/
+services/VhalCompanionService/
+services/vehicleAppService/

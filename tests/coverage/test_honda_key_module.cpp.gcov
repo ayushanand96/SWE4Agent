@@ -1,0 +1,2807 @@
+        -:    0:Source:honda_modules/test_honda_key_module.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_key_module.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-test_honda_key_module.gcda
+        -:    0:Runs:1
+        -:    1:#include <gtest/gtest.h>
+        -:    2:
+        -:    3:#include <honda/oem/modules/HondaKeyModule.h>
+        -:    4:
+        -:    5:namespace honda::oem::modules::test {
+        -:    6:
+        -:    7:class RecordingHondaKeyModule final : public HondaKeyModule {
+        -:    8:public:
+function _ZN5honda3oem7modules4test23RecordingHondaKeyModuleC2Ev called 21 returned 100% blocks executed 100%
+       21:    9:    RecordingHondaKeyModule() : HondaKeyModule(nullptr, nullptr) {}
+call    0 returned 21
+call    1 returned 21
+        -:   10:    std::vector<VehiclePropValue> writes;
+        -:   11:protected:
+function _ZN5honda3oem7modules4test23RecordingHondaKeyModule14writeAndNotifyERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 15 returned 100% blocks executed 100%
+       15:   12:    StatusCode writeAndNotify(const VehiclePropValue& value) override {
+       15:   13:        writes.push_back(value);
+call    0 returned 15
+       15:   14:        return StatusCode::OK;
+        -:   15:    }
+        -:   16:};
+        -:   17:
+        -:   18:class HondaKeyModuleTest : public ::testing::Test {};
+        -:   19:
+        -:   20:// UT_KEY_01: Name and managed property set.
+        3:   21:TEST_F(HondaKeyModuleTest, NameAndManagedPropertySet) {
+        1:   22:    RecordingHondaKeyModule m;
+        1:   23:    EXPECT_EQ(m.getName(), "honda_key");
+        1:   24:    EXPECT_TRUE(m.isManagedProperty(kHondaDisableKeyEvent));
+        1:   25:    EXPECT_TRUE(m.isManagedProperty(kHwKeyInput));
+        1:   26:    EXPECT_TRUE(m.isManagedProperty(kHwCustomInput));
+        1:   27:    EXPECT_TRUE(m.isManagedProperty(kHwRotaryInput));
+        1:   28:    EXPECT_FALSE(m.isManagedProperty(0x7F001234));
+        1:   29:}
+------------------
+_ZN5honda3oem7modules4test49HondaKeyModuleTest_NameAndManagedPropertySet_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test49HondaKeyModuleTest_NameAndManagedPropertySet_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   21:TEST_F(HondaKeyModuleTest, NameAndManagedPropertySet) {
+        1:   22:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   23:    EXPECT_EQ(m.getName(), "honda_key");
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:   24:    EXPECT_TRUE(m.isManagedProperty(kHondaDisableKeyEvent));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   25:    EXPECT_TRUE(m.isManagedProperty(kHwKeyInput));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   26:    EXPECT_TRUE(m.isManagedProperty(kHwCustomInput));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   27:    EXPECT_TRUE(m.isManagedProperty(kHwRotaryInput));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   28:    EXPECT_FALSE(m.isManagedProperty(0x7F001234));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   29:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL55HondaKeyModuleTest_NameAndManagedPropertySet_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL55HondaKeyModuleTest_NameAndManagedPropertySet_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   21:TEST_F(HondaKeyModuleTest, NameAndManagedPropertySet) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL52HondaKeyModuleTest_NameAndManagedPropertySet_FactoryEv:
+function _ZN5honda3oem7modules4testL52HondaKeyModuleTest_NameAndManagedPropertySet_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   21:TEST_F(HondaKeyModuleTest, NameAndManagedPropertySet) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   30:
+        -:   31:// UT_KEY_02: On create registers singleton and resume restores it.
+        3:   32:TEST_F(HondaKeyModuleTest, OnCreateRegistersSingletonAndResumeRestoresIt) {
+        1:   33:    RecordingHondaKeyModule m;
+        1:   34:    EXPECT_EQ(HondaKeyModule::instance(), nullptr);
+        1:   35:    m.onCreate();
+        1:   36:    EXPECT_EQ(HondaKeyModule::instance(), &m);
+        1:   37:    m.onPowerStateChanged(true);
+        1:   38:    EXPECT_EQ(HondaKeyModule::instance(), &m);
+        1:   39:    ASSERT_EQ(m.writes.size(), 1u);
+        1:   40:    EXPECT_EQ(m.writes[0].prop, kHondaDisableKeyEvent);
+        1:   41:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{0}));
+        1:   42:}
+------------------
+_ZN5honda3oem7modules4test69HondaKeyModuleTest_OnCreateRegistersSingletonAndResumeRestoresIt_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test69HondaKeyModuleTest_OnCreateRegistersSingletonAndResumeRestoresIt_Test8TestBodyEv called 1 returned 100% blocks executed 54%
+        1:   32:TEST_F(HondaKeyModuleTest, OnCreateRegistersSingletonAndResumeRestoresIt) {
+        1:   33:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   34:    EXPECT_EQ(HondaKeyModule::instance(), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   35:    m.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   36:    EXPECT_EQ(HondaKeyModule::instance(), &m);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   37:    m.onPowerStateChanged(true);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   38:    EXPECT_EQ(HondaKeyModule::instance(), &m);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   39:    ASSERT_EQ(m.writes.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   40:    EXPECT_EQ(m.writes[0].prop, kHondaDisableKeyEvent);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   41:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:   42:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL75HondaKeyModuleTest_OnCreateRegistersSingletonAndResumeRestoresIt_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL75HondaKeyModuleTest_OnCreateRegistersSingletonAndResumeRestoresIt_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   32:TEST_F(HondaKeyModuleTest, OnCreateRegistersSingletonAndResumeRestoresIt) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL72HondaKeyModuleTest_OnCreateRegistersSingletonAndResumeRestoresIt_FactoryEv:
+function _ZN5honda3oem7modules4testL72HondaKeyModuleTest_OnCreateRegistersSingletonAndResumeRestoresIt_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   32:TEST_F(HondaKeyModuleTest, OnCreateRegistersSingletonAndResumeRestoresIt) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   43:
+        -:   44:// UT_KEY_03: Destructor clears singleton.
+        3:   45:TEST_F(HondaKeyModuleTest, DestructorClearsSingleton) {
+        -:   46:    {
+        1:   47:        RecordingHondaKeyModule m;
+        1:   48:        m.onCreate();
+        1:   49:        EXPECT_EQ(HondaKeyModule::instance(), &m);
+        1:   50:    }
+        1:   51:    EXPECT_EQ(HondaKeyModule::instance(), nullptr);
+        1:   52:}
+------------------
+_ZN5honda3oem7modules4test49HondaKeyModuleTest_DestructorClearsSingleton_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test49HondaKeyModuleTest_DestructorClearsSingleton_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:   45:TEST_F(HondaKeyModuleTest, DestructorClearsSingleton) {
+        -:   46:    {
+        1:   47:        RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   48:        m.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   49:        EXPECT_EQ(HondaKeyModule::instance(), &m);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   50:    }
+call    0 returned 1
+call    1 never executed
+        1:   51:    EXPECT_EQ(HondaKeyModule::instance(), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   52:}
+------------------
+_ZNK5honda3oem7modules4testL55HondaKeyModuleTest_DestructorClearsSingleton_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL55HondaKeyModuleTest_DestructorClearsSingleton_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   45:TEST_F(HondaKeyModuleTest, DestructorClearsSingleton) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL52HondaKeyModuleTest_DestructorClearsSingleton_FactoryEv:
+function _ZN5honda3oem7modules4testL52HondaKeyModuleTest_DestructorClearsSingleton_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   45:TEST_F(HondaKeyModuleTest, DestructorClearsSingleton) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   53:
+        -:   54:// UT_KEY_04: Disable set rejects missing value.
+        3:   55:TEST_F(HondaKeyModuleTest, DisableSetRejectsMissingValue) {
+        1:   56:    RecordingHondaKeyModule m;
+        1:   57:    VehiclePropValue v{}; v.prop = kHondaDisableKeyEvent;
+        1:   58:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+        1:   59:    EXPECT_TRUE(m.writes.empty());
+        1:   60:}
+------------------
+_ZN5honda3oem7modules4test53HondaKeyModuleTest_DisableSetRejectsMissingValue_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test53HondaKeyModuleTest_DisableSetRejectsMissingValue_Test8TestBodyEv called 1 returned 100% blocks executed 61%
+        1:   55:TEST_F(HondaKeyModuleTest, DisableSetRejectsMissingValue) {
+        1:   56:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   57:    VehiclePropValue v{}; v.prop = kHondaDisableKeyEvent;
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:   58:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   59:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   60:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL59HondaKeyModuleTest_DisableSetRejectsMissingValue_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL59HondaKeyModuleTest_DisableSetRejectsMissingValue_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   55:TEST_F(HondaKeyModuleTest, DisableSetRejectsMissingValue) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL56HondaKeyModuleTest_DisableSetRejectsMissingValue_FactoryEv:
+function _ZN5honda3oem7modules4testL56HondaKeyModuleTest_DisableSetRejectsMissingValue_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   55:TEST_F(HondaKeyModuleTest, DisableSetRejectsMissingValue) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   61:
+        -:   62:// UT_KEY_05: Disable set normalizes nonzero to true.
+        3:   63:TEST_F(HondaKeyModuleTest, DisableSetNormalizesNonzeroToTrue) {
+        1:   64:    RecordingHondaKeyModule m;
+        1:   65:    VehiclePropValue v{}; v.prop = kHondaDisableKeyEvent; v.value.int32Values = {-4};
+        1:   66:    EXPECT_EQ(m.set(v), StatusCode::OK);
+        1:   67:    ASSERT_EQ(m.writes.size(), 1u);
+        1:   68:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{1}));
+        1:   69:}
+------------------
+_ZN5honda3oem7modules4test57HondaKeyModuleTest_DisableSetNormalizesNonzeroToTrue_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test57HondaKeyModuleTest_DisableSetNormalizesNonzeroToTrue_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:   63:TEST_F(HondaKeyModuleTest, DisableSetNormalizesNonzeroToTrue) {
+        1:   64:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   65:    VehiclePropValue v{}; v.prop = kHondaDisableKeyEvent; v.value.int32Values = {-4};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   66:    EXPECT_EQ(m.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   67:    ASSERT_EQ(m.writes.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   68:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{1}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:   69:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL63HondaKeyModuleTest_DisableSetNormalizesNonzeroToTrue_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL63HondaKeyModuleTest_DisableSetNormalizesNonzeroToTrue_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   63:TEST_F(HondaKeyModuleTest, DisableSetNormalizesNonzeroToTrue) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL60HondaKeyModuleTest_DisableSetNormalizesNonzeroToTrue_FactoryEv:
+function _ZN5honda3oem7modules4testL60HondaKeyModuleTest_DisableSetNormalizesNonzeroToTrue_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   63:TEST_F(HondaKeyModuleTest, DisableSetNormalizesNonzeroToTrue) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   70:
+        -:   71:// UT_KEY_06: Rejects writes to read only and foreign properties.
+        3:   72:TEST_F(HondaKeyModuleTest, RejectsWritesToReadOnlyAndForeignProperties) {
+        1:   73:    RecordingHondaKeyModule m;
+        1:   74:    VehiclePropValue v{}; v.prop = kHwCustomInput; v.value.int32Values = {1};
+        1:   75:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+        1:   76:    v.prop = kHwRotaryInput;
+        1:   77:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+        1:   78:    v.prop = 0x7F001234;
+        1:   79:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+        1:   80:    EXPECT_TRUE(m.writes.empty());
+        1:   81:}
+------------------
+_ZN5honda3oem7modules4test67HondaKeyModuleTest_RejectsWritesToReadOnlyAndForeignProperties_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test67HondaKeyModuleTest_RejectsWritesToReadOnlyAndForeignProperties_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:   72:TEST_F(HondaKeyModuleTest, RejectsWritesToReadOnlyAndForeignProperties) {
+        1:   73:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   74:    VehiclePropValue v{}; v.prop = kHwCustomInput; v.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:   75:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   76:    v.prop = kHwRotaryInput;
+        1:   77:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   78:    v.prop = 0x7F001234;
+        1:   79:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   80:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   81:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL73HondaKeyModuleTest_RejectsWritesToReadOnlyAndForeignProperties_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL73HondaKeyModuleTest_RejectsWritesToReadOnlyAndForeignProperties_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   72:TEST_F(HondaKeyModuleTest, RejectsWritesToReadOnlyAndForeignProperties) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL70HondaKeyModuleTest_RejectsWritesToReadOnlyAndForeignProperties_FactoryEv:
+function _ZN5honda3oem7modules4testL70HondaKeyModuleTest_RejectsWritesToReadOnlyAndForeignProperties_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   72:TEST_F(HondaKeyModuleTest, RejectsWritesToReadOnlyAndForeignProperties) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   82:
+        -:   83:// UT_KEY_07: Key record rejects invalid action and code.
+        3:   84:TEST_F(HondaKeyModuleTest, KeyRecordRejectsInvalidActionAndCode) {
+        1:   85:    RecordingHondaKeyModule m;
+        1:   86:    m.markInputLive();
+        1:   87:    EXPECT_FALSE(m.onKeyRecord(9, 88));
+        1:   88:    EXPECT_FALSE(m.onKeyRecord(kKeyActionDown, 0));
+        1:   89:    EXPECT_FALSE(m.onKeyRecord(kKeyActionUp, -1));
+        1:   90:    EXPECT_TRUE(m.writes.empty());
+        1:   91:}
+------------------
+_ZN5honda3oem7modules4test60HondaKeyModuleTest_KeyRecordRejectsInvalidActionAndCode_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test60HondaKeyModuleTest_KeyRecordRejectsInvalidActionAndCode_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:   84:TEST_F(HondaKeyModuleTest, KeyRecordRejectsInvalidActionAndCode) {
+        1:   85:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   86:    m.markInputLive();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   87:    EXPECT_FALSE(m.onKeyRecord(9, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   88:    EXPECT_FALSE(m.onKeyRecord(kKeyActionDown, 0));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   89:    EXPECT_FALSE(m.onKeyRecord(kKeyActionUp, -1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   90:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   91:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL66HondaKeyModuleTest_KeyRecordRejectsInvalidActionAndCode_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL66HondaKeyModuleTest_KeyRecordRejectsInvalidActionAndCode_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   84:TEST_F(HondaKeyModuleTest, KeyRecordRejectsInvalidActionAndCode) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL63HondaKeyModuleTest_KeyRecordRejectsInvalidActionAndCode_FactoryEv:
+function _ZN5honda3oem7modules4testL63HondaKeyModuleTest_KeyRecordRejectsInvalidActionAndCode_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   84:TEST_F(HondaKeyModuleTest, KeyRecordRejectsInvalidActionAndCode) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:   92:
+        -:   93:// UT_KEY_08: Startup key down and up are suppressed.
+        3:   94:TEST_F(HondaKeyModuleTest, StartupKeyDownAndUpAreSuppressed) {
+        1:   95:    RecordingHondaKeyModule m;
+        1:   96:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+        1:   97:    EXPECT_TRUE(m.onKeyRecord(kKeyActionUp, 88));
+        1:   98:    EXPECT_TRUE(m.writes.empty());
+        1:   99:}
+------------------
+_ZN5honda3oem7modules4test56HondaKeyModuleTest_StartupKeyDownAndUpAreSuppressed_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaKeyModuleTest_StartupKeyDownAndUpAreSuppressed_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:   94:TEST_F(HondaKeyModuleTest, StartupKeyDownAndUpAreSuppressed) {
+        1:   95:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:   96:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   97:    EXPECT_TRUE(m.onKeyRecord(kKeyActionUp, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:   98:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:   99:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL62HondaKeyModuleTest_StartupKeyDownAndUpAreSuppressed_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaKeyModuleTest_StartupKeyDownAndUpAreSuppressed_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:   94:TEST_F(HondaKeyModuleTest, StartupKeyDownAndUpAreSuppressed) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaKeyModuleTest_StartupKeyDownAndUpAreSuppressed_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaKeyModuleTest_StartupKeyDownAndUpAreSuppressed_FactoryEv called 1 returned 100% blocks executed 100%
+        1:   94:TEST_F(HondaKeyModuleTest, StartupKeyDownAndUpAreSuppressed) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  100:
+        -:  101:// UT_KEY_09: Live key down repeat and up produce one pair.
+        3:  102:TEST_F(HondaKeyModuleTest, LiveKeyDownRepeatAndUpProduceOnePair) {
+        1:  103:    RecordingHondaKeyModule m;
+        1:  104:    m.markInputLive();
+        1:  105:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+        1:  106:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+        1:  107:    EXPECT_TRUE(m.onKeyRecord(kKeyActionUp, 88));
+        1:  108:    ASSERT_EQ(m.writes.size(), 2u);
+        1:  109:    EXPECT_EQ(m.writes[0].prop, kHwKeyInput);
+        1:  110:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{kKeyActionDown, 88, 0}));
+        1:  111:    EXPECT_EQ(m.writes[1].value.int32Values, (std::vector<int32_t>{kKeyActionUp, 88, 0}));
+        1:  112:}
+------------------
+_ZN5honda3oem7modules4test60HondaKeyModuleTest_LiveKeyDownRepeatAndUpProduceOnePair_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test60HondaKeyModuleTest_LiveKeyDownRepeatAndUpProduceOnePair_Test8TestBodyEv called 1 returned 100% blocks executed 52%
+        1:  102:TEST_F(HondaKeyModuleTest, LiveKeyDownRepeatAndUpProduceOnePair) {
+        1:  103:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  104:    m.markInputLive();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  105:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  106:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  107:    EXPECT_TRUE(m.onKeyRecord(kKeyActionUp, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  108:    ASSERT_EQ(m.writes.size(), 2u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  109:    EXPECT_EQ(m.writes[0].prop, kHwKeyInput);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  110:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{kKeyActionDown, 88, 0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  111:    EXPECT_EQ(m.writes[1].value.int32Values, (std::vector<int32_t>{kKeyActionUp, 88, 0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  112:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL66HondaKeyModuleTest_LiveKeyDownRepeatAndUpProduceOnePair_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL66HondaKeyModuleTest_LiveKeyDownRepeatAndUpProduceOnePair_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  102:TEST_F(HondaKeyModuleTest, LiveKeyDownRepeatAndUpProduceOnePair) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL63HondaKeyModuleTest_LiveKeyDownRepeatAndUpProduceOnePair_FactoryEv:
+function _ZN5honda3oem7modules4testL63HondaKeyModuleTest_LiveKeyDownRepeatAndUpProduceOnePair_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  102:TEST_F(HondaKeyModuleTest, LiveKeyDownRepeatAndUpProduceOnePair) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  113:
+        -:  114:// UT_KEY_10: Vehicle key input requires two values and correct property.
+        3:  115:TEST_F(HondaKeyModuleTest, VehicleKeyInputRequiresTwoValuesAndCorrectProperty) {
+        1:  116:    RecordingHondaKeyModule m;
+        1:  117:    VehiclePropValue v{}; v.prop = kHwCustomInput; v.value.int32Values = {0, 88};
+        1:  118:    EXPECT_FALSE(m.setPropertyFromVehicle(v));
+        1:  119:    v.prop = kHwKeyInput; v.value.int32Values = {kKeyActionDown};
+        1:  120:    EXPECT_FALSE(m.setPropertyFromVehicle(v));
+        1:  121:    EXPECT_TRUE(m.writes.empty());
+        1:  122:}
+------------------
+_ZN5honda3oem7modules4test74HondaKeyModuleTest_VehicleKeyInputRequiresTwoValuesAndCorrectProperty_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test74HondaKeyModuleTest_VehicleKeyInputRequiresTwoValuesAndCorrectProperty_Test8TestBodyEv called 1 returned 100% blocks executed 59%
+        1:  115:TEST_F(HondaKeyModuleTest, VehicleKeyInputRequiresTwoValuesAndCorrectProperty) {
+        1:  116:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  117:    VehiclePropValue v{}; v.prop = kHwCustomInput; v.value.int32Values = {0, 88};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  118:    EXPECT_FALSE(m.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  119:    v.prop = kHwKeyInput; v.value.int32Values = {kKeyActionDown};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  120:    EXPECT_FALSE(m.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  121:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  122:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL80HondaKeyModuleTest_VehicleKeyInputRequiresTwoValuesAndCorrectProperty_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL80HondaKeyModuleTest_VehicleKeyInputRequiresTwoValuesAndCorrectProperty_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  115:TEST_F(HondaKeyModuleTest, VehicleKeyInputRequiresTwoValuesAndCorrectProperty) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL77HondaKeyModuleTest_VehicleKeyInputRequiresTwoValuesAndCorrectProperty_FactoryEv:
+function _ZN5honda3oem7modules4testL77HondaKeyModuleTest_VehicleKeyInputRequiresTwoValuesAndCorrectProperty_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  115:TEST_F(HondaKeyModuleTest, VehicleKeyInputRequiresTwoValuesAndCorrectProperty) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  123:
+        -:  124:// UT_KEY_11: Vehicle key input routes valid record.
+        3:  125:TEST_F(HondaKeyModuleTest, VehicleKeyInputRoutesValidRecord) {
+        1:  126:    RecordingHondaKeyModule m;
+        1:  127:    m.markInputLive();
+        1:  128:    VehiclePropValue v{}; v.prop = kHwKeyInput; v.value.int32Values = {kKeyActionDown, 87};
+        1:  129:    EXPECT_TRUE(m.setPropertyFromVehicle(v));
+        1:  130:    ASSERT_EQ(m.writes.size(), 1u);
+        1:  131:    EXPECT_EQ(m.writes[0].value.int32Values[1], 87);
+        1:  132:}
+------------------
+_ZN5honda3oem7modules4test56HondaKeyModuleTest_VehicleKeyInputRoutesValidRecord_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test56HondaKeyModuleTest_VehicleKeyInputRoutesValidRecord_Test8TestBodyEv called 1 returned 100% blocks executed 60%
+        1:  125:TEST_F(HondaKeyModuleTest, VehicleKeyInputRoutesValidRecord) {
+        1:  126:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  127:    m.markInputLive();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  128:    VehiclePropValue v{}; v.prop = kHwKeyInput; v.value.int32Values = {kKeyActionDown, 87};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  129:    EXPECT_TRUE(m.setPropertyFromVehicle(v));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  130:    ASSERT_EQ(m.writes.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  131:    EXPECT_EQ(m.writes[0].value.int32Values[1], 87);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  132:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL62HondaKeyModuleTest_VehicleKeyInputRoutesValidRecord_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL62HondaKeyModuleTest_VehicleKeyInputRoutesValidRecord_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  125:TEST_F(HondaKeyModuleTest, VehicleKeyInputRoutesValidRecord) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL59HondaKeyModuleTest_VehicleKeyInputRoutesValidRecord_FactoryEv:
+function _ZN5honda3oem7modules4testL59HondaKeyModuleTest_VehicleKeyInputRoutesValidRecord_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  125:TEST_F(HondaKeyModuleTest, VehicleKeyInputRoutesValidRecord) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  133:
+        -:  134:// UT_KEY_12: Disable cancels held key and suppresses custom events.
+        3:  135:TEST_F(HondaKeyModuleTest, DisableCancelsHeldKeyAndSuppressesCustomEvents) {
+        1:  136:    RecordingHondaKeyModule m;
+        1:  137:    m.markInputLive();
+        1:  138:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+        1:  139:    VehiclePropValue v{}; v.prop = kHondaDisableKeyEvent; v.value.int32Values = {1};
+        1:  140:    EXPECT_EQ(m.set(v), StatusCode::OK);
+        1:  141:    const std::size_t afterCancel = m.writes.size();
+        1:  142:    EXPECT_TRUE(m.onKeyRecord(kKeyActionUp, 88));
+        1:  143:    EXPECT_TRUE(m.onCustomEvent(1001, 1));
+        1:  144:    EXPECT_EQ(m.writes.size(), afterCancel);
+        1:  145:    EXPECT_EQ(m.writes.back().prop, kHondaDisableKeyEvent);
+        1:  146:}
+------------------
+_ZN5honda3oem7modules4test70HondaKeyModuleTest_DisableCancelsHeldKeyAndSuppressesCustomEvents_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test70HondaKeyModuleTest_DisableCancelsHeldKeyAndSuppressesCustomEvents_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:  135:TEST_F(HondaKeyModuleTest, DisableCancelsHeldKeyAndSuppressesCustomEvents) {
+        1:  136:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  137:    m.markInputLive();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  138:    EXPECT_TRUE(m.onKeyRecord(kKeyActionDown, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  139:    VehiclePropValue v{}; v.prop = kHondaDisableKeyEvent; v.value.int32Values = {1};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  140:    EXPECT_EQ(m.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  141:    const std::size_t afterCancel = m.writes.size();
+call    0 returned 1
+        1:  142:    EXPECT_TRUE(m.onKeyRecord(kKeyActionUp, 88));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  143:    EXPECT_TRUE(m.onCustomEvent(1001, 1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  144:    EXPECT_EQ(m.writes.size(), afterCancel);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  145:    EXPECT_EQ(m.writes.back().prop, kHondaDisableKeyEvent);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  146:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL76HondaKeyModuleTest_DisableCancelsHeldKeyAndSuppressesCustomEvents_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL76HondaKeyModuleTest_DisableCancelsHeldKeyAndSuppressesCustomEvents_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  135:TEST_F(HondaKeyModuleTest, DisableCancelsHeldKeyAndSuppressesCustomEvents) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL73HondaKeyModuleTest_DisableCancelsHeldKeyAndSuppressesCustomEvents_FactoryEv:
+function _ZN5honda3oem7modules4testL73HondaKeyModuleTest_DisableCancelsHeldKeyAndSuppressesCustomEvents_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  135:TEST_F(HondaKeyModuleTest, DisableCancelsHeldKeyAndSuppressesCustomEvents) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  147:
+        -:  148:// UT_KEY_13: Custom event validates code and repeat bounds.
+        3:  149:TEST_F(HondaKeyModuleTest, CustomEventValidatesCodeAndRepeatBounds) {
+        1:  150:    RecordingHondaKeyModule m;
+        1:  151:    EXPECT_FALSE(m.onCustomEvent(0, 1));
+        1:  152:    EXPECT_TRUE(m.onCustomEvent(1001, -1));
+        1:  153:    EXPECT_TRUE(m.onCustomEvent(1001, kKeyRepeatMax + 1));
+        1:  154:    EXPECT_TRUE(m.writes.empty());
+        1:  155:    EXPECT_TRUE(m.onCustomEvent(1001, 0));
+        1:  156:    EXPECT_TRUE(m.onCustomEvent(1002, kKeyRepeatMax));
+        1:  157:    ASSERT_EQ(m.writes.size(), 2u);
+        1:  158:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{1001, 0, 0}));
+        1:  159:    EXPECT_EQ(m.writes[1].value.int32Values, (std::vector<int32_t>{1002, 0, kKeyRepeatMax}));
+        1:  160:}
+------------------
+_ZN5honda3oem7modules4test63HondaKeyModuleTest_CustomEventValidatesCodeAndRepeatBounds_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test63HondaKeyModuleTest_CustomEventValidatesCodeAndRepeatBounds_Test8TestBodyEv called 1 returned 100% blocks executed 52%
+        1:  149:TEST_F(HondaKeyModuleTest, CustomEventValidatesCodeAndRepeatBounds) {
+        1:  150:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  151:    EXPECT_FALSE(m.onCustomEvent(0, 1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  152:    EXPECT_TRUE(m.onCustomEvent(1001, -1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  153:    EXPECT_TRUE(m.onCustomEvent(1001, kKeyRepeatMax + 1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  154:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  155:    EXPECT_TRUE(m.onCustomEvent(1001, 0));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  156:    EXPECT_TRUE(m.onCustomEvent(1002, kKeyRepeatMax));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  157:    ASSERT_EQ(m.writes.size(), 2u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  158:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{1001, 0, 0}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  159:    EXPECT_EQ(m.writes[1].value.int32Values, (std::vector<int32_t>{1002, 0, kKeyRepeatMax}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  160:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL69HondaKeyModuleTest_CustomEventValidatesCodeAndRepeatBounds_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL69HondaKeyModuleTest_CustomEventValidatesCodeAndRepeatBounds_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  149:TEST_F(HondaKeyModuleTest, CustomEventValidatesCodeAndRepeatBounds) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL66HondaKeyModuleTest_CustomEventValidatesCodeAndRepeatBounds_FactoryEv:
+function _ZN5honda3oem7modules4testL66HondaKeyModuleTest_CustomEventValidatesCodeAndRepeatBounds_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  149:TEST_F(HondaKeyModuleTest, CustomEventValidatesCodeAndRepeatBounds) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  161:
+        -:  162:// UT_KEY_14: Vip rejects other category or opcode.
+        3:  163:TEST_F(HondaKeyModuleTest, VipRejectsOtherCategoryOrOpcode) {
+        1:  164:    RecordingHondaKeyModule m;
+        1:  165:    const uint8_t payload[kGestureResultSize]{};
+        1:  166:    EXPECT_FALSE(m.onVipCommand(1, kVipGestureResult, payload, sizeof(payload)));
+        1:  167:    EXPECT_FALSE(m.onVipCommand(kVipCategorySystem, 1, payload, sizeof(payload)));
+        1:  168:}
+------------------
+_ZN5honda3oem7modules4test55HondaKeyModuleTest_VipRejectsOtherCategoryOrOpcode_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test55HondaKeyModuleTest_VipRejectsOtherCategoryOrOpcode_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  163:TEST_F(HondaKeyModuleTest, VipRejectsOtherCategoryOrOpcode) {
+        1:  164:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  165:    const uint8_t payload[kGestureResultSize]{};
+        1:  166:    EXPECT_FALSE(m.onVipCommand(1, kVipGestureResult, payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  167:    EXPECT_FALSE(m.onVipCommand(kVipCategorySystem, 1, payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  168:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL61HondaKeyModuleTest_VipRejectsOtherCategoryOrOpcode_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL61HondaKeyModuleTest_VipRejectsOtherCategoryOrOpcode_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  163:TEST_F(HondaKeyModuleTest, VipRejectsOtherCategoryOrOpcode) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL58HondaKeyModuleTest_VipRejectsOtherCategoryOrOpcode_FactoryEv:
+function _ZN5honda3oem7modules4testL58HondaKeyModuleTest_VipRejectsOtherCategoryOrOpcode_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  163:TEST_F(HondaKeyModuleTest, VipRejectsOtherCategoryOrOpcode) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  169:
+        -:  170:// UT_KEY_15: Gesture payload rejects null and wrong length.
+        3:  171:TEST_F(HondaKeyModuleTest, GesturePayloadRejectsNullAndWrongLength) {
+        1:  172:    RecordingHondaKeyModule m;
+        1:  173:    uint8_t payload[kGestureResultSize]{};
+        1:  174:    EXPECT_FALSE(m.onGestureResult(nullptr, sizeof(payload)));
+        1:  175:    EXPECT_FALSE(m.onGestureResult(payload, sizeof(payload) - 1));
+        1:  176:    EXPECT_TRUE(m.writes.empty());
+        1:  177:}
+------------------
+_ZN5honda3oem7modules4test63HondaKeyModuleTest_GesturePayloadRejectsNullAndWrongLength_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test63HondaKeyModuleTest_GesturePayloadRejectsNullAndWrongLength_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  171:TEST_F(HondaKeyModuleTest, GesturePayloadRejectsNullAndWrongLength) {
+        1:  172:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  173:    uint8_t payload[kGestureResultSize]{};
+        1:  174:    EXPECT_FALSE(m.onGestureResult(nullptr, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  175:    EXPECT_FALSE(m.onGestureResult(payload, sizeof(payload) - 1));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  176:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  177:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL69HondaKeyModuleTest_GesturePayloadRejectsNullAndWrongLength_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL69HondaKeyModuleTest_GesturePayloadRejectsNullAndWrongLength_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  171:TEST_F(HondaKeyModuleTest, GesturePayloadRejectsNullAndWrongLength) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL66HondaKeyModuleTest_GesturePayloadRejectsNullAndWrongLength_FactoryEv:
+function _ZN5honda3oem7modules4testL66HondaKeyModuleTest_GesturePayloadRejectsNullAndWrongLength_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  171:TEST_F(HondaKeyModuleTest, GesturePayloadRejectsNullAndWrongLength) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  178:
+        -:  179:// UT_KEY_16: Gesture push presses and releases mapped key.
+        3:  180:TEST_F(HondaKeyModuleTest, GesturePushPressesAndReleasesMappedKey) {
+        1:  181:    RecordingHondaKeyModule m;
+        1:  182:    m.markInputLive();
+        1:  183:    uint8_t payload[kGestureResultSize]{};
+        1:  184:    payload[kGestureMultimediaOffset + 3] = 0x20; // push gesture
+        1:  185:    payload[kGestureMultimediaOffset + 5] = 6;    // area F: voice assist
+        1:  186:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+        1:  187:    payload[kGestureMultimediaOffset + 3] = 0;
+        1:  188:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+        1:  189:    ASSERT_EQ(m.writes.size(), 2u);
+        1:  190:    EXPECT_EQ(m.writes[0].value.int32Values[1], 231);
+        1:  191:    EXPECT_EQ(m.writes[1].value.int32Values[0], kKeyActionUp);
+        1:  192:}
+------------------
+_ZN5honda3oem7modules4test62HondaKeyModuleTest_GesturePushPressesAndReleasesMappedKey_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test62HondaKeyModuleTest_GesturePushPressesAndReleasesMappedKey_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  180:TEST_F(HondaKeyModuleTest, GesturePushPressesAndReleasesMappedKey) {
+        1:  181:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  182:    m.markInputLive();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  183:    uint8_t payload[kGestureResultSize]{};
+        1:  184:    payload[kGestureMultimediaOffset + 3] = 0x20; // push gesture
+        1:  185:    payload[kGestureMultimediaOffset + 5] = 6;    // area F: voice assist
+        1:  186:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  187:    payload[kGestureMultimediaOffset + 3] = 0;
+        1:  188:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  189:    ASSERT_EQ(m.writes.size(), 2u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  190:    EXPECT_EQ(m.writes[0].value.int32Values[1], 231);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  191:    EXPECT_EQ(m.writes[1].value.int32Values[0], kKeyActionUp);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+call   10 returned 1
+call   11 returned 1
+call   12 never executed
+call   13 never executed
+        1:  192:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL68HondaKeyModuleTest_GesturePushPressesAndReleasesMappedKey_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL68HondaKeyModuleTest_GesturePushPressesAndReleasesMappedKey_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  180:TEST_F(HondaKeyModuleTest, GesturePushPressesAndReleasesMappedKey) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL65HondaKeyModuleTest_GesturePushPressesAndReleasesMappedKey_FactoryEv:
+function _ZN5honda3oem7modules4testL65HondaKeyModuleTest_GesturePushPressesAndReleasesMappedKey_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  180:TEST_F(HondaKeyModuleTest, GesturePushPressesAndReleasesMappedKey) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  193:
+        -:  194:// UT_KEY_17: Multimedia swipe reports volume event.
+        3:  195:TEST_F(HondaKeyModuleTest, MultimediaSwipeReportsVolumeEvent) {
+        1:  196:    RecordingHondaKeyModule m;
+        1:  197:    uint8_t payload[kGestureResultSize]{};
+        1:  198:    payload[kGestureMultimediaOffset + 2] = 0x02; // swipe gesture
+        1:  199:    payload[kGestureMultimediaOffset + 4] = 2;    // repeat count
+        1:  200:    payload[kGestureMultimediaOffset + 5] = 9;    // area I: volume up
+        1:  201:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+        1:  202:    ASSERT_EQ(m.writes.size(), 1u);
+        1:  203:    EXPECT_EQ(m.writes[0].prop, kHwCustomInput);
+        1:  204:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{1002, 0, 2}));
+        1:  205:}
+------------------
+_ZN5honda3oem7modules4test57HondaKeyModuleTest_MultimediaSwipeReportsVolumeEvent_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test57HondaKeyModuleTest_MultimediaSwipeReportsVolumeEvent_Test8TestBodyEv called 1 returned 100% blocks executed 53%
+        1:  195:TEST_F(HondaKeyModuleTest, MultimediaSwipeReportsVolumeEvent) {
+        1:  196:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  197:    uint8_t payload[kGestureResultSize]{};
+        1:  198:    payload[kGestureMultimediaOffset + 2] = 0x02; // swipe gesture
+        1:  199:    payload[kGestureMultimediaOffset + 4] = 2;    // repeat count
+        1:  200:    payload[kGestureMultimediaOffset + 5] = 9;    // area I: volume up
+        1:  201:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  202:    ASSERT_EQ(m.writes.size(), 1u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  203:    EXPECT_EQ(m.writes[0].prop, kHwCustomInput);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  204:    EXPECT_EQ(m.writes[0].value.int32Values, (std::vector<int32_t>{1002, 0, 2}));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+branch 13 taken 1 (fallthrough)
+branch 14 taken 0 (throw)
+call   15 returned 1
+call   16 returned 1
+call   17 returned 1
+call   18 returned 1
+call   19 returned 1
+call   20 never executed
+call   21 never executed
+call   22 never executed
+call   23 never executed
+        1:  205:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL63HondaKeyModuleTest_MultimediaSwipeReportsVolumeEvent_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL63HondaKeyModuleTest_MultimediaSwipeReportsVolumeEvent_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  195:TEST_F(HondaKeyModuleTest, MultimediaSwipeReportsVolumeEvent) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL60HondaKeyModuleTest_MultimediaSwipeReportsVolumeEvent_FactoryEv:
+function _ZN5honda3oem7modules4testL60HondaKeyModuleTest_MultimediaSwipeReportsVolumeEvent_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  195:TEST_F(HondaKeyModuleTest, MultimediaSwipeReportsVolumeEvent) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  206:
+        -:  207:// UT_KEY_18: Multimedia area lookup rejects unmapped areas.
+        3:  208:TEST_F(HondaKeyModuleTest, MultimediaAreaLookupRejectsUnmappedAreas) {
+        1:  209:    EXPECT_NE(keyAreaFor(3), nullptr);
+        1:  210:    EXPECT_NE(keyAreaFor(10), nullptr);
+        1:  211:    EXPECT_EQ(keyAreaFor(0), nullptr);
+        1:  212:    EXPECT_EQ(keyAreaFor(11), nullptr);
+        1:  213:}
+------------------
+_ZN5honda3oem7modules4test64HondaKeyModuleTest_MultimediaAreaLookupRejectsUnmappedAreas_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test64HondaKeyModuleTest_MultimediaAreaLookupRejectsUnmappedAreas_Test8TestBodyEv called 1 returned 100% blocks executed 57%
+        1:  208:TEST_F(HondaKeyModuleTest, MultimediaAreaLookupRejectsUnmappedAreas) {
+        1:  209:    EXPECT_NE(keyAreaFor(3), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:  210:    EXPECT_NE(keyAreaFor(10), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:  211:    EXPECT_EQ(keyAreaFor(0), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+call   15 never executed
+        1:  212:    EXPECT_EQ(keyAreaFor(11), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  213:}
+------------------
+_ZNK5honda3oem7modules4testL70HondaKeyModuleTest_MultimediaAreaLookupRejectsUnmappedAreas_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL70HondaKeyModuleTest_MultimediaAreaLookupRejectsUnmappedAreas_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  208:TEST_F(HondaKeyModuleTest, MultimediaAreaLookupRejectsUnmappedAreas) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL67HondaKeyModuleTest_MultimediaAreaLookupRejectsUnmappedAreas_FactoryEv:
+function _ZN5honda3oem7modules4testL67HondaKeyModuleTest_MultimediaAreaLookupRejectsUnmappedAreas_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  208:TEST_F(HondaKeyModuleTest, MultimediaAreaLookupRejectsUnmappedAreas) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  214:
+        -:  215:// UT_KEY_19: Public get rejects unsupported and unknown property reads.
+        3:  216:TEST_F(HondaKeyModuleTest, GetRejectsUnsupportedAndUnknownProperties) {
+        1:  217:    RecordingHondaKeyModule m;
+        1:  218:    m.onCreate();
+        1:  219:    VehiclePropValue request{};
+        1:  220:    request.prop = kHwKeyInput;
+        1:  221:    StatusCode status = StatusCode::OK;
+        1:  222:    EXPECT_EQ(m.get(request, &status), nullptr);
+        1:  223:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+        1:  224:    request.prop = 0x7F001234;
+        1:  225:    EXPECT_EQ(m.get(request, &status), nullptr);
+        1:  226:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+        1:  227:}
+------------------
+_ZN5honda3oem7modules4test65HondaKeyModuleTest_GetRejectsUnsupportedAndUnknownProperties_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test65HondaKeyModuleTest_GetRejectsUnsupportedAndUnknownProperties_Test8TestBodyEv called 1 returned 100% blocks executed 55%
+        1:  216:TEST_F(HondaKeyModuleTest, GetRejectsUnsupportedAndUnknownProperties) {
+        1:  217:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  218:    m.onCreate();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  219:    VehiclePropValue request{};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+        1:  220:    request.prop = kHwKeyInput;
+        1:  221:    StatusCode status = StatusCode::OK;
+        1:  222:    EXPECT_EQ(m.get(request, &status), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  223:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  224:    request.prop = 0x7F001234;
+        1:  225:    EXPECT_EQ(m.get(request, &status), nullptr);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+branch  9 taken 1 (fallthrough)
+branch 10 taken 0 (throw)
+call   11 returned 1
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 never executed
+call   16 never executed
+call   17 never executed
+        1:  226:    EXPECT_EQ(status, StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+call    8 returned 1
+call    9 returned 1
+call   10 never executed
+call   11 never executed
+        1:  227:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL71HondaKeyModuleTest_GetRejectsUnsupportedAndUnknownProperties_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL71HondaKeyModuleTest_GetRejectsUnsupportedAndUnknownProperties_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  216:TEST_F(HondaKeyModuleTest, GetRejectsUnsupportedAndUnknownProperties) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL68HondaKeyModuleTest_GetRejectsUnsupportedAndUnknownProperties_FactoryEv:
+function _ZN5honda3oem7modules4testL68HondaKeyModuleTest_GetRejectsUnsupportedAndUnknownProperties_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  216:TEST_F(HondaKeyModuleTest, GetRejectsUnsupportedAndUnknownProperties) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  228:
+        -:  229:// UT_KEY_20: Public set routes a valid key input and rejects malformed records.
+        3:  230:TEST_F(HondaKeyModuleTest, PublicSetRoutesValidKeyInput) {
+        1:  231:    RecordingHondaKeyModule m;
+        1:  232:    m.markInputLive();
+        1:  233:    VehiclePropValue v{}; v.prop = kHwKeyInput; v.value.int32Values = {kKeyActionDown, 87};
+        1:  234:    EXPECT_EQ(m.set(v), StatusCode::OK);
+        1:  235:    v.value.int32Values = {kKeyActionUp, 87};
+        1:  236:    EXPECT_EQ(m.set(v), StatusCode::OK);
+        1:  237:    v.value.int32Values = {kKeyActionDown};
+        1:  238:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+        1:  239:    EXPECT_EQ(m.writes.size(), 2u);
+        1:  240:}
+------------------
+_ZN5honda3oem7modules4test52HondaKeyModuleTest_PublicSetRoutesValidKeyInput_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test52HondaKeyModuleTest_PublicSetRoutesValidKeyInput_Test8TestBodyEv called 1 returned 100% blocks executed 58%
+        1:  230:TEST_F(HondaKeyModuleTest, PublicSetRoutesValidKeyInput) {
+        1:  231:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  232:    m.markInputLive();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  233:    VehiclePropValue v{}; v.prop = kHwKeyInput; v.value.int32Values = {kKeyActionDown, 87};
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+call    3 returned 1
+call    4 returned 1
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+        1:  234:    EXPECT_EQ(m.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  235:    v.value.int32Values = {kKeyActionUp, 87};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  236:    EXPECT_EQ(m.set(v), StatusCode::OK);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  237:    v.value.int32Values = {kKeyActionDown};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  238:    EXPECT_EQ(m.set(v), StatusCode::INVALID_ARG);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  239:    EXPECT_EQ(m.writes.size(), 2u);
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  240:}
+call    0 returned 1
+call    1 returned 1
+call    2 never executed
+call    3 never executed
+------------------
+_ZNK5honda3oem7modules4testL58HondaKeyModuleTest_PublicSetRoutesValidKeyInput_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL58HondaKeyModuleTest_PublicSetRoutesValidKeyInput_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  230:TEST_F(HondaKeyModuleTest, PublicSetRoutesValidKeyInput) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL55HondaKeyModuleTest_PublicSetRoutesValidKeyInput_FactoryEv:
+function _ZN5honda3oem7modules4testL55HondaKeyModuleTest_PublicSetRoutesValidKeyInput_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  230:TEST_F(HondaKeyModuleTest, PublicSetRoutesValidKeyInput) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  241:
+        -:  242:// UT_KEY_21: Startup-held gesture key and its release remain suppressed.
+        3:  243:TEST_F(HondaKeyModuleTest, StartupHeldGestureAndReleaseAreSuppressed) {
+        1:  244:    RecordingHondaKeyModule m;
+        1:  245:    uint8_t payload[kGestureResultSize]{};
+        1:  246:    payload[kGestureMultimediaOffset + 3] = 0x20;
+        1:  247:    payload[kGestureMultimediaOffset + 5] = 6;
+        1:  248:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+        1:  249:    payload[kGestureMultimediaOffset + 3] = 0;
+        1:  250:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+        1:  251:    EXPECT_TRUE(m.writes.empty());
+        1:  252:}
+------------------
+_ZN5honda3oem7modules4test65HondaKeyModuleTest_StartupHeldGestureAndReleaseAreSuppressed_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test65HondaKeyModuleTest_StartupHeldGestureAndReleaseAreSuppressed_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  243:TEST_F(HondaKeyModuleTest, StartupHeldGestureAndReleaseAreSuppressed) {
+        1:  244:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  245:    uint8_t payload[kGestureResultSize]{};
+        1:  246:    payload[kGestureMultimediaOffset + 3] = 0x20;
+        1:  247:    payload[kGestureMultimediaOffset + 5] = 6;
+        1:  248:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  249:    payload[kGestureMultimediaOffset + 3] = 0;
+        1:  250:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  251:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  252:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL71HondaKeyModuleTest_StartupHeldGestureAndReleaseAreSuppressed_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL71HondaKeyModuleTest_StartupHeldGestureAndReleaseAreSuppressed_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  243:TEST_F(HondaKeyModuleTest, StartupHeldGestureAndReleaseAreSuppressed) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL68HondaKeyModuleTest_StartupHeldGestureAndReleaseAreSuppressed_FactoryEv:
+function _ZN5honda3oem7modules4testL68HondaKeyModuleTest_StartupHeldGestureAndReleaseAreSuppressed_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  243:TEST_F(HondaKeyModuleTest, StartupHeldGestureAndReleaseAreSuppressed) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  253:
+        -:  254:// UT_KEY_22: Gesture swipe over the repeat limit is dropped without an event.
+        3:  255:TEST_F(HondaKeyModuleTest, GestureSwipeOverRepeatLimitIsDropped) {
+        1:  256:    RecordingHondaKeyModule m;
+        1:  257:    uint8_t payload[kGestureResultSize]{};
+        1:  258:    payload[kGestureMultimediaOffset + 2] = 0x02;
+        1:  259:    payload[kGestureMultimediaOffset + 4] = static_cast<uint8_t>(kKeyRepeatMax + 1);
+        1:  260:    payload[kGestureMultimediaOffset + 5] = 9;
+        1:  261:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+        1:  262:    EXPECT_TRUE(m.writes.empty());
+        1:  263:}
+------------------
+_ZN5honda3oem7modules4test60HondaKeyModuleTest_GestureSwipeOverRepeatLimitIsDropped_Test8TestBodyEv:
+function _ZN5honda3oem7modules4test60HondaKeyModuleTest_GestureSwipeOverRepeatLimitIsDropped_Test8TestBodyEv called 1 returned 100% blocks executed 56%
+        1:  255:TEST_F(HondaKeyModuleTest, GestureSwipeOverRepeatLimitIsDropped) {
+        1:  256:    RecordingHondaKeyModule m;
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  257:    uint8_t payload[kGestureResultSize]{};
+        1:  258:    payload[kGestureMultimediaOffset + 2] = 0x02;
+        1:  259:    payload[kGestureMultimediaOffset + 4] = static_cast<uint8_t>(kKeyRepeatMax + 1);
+        1:  260:    payload[kGestureMultimediaOffset + 5] = 9;
+        1:  261:    EXPECT_TRUE(m.onGestureResult(payload, sizeof(payload)));
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+branch  5 taken 1 (fallthrough)
+branch  6 taken 0 (throw)
+call    7 returned 1
+branch  8 taken 1 (fallthrough)
+branch  9 taken 0 (throw)
+call   10 returned 1
+call   11 returned 1
+call   12 returned 1
+call   13 never executed
+call   14 never executed
+        1:  262:    EXPECT_TRUE(m.writes.empty());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 1
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+call   10 returned 1
+call   11 never executed
+call   12 never executed
+        1:  263:}
+call    0 returned 1
+call    1 never executed
+------------------
+_ZNK5honda3oem7modules4testL66HondaKeyModuleTest_GestureSwipeOverRepeatLimitIsDropped_registeredMUlvE_clEv:
+function _ZNK5honda3oem7modules4testL66HondaKeyModuleTest_GestureSwipeOverRepeatLimitIsDropped_registeredMUlvE_clEv called 1 returned 100% blocks executed 54%
+        1:  255:TEST_F(HondaKeyModuleTest, GestureSwipeOverRepeatLimitIsDropped) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0 (throw)
+call    5 returned 1
+call    6 returned 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0 (throw)
+call    9 returned 1
+branch 10 taken 1 (fallthrough)
+branch 11 taken 0 (throw)
+call   12 returned 1
+call   13 returned 1
+call   14 returned 1
+call   15 returned 1
+call   16 never executed
+call   17 never executed
+call   18 never executed
+call   19 never executed
+------------------
+_ZN5honda3oem7modules4testL63HondaKeyModuleTest_GestureSwipeOverRepeatLimitIsDropped_FactoryEv:
+function _ZN5honda3oem7modules4testL63HondaKeyModuleTest_GestureSwipeOverRepeatLimitIsDropped_FactoryEv called 1 returned 100% blocks executed 100%
+        1:  255:TEST_F(HondaKeyModuleTest, GestureSwipeOverRepeatLimitIsDropped) {
+call    0 returned 1
+call    1 returned 1
+------------------
+        -:  264:
+        -:  265:} // namespace honda::oem::modules::test

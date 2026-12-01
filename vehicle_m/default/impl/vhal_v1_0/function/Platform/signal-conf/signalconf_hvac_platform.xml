@@ -1,0 +1,1820 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ * Honda HVAC Platform CAN signal configuration
+ * Bus: Honda 26M — CENTER_* received, NAVI_* transmitted
+ *
+ * GENERATED. scripts/gen_hvac_platform_xml.py - -fork; do not hand-edit.
+ *
+ * ── Provenance ──────────────────────────────────────────────────────────────
+ * Forked from signalconf_hvac_platform.xml
+ *   sha256 5613b131306af34e5286b3e82212ca1af360dda51d2e8f272a0869fcb4257314
+ * The section below, down to the end of the Property section, is that file's
+ * text VERBATIM — it is the schema contract and is platform-neutral. Diff it
+ * against a newer upstream revision to see schema changes on their own; the
+ * Honda-specific parts start at the frame narrative further down.
+ *
+ * ── Why this is a separate file ─────────────────────────────────────────────
+ * Wagoneer and Honda are different vehicles on different frames, and both
+ * define the same AOSP properties — merged, there would be two <property>
+ * blocks and two signal sets behind one propId. The parser hardcodes
+ * /vendor/etc/hvac_platform/signalconf_hvac_platform.xml, so a Honda build
+ * installs THIS file at that path (see the patch header).
+ *
+ * ── Converted so far ────────────────────────────────────────────────────────
+ * HVAC_POWER_ON, HVAC_DEFROSTER, HVAC_RECIRC_ON, HVAC_AC_ON, HVAC_AUTO_ON, HVAC_DUAL_ON, HVAC_FAN_SPEED, HVAC_FAN_DIRECTION, HVAC_SEAT_VENTILATION, HVAC_STEERING_WHEEL_HEAT, HVAC_SEAT_TEMPERATURE, HVAC_TEMPERATURE_SET, HVAC_TEMPERATURE_DISPLAY_UNITS, HONDA_ELT_FEATURE, HONDA_ELT_STATE, HONDA_HCS_ACTIVE, HONDA_HCS_ACTIVE_FR, HONDA_HCS_ACTIVE_RR, HONDA_HCS_ELT_MODE, HONDA_HCS_EQUIP_FEATURE, HONDA_HCS_FEATURE, HONDA_HCS_HIP_STATE, HONDA_HCS_HSW_STATE, HONDA_HCS_LASTINPUT, HONDA_HCS_RR_SEAT_STATUS, HONDA_HCS_SEAT_AUTO, HONDA_HCS_VAR_FR, HONDA_HCS_VAR_RR, HONDA_HSW_ACTIVE, HONDA_HSW_LASTINPUT, HONDA_HVAC_ACTIVE, HONDA_HVAC_ACVARIATION, HONDA_HVAC_AC_ON, HONDA_HVAC_AC_STATUS, HONDA_HVAC_ASIA_MODE, HONDA_HVAC_ASIA_MODE_FEATURE, HONDA_HVAC_AUTO_ON, HONDA_HVAC_CLEANAIR_STATE, HONDA_HVAC_CURRENT_TEMP, HONDA_HVAC_DEFROSTER, HONDA_HVAC_DEICER_EQUIP_INFO, HONDA_HVAC_FAN_SPEED, HONDA_HVAC_FR_AUTO, HONDA_HVAC_GET_DEICER, HONDA_HVAC_HCS_FEEDBACK, HONDA_HVAC_HEATEDMIRROR_FEATURE, HONDA_HVAC_ION, HONDA_HVAC_ION_VARIATION, HONDA_HVAC_LASTINPUT, HONDA_HVAC_LEAVINGAC_STARTUP, HONDA_HVAC_LHRH_DISP, HONDA_HVAC_LIMITDISP, HONDA_HVAC_MAX_COOL_FEATURE, HONDA_HVAC_MODE, HONDA_HVAC_NAVI_STATUS, HONDA_HVAC_PM_FEATURE, HONDA_HVAC_PM_INDENSITY, HONDA_HVAC_REAR_DEF_EQUIP_INFO, HONDA_HVAC_REAR_LOCK, HONDA_HVAC_RECIRC, HONDA_HVAC_RR_AUTO, HONDA_HVAC_RR_FUNC_FEATURE, HONDA_HVAC_SET_DEICER_SW, HONDA_HVAC_STATE_FRFANAUTO, HONDA_HVAC_STATE_HCSAUTO, HONDA_HVAC_STATE_HCSCOOPERATION, HONDA_HVAC_STATE_MODEAUTO, HONDA_HVAC_STATE_RECFRSAUTO, HONDA_HVAC_SYNC, HONDA_HVAC_SYSTEM_ON, HONDA_HVAC_TEMPERATURE_VALUE, HONDA_HVAC_TEMPVARIATION, HONDA_SRS_DR_BELT_STATUS, HVAC_ELECTRIC_DEFROSTER_ON, HVAC_TEMPERATURE_CURRENT, HONDA_HSW_FEATURE, HONDA_HCS_STATE_NOTIMER, HONDA_HVAC_RAPID_HOT_ON, HONDA_HVAC_RECOMMEND_ON, HONDA_HVAC_RAPID_COOL_ON, HONDA_HVAC_PERSONAL_ACSET_WITH_RR, HONDA_HVAC_SEND_SUN_ANGLE, HONDA_HVAC_TEMPERATURE_UPDOWN, HONDA_HVAC_AUTO_SET, HONDA_ELT_SET_MTRACT_OFFSET, HONDA_ELT_MODE_SET_OPERATION, HONDA_ELT_SET_OPENCLOSE, HONDA_HVAC_SET_PARAM_OPERATION, HONDA_HVAC_SET_PARAM_RR_OPERATION, HONDA_CUSTOMIZE_HVAC_AUTOCLIMATE_DR_SET, HONDA_CUSTOMIZE_HVAC_AUTOCLIMATE_AS_SET, HONDA_CUSTOMIZE_HVAC_DR_HIP_TCFI_SET, HONDA_CUSTOMIZE_HVAC_AS_HIP_TCFI_SET, HONDA_CUSTOMIZE_HVAC_DR_HIP_SW_DR_FOOT_PANEL_SET, HONDA_CUSTOMIZE_HVAC_DR_HIP_SW_DR_DOOR_PANEL_SET, HONDA_CUSTOMIZE_HVAC_DR_HIP_SW_CENTER_ARMREST_SET, HONDA_CUSTOMIZE_HVAC_AS_HIP_SW_AS_FOOT_PANEL_SET, HONDA_CUSTOMIZE_HVAC_AS_HIP_SW_AS_DOOR_PANEL_SET, HONDA_CUSTOMIZE_HVAC_AUTO_ACL_SET, HONDA_CUSTOMIZE_HVAC_CLEAN_AIR_SET, HONDA_CUSTOMIZE_HVAC_ELEC_OUTLET_AUTO_CONTR_SET, HONDA_CUSTOMIZE_HVAC_LEARN_AUTO_FUNC_SET, HONDA_CUSTOMIZE_HVAC_TEMP_CONTR_INTER_ONE_SET, HONDA_CUSTOMIZE_HVAC_LEFT_REAR_AC_INTER_SET, HONDA_CUSTOMIZE_HVAC_RIGHT_REAR_AC_INTER_SET, HONDA_CUSTOMIZE_HVAC_LEFT_REAR_HEAT_AC_INTER_SET, HONDA_CUSTOMIZE_HVAC_RIGHT_REAR_HEAT_AC_INTER_SET, HONDA_CUSTOMIZE_HVAC_ADU_CH_CUSTOM_INDIV_SET
+ * Every other property in the upstream file is NOT carried over. Their areas
+ * are Wagoneer's VehicleExtHvacZoneId values (ALL=117, LEFT=49, RIGHT=68)
+ * and Honda's sheets use AOSP seat areas (1, 4, …), so copying them would
+ * register real properties against areas this vehicle does not have — the
+ * store then refuses every write for them. They are added here as they are
+ * generated, not before.
+ *
+ * ── Signal attributes (new in config-driven revision) ───────────────────────
+ *
+ *  aosp_prop  hex   The AOSP VehicleProperty enum value this signal maps to.
+ *                   For direct signals, same as id.
+ *                   For proxy signals (e.g. passenger temp), points to the
+ *                   parent AOSP prop (e.g. HVAC_TEMPERATURE_SET = 0x15600503).
+ *
+ *  area       int   Android area ID for this signal:
+ *                     ALL=117, LEFT=49, RIGHT=68, FRONT_WINDOW=1, REAR_WINDOW=2
+ *
+ *  scale      float Encoding resolution.
+ *                     TX: raw = (float_value / scale) + offset
+ *                     RX: float = (raw * scale) + offset
+ *                   Temperature 0.5°C steps → scale='0.5'
+ *                   Integer signals → scale='1.0'
+ *
+ *  offset     float Optional (default 0.0). Two roles, both generic:
+ *                     - Normal signals: added after scaling (see above).
+ *                     - "Fixed value" signals: scale='0' + offset='<N>' means
+ *                       IGNORE the incoming value entirely and always encode
+ *                       the constant N. Used for command/enum companion
+ *                       signals that must share a frame with a real value
+ *                       signal from the SAME property write — e.g.
+ *                       HVACFunc_Req must always carry a fixed JUMP enum
+ *                       (3/6/12) whenever HVACJumpVAL is written with the
+ *                       real driver/passenger-temp or fan-speed target.
+ *                       Any signal whose aosp_prop/area match another
+ *                       signal's aosp_prop/area is encoded together from a
+ *                       single set() call (see ConvertVehiclePropValueToCanFrame()
+ *                       Step A in OemVehicleHalHvacPlatformDataParser.cpp).
+ *
+ *  readonly   int   1 = reject set() with ACCESS_DENIED.  0 = writable.
+ *
+ * ── Property section ────────────────────────────────────────────────────────
+ *
+ *  <properties> block replaces DefaultConfigHvacPlatform.h at runtime.
+ *  Each <property> declares one AOSP property with access, changeMode, and
+ *  one <area> per supported zone carrying min/max/initial values.
+ *
+ *  property attributes:
+ *    id          hex    AOSP VehicleProperty enum value
+ *    access      str    READ_WRITE | READ
+ *    changeMode  str    ON_CHANGE | STATIC | CONTINUOUS
+ *    readonly    int    1 = write-blocked at VHAL level
+ *    configarray str    comma-delimited int32 config array (for unit-list props)
+ *
+ *  area attributes:
+ *    id      int    Area ID (117=ALL, 49=LEFT, 68=RIGHT, 1=FRONT_WINDOW, 2=REAR_WINDOW, 0=global)
+ *    min     float  Minimum value (int or float, parsed as float; 0 if omitted)
+ *    max     float  Maximum value (int or float; 0 if omitted)
+ *    initial float  Initial value written to PropStore at boot
+ *    values  str    comma-delimited int32 list (for INT32_VEC static props)
+ *
+ *
+ * ── Honda frames ────────────────────────────────────────────────────────────
+ * RX  0x000002F1  dlc 8
+ * TX  0x05F8FD55  dlc 2
+ * TX  0x05F95055  dlc 2
+ * TX  0x05F99F55  dlc 2
+ * TX  0x05FAB255  dlc 8
+ * TX  0x05FAB355  dlc 8
+ * RX  0x0B45AA72  dlc 8
+ * RX  0x0CD9AD2B  dlc 16
+ * RX  0x0CD9ADE2  dlc 8
+ * RX  0x0CD9AE0C  dlc 8
+ * RX  0x0D781140  dlc 6
+ * RX  0x0DF93A51  dlc 6
+ * RX  0x0DF97B51  dlc 8
+ * RX  0x0DF98351  dlc 4
+ * RX  0x0DF99E51  dlc 8
+ * RX  0x0DFAA551  dlc 8
+ * RX  0x11F85351  dlc 8
+ * RX  0x11F8B0A2  dlc 6
+ * RX  0x11F8B151  dlc 6
+ * RX  0x11F984AC  dlc 6
+ * RX  0x11F99D51  dlc 3
+ * RX  0x15F95351  dlc 8
+ *
+ * TX  0x05F99C55  dlc 8
+ * TX  0x05FAA355  dlc 2
+ * TX  0x05FAA655  dlc 8
+ * TX  0x11F95555  dlc 2
+ * TX  0x05FABB55  dlc 8
+ * TX  0x0D7ABD50  dlc 8
+ *
+ * HondaHvacModule plans its other writes itself and sends them by signal
+ * id: each raw goes into its field as given, so scale, offset and map= do
+ * not apply to those signals, and aosp_prop names the property that drives
+ * them. They share frames with this file's own signals, and the TX cache
+ * keeps every field of a frame as last sent.
+ *
+ * The map= attribute is read in OPPOSITE orientations by direction —
+ * raw:aosp on dir='in', aosp:raw on dir='out' — and the two are NOT
+ * inverses of each other, upstream or here. See the per-signal comments.
+ *
+ * Open questions on these properties are tracked in
+ * integration/HAPPI-SPEC-GAPS.md, not here.
+-->
+<model name='HVAC_PLATFORM'>
+<signalconf>
+
+  <properties>
+    <!-- The AOSP HVAC properties are registered and served by HondaHvacModule
+         (HondaHvacAosp.cpp). The signals below decode into them, and
+         HvacPlatform routes each decoded value to that owner. -->
+  </properties>
+
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+  <!-- Raws absent from map= below. getHvacData() publishes nothing for them and the property keeps its previous value, which is behaviorOnInputOutOfRange = RETAIN_PREVIOUS. -->
+  <!--   raws 8-14 = out of range per the sheet -->
+  <frame id='0x0DF97B51' dlen='8' autoReg='1' dir='in'>
+      <!-- CENTER_C_TEMPVARIATION_AC — HondaHvacModule input (AOSP HVAC variation, kept for the next start) -->
+      <signal id='0x2140F37D' aosp_prop='0x2140F37D' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='2' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_ACVARIATION — HondaHvacModule input (AOSP HVAC variation, kept for the next start) -->
+      <signal id='0x2140F37F' aosp_prop='0x2140F37F' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='7' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_FRFAN_AC — -> area 117 -->
+      <signal id='0x15200510' aosp_prop='0x15200510' area='117' scale='1.0' readonly='0' map='0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1,15:0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_FRDEF_AC — -> area 1 -->
+      <signal id='0x13200504' aosp_prop='0x13200504' area='1' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='5' end='5' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_RRDEF_AC — -> area 2 -->
+      <signal id='0x132005E1' aosp_prop='0x13200504' area='2' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='5' end='5' sbit='6' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_RECFRE_AC — -> area 117 -->
+      <signal id='0x15200508' aosp_prop='0x15200508' area='117' scale='1.0' readonly='0' map='0:1,1:0'>
+        <field start='4' end='4' sbit='7' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_FRAC_AC — -> area 117 -->
+      <signal id='0x15200505' aosp_prop='0x15200505' area='117' scale='1.0' readonly='0' map='0:1,1:0,2:1,3:0'>
+        <field start='4' end='4' sbit='5' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_FRFULLAUTO_AC — -> area 117 -->
+      <signal id='0x1520050A' aosp_prop='0x1520050A' area='117' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='4' end='4' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_SYNC_AC — -> area 117 -->
+      <signal id='0x15200509' aosp_prop='0x15200509' area='117' scale='1.0' readonly='0' map='0:0,1:1,3:1'>
+        <field start='3' end='3' sbit='1' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_FRFAN_AC — -> area 117 -->
+      <signal id='0x15400500' aosp_prop='0x15400500' area='117' scale='1.0' readonly='0' map='0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7,15:0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_DRMODE_AC — -> area 117 -->
+      <signal id='0x15400501' aosp_prop='0x15400501' area='117' scale='1.0' readonly='0' map='1:4,2:6,3:2,4:3,5:1,6:6'>
+        <field start='3' end='3' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_DRTEMP_AC — -> area 49 -->
+      <signal id='0x15600503' aosp_prop='0x15600503' area='49' scale='0.5' readonly='0' map='1:58,2:30,30:30,31:31,32:32,33:33,34:34,35:35,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56,57:57,58:58' sel_frame='0x0DF97B51' sel_start='6' sel_end='6' sel_sbit='2' sel_ebit='0'>
+        <field start='1' end='1' sbit='7' ebit='2'/>
+        <!-- China_25_C_Center_Specification: raws 36~63 -> 18.0..31.5, Hi 32.0; 32.0 itself does not fit the 6-bit field -->
+        <variant sel='0' scale='0.5' map='1:64,2:36,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56,57:57,58:58,59:59,60:60,61:61,62:62,63:63'/>
+        <!-- AUTO_COOLER_HEATER_specification: raws 36~56 -> 18.0..28.0 -->
+        <variant sel='1' scale='0.5' map='1:56,2:36,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56'/>
+        <!-- AUTO_COOLER_HEATER_specification: raws 36~56 -> 18.0..28.0 -->
+        <variant sel='2' scale='0.5' map='1:56,2:36,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56'/>
+        <!-- KC_KE_22_C_Center_Specification: raws 30~58 -> 15.0..29.0 -->
+        <variant sel='3' scale='0.5' map='1:58,2:30,30:30,31:31,32:32,33:33,34:34,35:35,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56,57:57,58:58'/>
+        <!-- KA_72_F_Center_Specification (Android 15 and later): raws 32~60 -> 15.0..29.0, Hi 29.5, Lo 14.5 -->
+        <variant sel='4' scale='0.5' map='1:59,2:29,32:30,33:31,34:32,35:33,36:34,37:35,38:36,39:37,40:38,41:39,42:40,43:41,44:42,45:43,46:44,47:45,48:46,49:47,50:48,51:49,52:50,53:51,54:52,55:53,56:54,57:55,58:56,59:57,60:58'/>
+      </signal>
+      <!-- CENTER_C_ASTEMP_AC — -> area 68 -->
+      <signal id='0x156005E1' aosp_prop='0x15600503' area='68' scale='0.5' readonly='0' map='1:58,2:30,30:30,31:31,32:32,33:33,34:34,35:35,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56,57:57,58:58' sel_frame='0x0DF97B51' sel_start='6' sel_end='6' sel_sbit='2' sel_ebit='0'>
+        <field start='2' end='2' sbit='7' ebit='2'/>
+        <!-- China_25_C_Center_Specification: raws 36~63 -> 18.0..31.5, Hi 32.0; 32.0 itself does not fit the 6-bit field -->
+        <variant sel='0' scale='0.5' map='1:64,2:36,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56,57:57,58:58,59:59,60:60,61:61,62:62,63:63'/>
+        <!-- AUTO_COOLER_HEATER_specification: raws 36~56 -> 18.0..28.0 -->
+        <variant sel='1' scale='0.5' map='1:56,2:36,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56'/>
+        <!-- AUTO_COOLER_HEATER_specification: raws 36~56 -> 18.0..28.0 -->
+        <variant sel='2' scale='0.5' map='1:56,2:36,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56'/>
+        <!-- KC_KE_22_C_Center_Specification: raws 30~58 -> 15.0..29.0 -->
+        <variant sel='3' scale='0.5' map='1:58,2:30,30:30,31:31,32:32,33:33,34:34,35:35,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56,57:57,58:58'/>
+        <!-- KA_72_F_Center_Specification (Android 15 and later): raws 32~60 -> 15.0..29.0, Hi 29.5, Lo 14.5 -->
+        <variant sel='4' scale='0.5' map='1:59,2:29,32:30,33:31,34:32,35:33,36:34,37:35,38:36,39:37,40:38,41:39,42:40,43:41,44:42,45:43,46:44,47:45,48:46,49:47,50:48,51:49,52:50,53:51,54:52,55:53,56:54,57:55,58:56,59:57,60:58'/>
+      </signal>
+      <!-- CENTER_C_TEMPVARIATION_AC — -> area 0 -->
+      <signal id='0x1140050E' aosp_prop='0x1140050E' area='0' scale='1.0' readonly='0' map='0:48,1:48,2:48,3:48,4:49'>
+        <field start='6' end='6' sbit='2' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_ACTIVE_AC — -> area 0 -->
+      <signal id='0x2140B04C' aosp_prop='0x2140B04C' area='0' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='5' end='5' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_ACVARIATION — -> area 0 -->
+      <signal id='0x2140010F' aosp_prop='0x2140010F' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='7' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_FRAC_AC — -> area 0 -->
+      <signal id='0x21400104' aosp_prop='0x21400104' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='5' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_DRMODE_AC_ASIA — -> area 0 -->
+      <signal id='0x2140B059' aosp_prop='0x2140B059' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASIA_MODE_FEATURE — -> area 0 -->
+      <signal id='0x2140B05A' aosp_prop='0x2140B05A' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_FRFULLAUTO_AC — -> area 0 -->
+      <signal id='0x2120011C' aosp_prop='0x2120011C' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_FRDEF_AC — -> area 1 -->
+      <signal id='0x23400106' aosp_prop='0x23400106' area='1' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_RRDEF_AC — -> area 2 -->
+      <signal id='0x234001E1' aosp_prop='0x23400106' area='2' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='6' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_FRFAN_AC — element [0] -->
+      <signal id='0x21410100' aosp_prop='0x21410100' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_FRFANAUTO_AC — element [0] -->
+      <signal id='0x21410131' aosp_prop='0x21410131' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='4' end='4' sbit='2' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRMODEAUTO_AC — element [1] -->
+      <signal id='0x2141E000' aosp_prop='0x21410131' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='4' end='4' sbit='1' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_ASMODEAUTO_AC — element [2] -->
+      <signal id='0x2141E001' aosp_prop='0x21410131' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='4' end='4' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_DRTEMPAUTO_AC — element [3] -->
+      <signal id='0x2141E002' aosp_prop='0x21410131' area='0' scale='1.0' readonly='0' index='3'>
+        <field start='7' end='7' sbit='6' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_RECFRSAUTO_AC — element [4] -->
+      <signal id='0x2141E003' aosp_prop='0x21410131' area='0' scale='1.0' readonly='0' index='4'>
+        <field start='7' end='7' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_ION_AC — -> area 0 -->
+      <signal id='0x21200118' aosp_prop='0x21200118' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_ION_VARIATION_AC — -> area 0 -->
+      <signal id='0x2140013D' aosp_prop='0x2140013D' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='2' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_LASTINPUT_AC — -> area 0 -->
+      <signal id='0x2140B040' aosp_prop='0x2140B040' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_LHRH_DISP — -> area 0 -->
+      <signal id='0x21400110' aosp_prop='0x21400110' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_DRMODE_AC — element [0] -->
+      <signal id='0x21410103' aosp_prop='0x21410103' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='3' end='3' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASMODE_AC — element [1] -->
+      <signal id='0x2141E005' aosp_prop='0x21410103' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='3' end='3' sbit='4' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRMODE_AC_ASIA — element [3] -->
+      <signal id='0x2141E006' aosp_prop='0x21410103' area='0' scale='1.0' readonly='0' index='3'>
+        <field start='7' end='7' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_FEATURE_RRDEF — -> area 0 -->
+      <signal id='0x21400141' aosp_prop='0x21400141' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_RECFRE_AC — -> area 0 -->
+      <signal id='0x21400105' aosp_prop='0x21400105' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_STATE_FRFANAUTO :: CENTER_C_FRFANAUTO_AC — front; without rear the property is HVAC_ALL (H1) -->
+      <signal id='0x2540B046' aosp_prop='0x2540B046' area='117' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='2' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRMODEAUTO_AC — -> area 1 -->
+      <signal id='0x2540B047' aosp_prop='0x2540B047' area='1' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='1' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_ASMODEAUTO_AC — -> area 4 -->
+      <signal id='0x2540B0E3' aosp_prop='0x2540B047' area='4' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_RECFRSAUTO_AC — -> area 117 -->
+      <signal id='0x2540B048' aosp_prop='0x2540B048' area='117' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_SYNC_AC — -> area 0 -->
+      <signal id='0x21400102' aosp_prop='0x21400102' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='1' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_ACTIVE_AC — -> area 0 -->
+      <signal id='0x21200107' aosp_prop='0x21200107' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_DRTEMP_AC — element [0] -->
+      <signal id='0x21410101' aosp_prop='0x21410101' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='1' end='1' sbit='7' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_ASTEMP_AC — element [1] -->
+      <signal id='0x2141E00F' aosp_prop='0x21410101' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='2' end='2' sbit='7' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_05TEMPSTEP_AC — element [3] -->
+      <signal id='0x2141E010' aosp_prop='0x21410101' area='0' scale='1.0' readonly='0' index='3'>
+        <field start='7' end='7' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_TEMPVARIATION_AC — -> area 0 -->
+      <signal id='0x21400127' aosp_prop='0x21400127' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='2' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_RRDEF_AC — -> area 2 -->
+      <signal id='0x13200514' aosp_prop='0x13200514' area='2' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='5' end='5' sbit='6' ebit='6'/>
+      </signal>
+  </frame>
+
+
+  <!-- TX  NAVI_05F95055 (Extended, 3000 ms): designator + command + data, encoded together from one set() -->
+  <frame id='0x05F95055' dlen='2' autoReg='0' dir='out'>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 117 -->
+      <signal id='0x152005E1' aosp_prop='0x15200510' area='117' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 1 -->
+      <signal id='0x152005E2' aosp_prop='0x15200510' area='117' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x152005E3' aosp_prop='0x15200510' area='117' scale='1.0' readonly='0' map='0:0,1:3'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 1 -->
+      <signal id='0x132005E2' aosp_prop='0x13200504' area='1' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 8 for area 1 -->
+      <signal id='0x132005E3' aosp_prop='0x13200504' area='1' scale='0' offset='8' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x132005E4' aosp_prop='0x13200504' area='1' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 2 -->
+      <signal id='0x132005E5' aosp_prop='0x13200504' area='2' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 9 for area 2 -->
+      <signal id='0x132005E6' aosp_prop='0x13200504' area='2' scale='0' offset='9' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x132005E7' aosp_prop='0x13200504' area='2' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 117 -->
+      <signal id='0x152005E4' aosp_prop='0x15200508' area='117' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 11 -->
+      <signal id='0x152005E5' aosp_prop='0x15200508' area='117' scale='0' offset='11' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x152005E6' aosp_prop='0x15200508' area='117' scale='1.0' readonly='0' map='0:1,1:0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 117 -->
+      <signal id='0x152005E7' aosp_prop='0x15200505' area='117' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 2 -->
+      <signal id='0x152005E8' aosp_prop='0x15200505' area='117' scale='0' offset='2' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x152005E9' aosp_prop='0x15200505' area='117' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 117 -->
+      <signal id='0x152005EA' aosp_prop='0x1520050A' area='117' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 1 -->
+      <signal id='0x152005EB' aosp_prop='0x1520050A' area='117' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x152005EC' aosp_prop='0x1520050A' area='117' scale='1.0' readonly='0' map='1:1'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 117 -->
+      <signal id='0x152005ED' aosp_prop='0x15200509' area='117' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 10 -->
+      <signal id='0x152005EE' aosp_prop='0x15200509' area='117' scale='0' offset='10' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x152005EF' aosp_prop='0x15200509' area='117' scale='1.0' readonly='0' map='0:1,1:0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 117 -->
+      <signal id='0x154005E1' aosp_prop='0x15400500' area='117' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 5 -->
+      <signal id='0x154005E2' aosp_prop='0x15400500' area='117' scale='0' offset='5' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, 1..7 unconverted -->
+      <signal id='0x154005E3' aosp_prop='0x15400500' area='117' scale='1.0' readonly='0' map='1:1,2:2,3:3,4:4,5:5,6:6,7:7'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 117 -->
+      <signal id='0x154005E4' aosp_prop='0x15400501' area='117' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, from the property value -->
+      <signal id='0x154005E5' aosp_prop='0x15400501' area='117' scale='1.0' readonly='0' map='1:3,2:3,3:3,4:8,6:3'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x154005E6' aosp_prop='0x15400501' area='117' scale='1.0' readonly='0' map='1:1,2:3,3:2,4:1,6:4'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 1 for area 49 -->
+      <signal id='0x156005E2' aosp_prop='0x15600503' area='49' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 7 -->
+      <signal id='0x156005E3' aosp_prop='0x15600503' area='49' scale='0' offset='7' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value / 0.5, by C_TEMPVARIATION_AC -->
+      <signal id='0x156005E4' aosp_prop='0x15600503' area='49' scale='0.5' readonly='0' sel_frame='0x0DF97B51' sel_start='6' sel_end='6' sel_sbit='2' sel_ebit='0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+        <!-- KA_72_F_Center_Specification (Android 15 and later): 14.5..29.5 -> raws 57~87; the others value / 0.5 -->
+        <variant sel='4' scale='0.5' offset='28'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 2 for area 68 -->
+      <signal id='0x156005E5' aosp_prop='0x15600503' area='68' scale='0' offset='2' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 7 -->
+      <signal id='0x156005E6' aosp_prop='0x15600503' area='68' scale='0' offset='7' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value / 0.5, by C_TEMPVARIATION_AC -->
+      <signal id='0x156005E7' aosp_prop='0x15600503' area='68' scale='0.5' readonly='0' sel_frame='0x0DF97B51' sel_start='6' sel_end='6' sel_sbit='2' sel_ebit='0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+        <!-- KA_72_F_Center_Specification (Android 15 and later): 14.5..29.5 -> raws 57~87; the others value / 0.5 -->
+        <variant sel='4' scale='0.5' offset='28'/>
+      </signal>
+      <!-- NAVI_C_ACSEATDESIGN_05F95055 — designator, fixed 0 for area 2 -->
+      <signal id='0x132005E8' aosp_prop='0x13200514' area='2' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- NAVI_C_ACOPECOMMAND_05F95055 — operation, fixed 9 -->
+      <signal id='0x132005E9' aosp_prop='0x13200514' area='2' scale='0' offset='9' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_ACOPEDATA_05F95055 — value, from the property value -->
+      <signal id='0x132005EA' aosp_prop='0x13200514' area='2' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_HOT_ON :: NAVI_C_ACSEATDESIGN_05F95055 — all seats -->
+      <signal id='0x2120B044' aosp_prop='0x2120B044' area='0' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_HOT_ON :: NAVI_C_ACOPECOMMAND_05F95055 — main operation -->
+      <signal id='0x2541E0A8' aosp_prop='0x2120B044' area='0' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_HOT_ON :: NAVI_C_ACOPEDATA_05F95055 — quick heating on -->
+      <signal id='0x2541E0A9' aosp_prop='0x2120B044' area='0' scale='0' offset='66' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_RECOMMEND_ON :: NAVI_C_ACSEATDESIGN_05F95055 — all seats -->
+      <signal id='0x2120B045' aosp_prop='0x2120B045' area='0' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_RECOMMEND_ON :: NAVI_C_ACOPECOMMAND_05F95055 — main operation -->
+      <signal id='0x2541E0AA' aosp_prop='0x2120B045' area='0' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_RECOMMEND_ON :: NAVI_C_ACOPEDATA_05F95055 — omakase on -->
+      <signal id='0x2541E0AB' aosp_prop='0x2120B045' area='0' scale='0' offset='67' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_COOL_ON :: NAVI_C_ACSEATDESIGN_05F95055 — all seats -->
+      <signal id='0x2120B051' aosp_prop='0x2120B051' area='0' scale='0' offset='0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_COOL_ON :: NAVI_C_ACOPECOMMAND_05F95055 — main operation -->
+      <signal id='0x2541E0AC' aosp_prop='0x2120B051' area='0' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_COOL_ON :: NAVI_C_ACOPEDATA_05F95055 — quick cooling on -->
+      <signal id='0x2541E0AD' aosp_prop='0x2120B051' area='0' scale='0' offset='65' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_TEMPERATURE_UPDOWN :: NAVI_C_ACSEATDESIGN_05F95055 -->
+      <signal id='0x21410111' aosp_prop='0x21410111' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_TEMPERATURE_UPDOWN :: NAVI_C_ACOPECOMMAND_05F95055 -->
+      <signal id='0x2141E061' aosp_prop='0x21410111' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_TEMPERATURE_UPDOWN :: NAVI_C_ACOPEDATA_05F95055 -->
+      <signal id='0x2141E062' aosp_prop='0x21410111' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_AUTO_SET :: NAVI_C_ACSEATDESIGN_05F95055 -->
+      <signal id='0x21410113' aosp_prop='0x21410113' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_AUTO_SET :: NAVI_C_ACOPECOMMAND_05F95055 -->
+      <signal id='0x2141E063' aosp_prop='0x21410113' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_AUTO_SET :: NAVI_C_ACOPEDATA_05F95055 -->
+      <signal id='0x2141E064' aosp_prop='0x21410113' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+  </frame>
+
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) -->
+  <frame id='0x11F8B0A2' dlen='6' autoReg='1' dir='in'>
+      <!-- CENTER_C_VAR_HCS — HondaHvacModule input (AOSP HVAC variation, kept for the next start) -->
+      <signal id='0x2140F380' aosp_prop='0x2140F380' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='3' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRHCS — -> area 1 -->
+      <signal id='0x15400513' aosp_prop='0x15400513' area='1' scale='1.0' readonly='0' map='0:0,1:0,2:0,3:0,4:3,5:2,6:1,7:0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASHCS — -> area 4 -->
+      <signal id='0x154005E7' aosp_prop='0x15400513' area='4' scale='1.0' readonly='0' map='0:0,1:0,2:0,3:0,4:3,5:2,6:1,7:0'>
+        <field start='0' end='0' sbit='3' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_DRHCS — -> area 1 -->
+      <signal id='0x1540050B' aosp_prop='0x1540050B' area='1' scale='1.0' readonly='0' map='0:0,1:3,2:2,3:1,4:-3,5:-2,6:-1,7:0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASHCS — -> area 4 -->
+      <signal id='0x154005EE' aosp_prop='0x1540050B' area='4' scale='1.0' readonly='0' map='0:0,1:3,2:2,3:1,4:-3,5:-2,6:-1,7:0'>
+        <field start='0' end='0' sbit='3' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_ACTIVE_HCS — -> area 0 -->
+      <signal id='0x2140B04D' aosp_prop='0x2140B04D' area='0' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='1' end='1' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_ACTIVE_HCS — -> area 0 -->
+      <signal id='0x21400136' aosp_prop='0x21400136' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_VAR_HCS — element [0] -->
+      <signal id='0x2141B04F' aosp_prop='0x2141B04F' area='0' scale='1.0' readonly='0' index='0' map='0:1,1:2,2:1'>
+        <field start='1' end='1' sbit='3' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_VAR_HCS — element [1] -->
+      <signal id='0x2141B0E1' aosp_prop='0x2141B04F' area='0' scale='1.0' readonly='0' index='1' map='0:2,1:1,2:1'>
+        <field start='1' end='1' sbit='3' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_LASTINPUT_HCS — -> area 0 -->
+      <signal id='0x2140B041' aosp_prop='0x2140B041' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='6' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_DRHCSAUTO — element [0] -->
+      <signal id='0x21410125' aosp_prop='0x21410125' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='0' end='0' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_ASHCSAUTO — element [1] -->
+      <signal id='0x214101FC' aosp_prop='0x21410125' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='0' end='0' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_VAR_HCS — -> area 0 -->
+      <signal id='0x2140012A' aosp_prop='0x2140012A' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='3' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRHCS — element [0] -->
+      <signal id='0x2141010E' aosp_prop='0x2141010E' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASHCS — element [1] -->
+      <signal id='0x2141E004' aosp_prop='0x2141010E' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='0' end='0' sbit='3' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_DRHCSAUTO — -> area 1 -->
+      <signal id='0x2540B049' aosp_prop='0x2540B049' area='1' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_ASHCSAUTO — -> area 4 -->
+      <signal id='0x2540B0E1' aosp_prop='0x2540B049' area='4' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='0' ebit='0'/>
+      </signal>
+      <!-- HONDA_HCS_STATE_NOTIMER :: CENTER_C_DRHCS — input: HCS state with timer -->
+      <signal id='0x2140F0A0' aosp_prop='0x2140F0A0' area='1' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- HONDA_HCS_STATE_NOTIMER :: CENTER_C_ASHCS — input: HCS state with timer -->
+      <signal id='0x2541E0A6' aosp_prop='0x2140F0A0' area='4' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='1'/>
+      </signal>
+      <!-- HONDA_HCS_STATE_NOTIMER :: CENTER_C_DRHCS_NOTIMER — input: HCS state without timer -->
+      <signal id='0x2140F0A1' aosp_prop='0x2140F0A1' area='1' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='4' ebit='3'/>
+      </signal>
+      <!-- HONDA_HCS_STATE_NOTIMER :: CENTER_C_ASHCS_NOTIMER — input: HCS state without timer -->
+      <signal id='0x2541E0A7' aosp_prop='0x2140F0A1' area='4' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='4' ebit='3'/>
+      </signal>
+      <!-- HONDA_HCS_STATE_NOTIMER :: CENTER_C_HCS_AVAIL_INFO — gate -->
+      <signal id='0x2140F0A2' aosp_prop='0x2140F0A2' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='1' ebit='1'/>
+      </signal>
+  </frame>
+
+
+  <!-- TX  NAVI_05F8FD55 (Extended, 3000 ms): designator + command + data, encoded together from one set() -->
+  <frame id='0x05F8FD55' dlen='2' autoReg='0' dir='out'>
+      <!-- NAVI_C_HCSSEATDESIGN — designator, fixed 1 for area 1 -->
+      <signal id='0x154005E8' aosp_prop='0x15400513' area='1' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- NAVI_C_HCSOPECOMMAND — operation, from the property value -->
+      <signal id='0x154005E9' aosp_prop='0x15400513' area='1' scale='1.0' readonly='0' map='0:1,1:3,2:3,3:3'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_HCSOPEDATA — value, from the property value -->
+      <signal id='0x154005EA' aosp_prop='0x15400513' area='1' scale='1.0' readonly='0' map='0:0,1:1,2:2,3:3'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_HCSSEATDESIGN — designator, fixed 2 for area 4 -->
+      <signal id='0x154005EB' aosp_prop='0x15400513' area='4' scale='0' offset='2' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- NAVI_C_HCSOPECOMMAND — operation, from the property value -->
+      <signal id='0x154005EC' aosp_prop='0x15400513' area='4' scale='1.0' readonly='0' map='0:1,1:3,2:3,3:3'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_HCSOPEDATA — value, from the property value -->
+      <signal id='0x154005ED' aosp_prop='0x15400513' area='4' scale='1.0' readonly='0' map='0:0,1:1,2:2,3:3'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_HCSSEATDESIGN — designator, fixed 1 for area 1 -->
+      <signal id='0x154005EF' aosp_prop='0x1540050B' area='1' scale='0' offset='1' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- NAVI_C_HCSOPECOMMAND — operation, from the property value -->
+      <signal id='0x154005F0' aosp_prop='0x1540050B' area='1' scale='1.0' readonly='0' map='-3:3,-2:3,-1:3,0:1,1:2,2:2,3:2'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_HCSOPEDATA — value, from the property value -->
+      <signal id='0x154005F1' aosp_prop='0x1540050B' area='1' scale='1.0' readonly='0' map='-3:3,-2:2,-1:1,0:0,1:1,2:2,3:3'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+      <!-- NAVI_C_HCSSEATDESIGN — designator, fixed 2 for area 4 -->
+      <signal id='0x154005F2' aosp_prop='0x1540050B' area='4' scale='0' offset='2' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- NAVI_C_HCSOPECOMMAND — operation, from the property value -->
+      <signal id='0x154005F3' aosp_prop='0x1540050B' area='4' scale='1.0' readonly='0' map='-3:3,-2:3,-1:3,0:1,1:2,2:2,3:2'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- NAVI_C_HCSOPEDATA — value, from the property value -->
+      <signal id='0x154005F4' aosp_prop='0x1540050B' area='4' scale='1.0' readonly='0' map='-3:3,-2:2,-1:1,0:0,1:1,2:2,3:3'>
+        <field start='1' end='1' sbit='7' ebit='1'/>
+      </signal>
+  </frame>
+
+
+  <!-- RX  CENTER_0DF99E51 (Extended, 300 ms) -->
+  <frame id='0x0DF99E51' dlen='8' autoReg='1' dir='in'>
+      <!-- CENTER_C_FEATURE_HSW — HondaHvacModule input (AOSP HVAC variation, kept for the next start) -->
+      <signal id='0x2140F37E' aosp_prop='0x2140F37E' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_HSW_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F37C' aosp_prop='0x2140F37C' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_HSW_STATE — -> area 0 -->
+      <signal id='0x1140050D' aosp_prop='0x1140050D' area='0' scale='1.0' readonly='0' map='0:0,1:3,2:2,3:1,4:3,5:2,6:1,7:0'>
+        <field start='1' end='1' sbit='3' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_FEATURE_HIP — element [0] -->
+      <signal id='0x21410129' aosp_prop='0x21410129' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='4' end='4' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_FEATURE_HSW — element [1] -->
+      <signal id='0x214101F4' aosp_prop='0x21410129' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='0' end='0' sbit='3' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRHIP_STATE — element [0] -->
+      <signal id='0x21410123' aosp_prop='0x21410123' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='2' end='2' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASHIP_STATE — element [1] -->
+      <signal id='0x214101F5' aosp_prop='0x21410123' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='2' end='2' sbit='4' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRHIP_FP — element [2] -->
+      <signal id='0x214101F6' aosp_prop='0x21410123' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='2' end='2' sbit='1' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_DRHIP_DP — element [3] -->
+      <signal id='0x214101F7' aosp_prop='0x21410123' area='0' scale='1.0' readonly='0' index='3'>
+        <field start='3' end='3' sbit='7' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_DRHIP_AR — element [4] -->
+      <signal id='0x214101F8' aosp_prop='0x21410123' area='0' scale='1.0' readonly='0' index='4'>
+        <field start='3' end='3' sbit='5' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_ASHIP_FP — element [5] -->
+      <signal id='0x214101F9' aosp_prop='0x21410123' area='0' scale='1.0' readonly='0' index='5'>
+        <field start='3' end='3' sbit='3' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_ASHIP_DP — element [6] -->
+      <signal id='0x214101FA' aosp_prop='0x21410123' area='0' scale='1.0' readonly='0' index='6'>
+        <field start='3' end='3' sbit='1' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_HSW_STATE — -> area 0 -->
+      <signal id='0x21400122' aosp_prop='0x21400122' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='3' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_ACTIVE_HSW — -> area 0 -->
+      <signal id='0x2140B04E' aosp_prop='0x2140B04E' area='0' scale='1.0' readonly='0' map='0:0,1:1'>
+        <field start='0' end='0' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_LASTINPUT_HSW — -> area 0 -->
+      <signal id='0x2140B042' aosp_prop='0x2140B042' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- HONDA_HSW_FEATURE :: CENTER_C_FEATURE_HSW — 0 undetermined / 1 equipped / 2 not equipped -->
+      <signal id='0x2141B050' aosp_prop='0x2141B050' area='0' index='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='2'/>
+      </signal>
+  </frame>
+
+
+  <!-- NOTE for HVAC_STEERING_WHEEL_HEAT: the sheet's write table and the CAN master disagree about what NAVI_C_HSW_OPECMD_05F99F55's raw values MEAN — raw 1: sheet says HSW ON, CAN master says Manual OFF; raw 2: sheet says HSW OFF, CAN master says Manual High; raw 3: sheet says HSW HIGH, CAN master says Manual Mid; raw 4: sheet says HSW MID, CAN master says Manual Low. The SHEET is implemented: it is the specification, and a CAN master that contradicts it is Honda's to correct or to raise a change request against. -->
+
+  <!-- TX  NAVI_05F99F55 (Extended, 3000 ms): one signal, no designator/command envelope -->
+  <frame id='0x05F99F55' dlen='2' autoReg='0' dir='out'>
+      <!-- NAVI_C_HSW_OPECMD_05F99F55 — operation, from the property value -->
+      <signal id='0x114005E1' aosp_prop='0x1140050D' area='0' scale='1.0' readonly='0' map='0:2,1:5,2:4,3:3' sel_frame='0x0DF99E51' sel_start='0' sel_end='0' sel_sbit='3' sel_ebit='2'>
+        <field start='1' end='1' sbit='7' ebit='5'/>
+        <!-- OFF/LOW/MID/HIGH type: raws 0~3 -> 0..3 -->
+        <variant sel='3' scale='1.0' map='0:2,1:5,2:4,3:3'/>
+        <!-- ON/OFF type: raws 0~1 -> 0..1 -->
+        <variant sel='1' scale='1.0' map='0:2,1:1'/>
+      </signal>
+  </frame>
+
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+  <!-- Raws absent from map= below. getHvacData() publishes nothing for them and the property keeps its previous value, which is behaviorOnInputOutOfRange = RETAIN_PREVIOUS. -->
+  <!--   raws 5-7 = out of range per the sheet -->
+
+  <!-- no TX for HVAC_TEMPERATURE_DISPLAY_UNITS: the sheet gives no 26M write signal -->
+  <!-- HONDA_ELT_FEATURE — CAN wiring only; HondaHvacModule registers 0x21400132 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DFAA551 (Extended, 300 ms) -->
+  <frame id='0x0DFAA551' dlen='8' autoReg='1' dir='in'>
+      <!-- CENTER_C_FEATURE_ELT — -> area 0 -->
+      <signal id='0x21400132' aosp_prop='0x21400132' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='1' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_LELTFAN_STATE — element [0] -->
+      <signal id='0x21410135' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='0' end='0' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_LMTRACT_H_STATE — element [1] -->
+      <signal id='0x214101E1' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='1' end='1' sbit='7' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_LMTRACT_B_STATE — element [2] -->
+      <signal id='0x214101E2' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='1' end='1' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_CLELTFAN_STATE — element [3] -->
+      <signal id='0x214101E3' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='3'>
+        <field start='0' end='0' sbit='2' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_CLMTRACT_H_STATE — element [4] -->
+      <signal id='0x214101E4' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='4'>
+        <field start='2' end='2' sbit='7' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_CLMTRACT_B_STATE — element [5] -->
+      <signal id='0x214101E5' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='5'>
+        <field start='2' end='2' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_CRELTFAN_STATE — element [6] -->
+      <signal id='0x214101E6' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='6'>
+        <field start='0' end='0' sbit='1' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_CRMTRACT_H_STATE — element [7] -->
+      <signal id='0x214101E7' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='7'>
+        <field start='3' end='3' sbit='7' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_CRMTRACT_B_STATE — element [8] -->
+      <signal id='0x214101E8' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='8'>
+        <field start='3' end='3' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_RELTFAN_STATE — element [9] -->
+      <signal id='0x214101E9' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='9'>
+        <field start='0' end='0' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_RMTRACT_H_STATE — element [10] -->
+      <signal id='0x214101EA' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='10'>
+        <field start='4' end='4' sbit='7' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_RMTRACT_B_STATE — element [11] -->
+      <signal id='0x214101EB' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='11'>
+        <field start='4' end='4' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_ELT_INITIALIZE_STATE — element [12] -->
+      <signal id='0x214101EC' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='12'>
+        <field start='5' end='5' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_LELT_OPENCLOSE_STATE — element [13] -->
+      <signal id='0x214101ED' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='13'>
+        <field start='6' end='6' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_CLELT_OPENCLOSE_STATE — element [14] -->
+      <signal id='0x214101EE' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='14'>
+        <field start='6' end='6' sbit='2' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_CRELT_OPENCLOSE_STATE — element [15] -->
+      <signal id='0x214101EF' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='15'>
+        <field start='6' end='6' sbit='1' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_RELT_OPENCLOSE_STATE — element [16] -->
+      <signal id='0x214101F0' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='16'>
+        <field start='6' end='6' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_DRELTAUTO_STATE — element [17] -->
+      <signal id='0x214101F1' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='17'>
+        <field start='7' end='7' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASELTAUTO_STATE — element [18] -->
+      <signal id='0x214101F2' aosp_prop='0x21410135' area='0' scale='1.0' readonly='0' index='18'>
+        <field start='7' end='7' sbit='4' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_DRELTMODE_STATE — element [0] -->
+      <signal id='0x21410124' aosp_prop='0x21410124' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='5' end='5' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ASELTMODE_STATE — element [1] -->
+      <signal id='0x214101F3' aosp_prop='0x21410124' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='5' end='5' sbit='4' ebit='2'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_ELT_FEATURE: the sheet gives no 26M write signal -->
+  <!-- HONDA_ELT_STATE — CAN wiring only; HondaHvacModule registers 0x21410135 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DFAA551 (Extended, 300 ms) — element(s) 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 -->
+
+  <!-- no TX for HONDA_ELT_STATE: the sheet states it READ-only -->
+  <!-- HONDA_HCS_ACTIVE — CAN wiring only; HondaHvacModule registers 0x2140B04D and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) -->
+
+  <!-- no TX for HONDA_HCS_ACTIVE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HCS_ACTIVE_FR — CAN wiring only; HondaHvacModule registers 0x21400136 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) -->
+
+  <!-- no TX for HONDA_HCS_ACTIVE_FR: the sheet gives no 26M write signal -->
+  <!-- HONDA_HCS_ACTIVE_RR — CAN wiring only; HondaHvacModule registers 0x21400137 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F984AC (Extended, 1000 ms) -->
+  <frame id='0x11F984AC' dlen='6' autoReg='1' dir='in'>
+      <!-- CENTER_C_ACTIVE_HCS_REAR — -> area 0 -->
+      <signal id='0x21400137' aosp_prop='0x21400137' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_HCS_RL — element [0] -->
+      <signal id='0x21410126' aosp_prop='0x21410126' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_HCS_RR — element [1] -->
+      <signal id='0x214101FB' aosp_prop='0x21410126' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='0' end='0' sbit='3' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_VAR_HCS_REAR — -> area 0 -->
+      <signal id='0x2140012B' aosp_prop='0x2140012B' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='3' ebit='2'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HCS_ACTIVE_RR: the sheet gives no 26M write signal -->
+  <!-- HONDA_HCS_ELT_MODE — CAN wiring only; HondaHvacModule registers 0x21410124 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DFAA551 (Extended, 300 ms) — element(s) 0, 1 -->
+
+  <!-- no TX for HONDA_HCS_ELT_MODE: the sheet states it READ-only -->
+  <!-- HONDA_HCS_EQUIP_FEATURE — CAN wiring only; HondaHvacModule registers 0x21410129 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF99E51 (Extended, 300 ms) — element(s) 0, 1 -->
+
+  <!-- no TX for HONDA_HCS_EQUIP_FEATURE: the sheet states it READ-only -->
+  <!-- HONDA_HCS_FEATURE — CAN wiring only; HondaHvacModule registers 0x2141B04F and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) — CENTER_C_VAR_HCS sets element(s) 0, 1 -->
+
+  <!-- no TX for HONDA_HCS_FEATURE: the sheet states it READ-only -->
+  <!-- HONDA_HCS_HIP_STATE — CAN wiring only; HondaHvacModule registers 0x21410123 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF99E51 (Extended, 300 ms) — element(s) 0, 1, 2, 3, 4, 5, 6 -->
+
+  <!-- no TX for HONDA_HCS_HIP_STATE: the sheet states it READ-only -->
+  <!-- HONDA_HCS_HSW_STATE — CAN wiring only; HondaHvacModule registers 0x21400122 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF99E51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HCS_HSW_STATE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HCS_LASTINPUT — CAN wiring only; HondaHvacModule registers 0x2140B041 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) -->
+
+  <!-- no TX for HONDA_HCS_LASTINPUT: the sheet gives no 26M write signal -->
+  <!-- HONDA_HCS_RR_SEAT_STATUS — CAN wiring only; HondaHvacModule registers 0x21410126 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F984AC (Extended, 1000 ms) — element(s) 0, 1 -->
+
+  <!-- no TX for HONDA_HCS_RR_SEAT_STATUS: the sheet states it READ-only -->
+  <!-- HONDA_HCS_SEAT_AUTO — CAN wiring only; HondaHvacModule registers 0x21410125 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) — element(s) 0, 1 -->
+
+  <!-- no TX for HONDA_HCS_SEAT_AUTO: the sheet states it READ-only -->
+  <!-- HONDA_HCS_VAR_FR — CAN wiring only; HondaHvacModule registers 0x2140012A and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) -->
+
+  <!-- no TX for HONDA_HCS_VAR_FR: the sheet gives no 26M write signal -->
+  <!-- HONDA_HCS_VAR_RR — CAN wiring only; HondaHvacModule registers 0x2140012B and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F984AC (Extended, 1000 ms) -->
+
+  <!-- no TX for HONDA_HCS_VAR_RR: the sheet gives no 26M write signal -->
+  <!-- HONDA_HSW_ACTIVE — CAN wiring only; HondaHvacModule registers 0x2140B04E and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF99E51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HSW_ACTIVE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HSW_LASTINPUT — CAN wiring only; HondaHvacModule registers 0x2140B042 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF99E51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HSW_LASTINPUT: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_ACTIVE — CAN wiring only; HondaHvacModule registers 0x2140B04C and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_ACTIVE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_ACVARIATION — CAN wiring only; HondaHvacModule registers 0x2140010F and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_ACVARIATION: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_AC_ON — CAN wiring only; HondaHvacModule registers 0x21400104 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_AC_ON: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_AC_STATUS — CAN wiring only; HondaHvacModule registers 0x2141012C and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_15F95351 (Extended, 300 ms) — element(s) 0, 1, 2 -->
+  <frame id='0x15F95351' dlen='8' autoReg='1' dir='in'>
+      <!-- CENTER_C_ACSTATUS — element [0] -->
+      <signal id='0x2141012C' aosp_prop='0x2141012C' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='0' end='0' sbit='7' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_ERRCODE_MSB — element [1] -->
+      <signal id='0x214101FD' aosp_prop='0x2141012C' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='6' end='6' sbit='7' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_ERRCODE_LSB — element [2] -->
+      <signal id='0x214101FE' aosp_prop='0x2141012C' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='7' end='7' sbit='7' ebit='0'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_AC_STATUS: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_ASIA_MODE — CAN wiring only; HondaHvacModule registers 0x2140B059 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_ASIA_MODE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_ASIA_MODE_FEATURE — CAN wiring only; HondaHvacModule registers 0x2140B05A and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_ASIA_MODE_FEATURE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_AUTO_ON — CAN wiring only; HondaHvacModule registers 0x2120011C and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_AUTO_ON: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_CLEANAIR_STATE — CAN wiring only; HondaHvacModule registers 0x2140013B and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF93A51 (Extended, 300 ms) -->
+  <frame id='0x0DF93A51' dlen='6' autoReg='1' dir='in'>
+      <!-- CENTER_C_CLEANAIR_STATE — -> area 0 -->
+      <signal id='0x2140013B' aosp_prop='0x2140013B' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='1' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_PM_FEATURE — -> area 0 -->
+      <signal id='0x21400139' aosp_prop='0x21400139' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='4' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_PM_INDENSITY — -> area 0 -->
+      <signal id='0x2140013A' aosp_prop='0x2140013A' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='1' sbit='7' ebit='6'/>
+      </signal>
+  </frame>
+
+
+  <!-- RX  CENTER_11F85351 (Extended, 300 ms) -->
+  <!-- Raws absent from map= below. getHvacData() publishes nothing for them and the property keeps its previous value, which is behaviorOnInputOutOfRange = RETAIN_PREVIOUS. -->
+  <!--   raws 116-255 = outside the anchored range; RETAIN_PREVIOUS -->
+
+  <!-- no TX for HVAC_TEMPERATURE_CURRENT: the sheet gives no 26M write signal -->
+
+  <!-- no TX for HONDA_HVAC_CLEANAIR_STATE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_CURRENT_TEMP — CAN wiring only; HondaHvacModule registers 0x2141011D and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F85351 (Extended, 300 ms) -->
+  <!-- Raws absent from map= below. getHvacData() publishes nothing for them and the property keeps its previous value, which is behaviorOnInputOutOfRange = RETAIN_PREVIOUS. -->
+  <!--   raws 116-253 = out of range per the sheet -->
+  <frame id='0x11F85351' dlen='8' autoReg='1' dir='in'>
+      <!-- CENTER_C_INCARTEMP — -> area 0 -->
+      <signal id='0x2141011D' aosp_prop='0x2141011D' area='0' scale='1.0' readonly='0' map='0:-30,1:-29,2:-28,3:-27,4:-26,5:-25,6:-24,7:-23,8:-22,9:-21,10:-20,11:-19,12:-18,13:-17,14:-16,15:-15,16:-14,17:-13,18:-12,19:-11,20:-10,21:-9,22:-8,23:-7,24:-6,25:-5,26:-4,27:-3,28:-2,29:-1,30:0,31:1,32:2,33:3,34:4,35:5,36:6,37:7,38:8,39:9,40:10,41:11,42:12,43:13,44:14,45:15,46:16,47:17,48:18,49:19,50:20,51:21,52:22,53:23,54:24,55:25,56:26,57:27,58:28,59:29,60:30,61:31,62:32,63:33,64:34,65:35,66:36,67:37,68:38,69:39,70:40,71:41,72:42,73:43,74:44,75:45,76:46,77:47,78:48,79:49,80:50,81:51,82:52,83:53,84:54,85:55,86:56,87:57,88:58,89:59,90:60,91:61,92:62,93:63,94:64,95:65,96:66,97:67,98:68,99:69,100:70,101:71,102:72,103:73,104:74,105:75,106:76,107:77,108:78,109:79,110:80,111:81,112:82,113:83,114:84,115:85,254:254,255:255'>
+        <field start='0' end='0' sbit='7' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_INCARTEMP — -> area 117; value = raw * 1.0 + -30 -->
+      <signal id='0x15600502' aosp_prop='0x15600502' area='117' scale='1.0' offset='-30' readonly='0' map='0:0,1:1,2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,11:11,12:12,13:13,14:14,15:15,16:16,17:17,18:18,19:19,20:20,21:21,22:22,23:23,24:24,25:25,26:26,27:27,28:28,29:29,30:30,31:31,32:32,33:33,34:34,35:35,36:36,37:37,38:38,39:39,40:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,54:54,55:55,56:56,57:57,58:58,59:59,60:60,61:61,62:62,63:63,64:64,65:65,66:66,67:67,68:68,69:69,70:70,71:71,72:72,73:73,74:74,75:75,76:76,77:77,78:78,79:79,80:80,81:81,82:82,83:83,84:84,85:85,86:86,87:87,88:88,89:89,90:90,91:91,92:92,93:93,94:94,95:95,96:96,97:97,98:98,99:99,100:100,101:101,102:102,103:103,104:104,105:105,106:106,107:107,108:108,109:109,110:110,111:111,112:112,113:113,114:114,115:115,254:55,255:55'>
+        <field start='0' end='0' sbit='7' ebit='0'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_CURRENT_TEMP: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_DEFROSTER — CAN wiring only; HondaHvacModule registers 0x23400106 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_DEFROSTER: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_DEICER_EQUIP_INFO — CAN wiring only; HondaHvacModule registers 0x21400140 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0B45AA72 (Extended, 40 ms) -->
+  <frame id='0x0B45AA72' dlen='8' autoReg='1' dir='in'>
+      <!-- CENTER_FRDEICER_EQUIPMENT_CDC — -> area 0 -->
+      <signal id='0x21400140' aosp_prop='0x21400140' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='4' ebit='4'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_DEICER_EQUIP_INFO: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_FAN_SPEED — CAN wiring only; HondaHvacModule registers 0x21410100 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF98351 (Extended, 300 ms) — element(s) 1 -->
+  <frame id='0x0DF98351' dlen='4' autoReg='1' dir='in'>
+      <!-- CENTER_C_RRFAN_AC — element [1] -->
+      <signal id='0x214101FF' aosp_prop='0x21410100' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_RRMODE_AC — element [2] -->
+      <signal id='0x2141E007' aosp_prop='0x21410103' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_RRLOCK_AC — -> area 0 -->
+      <signal id='0x2120011E' aosp_prop='0x2120011E' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_RRFULLAUTO_AC — element [0] -->
+      <signal id='0x21410121' aosp_prop='0x21410121' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='2' end='2' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_RRFANAUTO_AC — element [1] -->
+      <signal id='0x2141E008' aosp_prop='0x21410121' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='2' end='2' sbit='6' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_RRMODEAUTO_AC — element [2] -->
+      <signal id='0x2141E009' aosp_prop='0x21410121' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='2' end='2' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_RRLOCK_RR_FEATURE — element [0] -->
+      <signal id='0x21410128' aosp_prop='0x21410128' area='0' scale='1.0' readonly='0' index='0'>
+        <field start='3' end='3' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_POWER_RR_FEATURE — element [1] -->
+      <signal id='0x2141E00A' aosp_prop='0x21410128' area='0' scale='1.0' readonly='0' index='1'>
+        <field start='3' end='3' sbit='6' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_AUTO_RR_FEATURE — element [2] -->
+      <signal id='0x2141E00B' aosp_prop='0x21410128' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='3' end='3' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_SETTEMP_RR_FEATURE — element [3] -->
+      <signal id='0x2141E00C' aosp_prop='0x21410128' area='0' scale='1.0' readonly='0' index='3'>
+        <field start='3' end='3' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_FAN_RR_FEATURE — element [4] -->
+      <signal id='0x2141E00D' aosp_prop='0x21410128' area='0' scale='1.0' readonly='0' index='4'>
+        <field start='3' end='3' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_MODE_RR_FEATURE — element [5] -->
+      <signal id='0x2141E00E' aosp_prop='0x21410128' area='0' scale='1.0' readonly='0' index='5'>
+        <field start='3' end='3' sbit='2' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_RRTEMP_AC — element [2] -->
+      <signal id='0x2141E011' aosp_prop='0x21410101' area='0' scale='1.0' readonly='0' index='2'>
+        <field start='1' end='1' sbit='7' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_STATE_MODEAUTO :: CENTER_C_RRMODEAUTO_AC — rear row -->
+      <signal id='0x2541E0A0' aosp_prop='0x2540B047' area='112' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='5' ebit='5'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_FAN_SPEED: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_FR_AUTO — CAN wiring only; HondaHvacModule registers 0x21410131 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) — element(s) 0, 1, 2, 3, 4 -->
+
+  <!-- no TX for HONDA_HVAC_FR_AUTO: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_GET_DEICER — CAN wiring only; HondaHvacModule registers 0x21400142 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0D781140 (Extended, 300 ms) -->
+  <frame id='0x0D781140' dlen='6' autoReg='1' dir='in'>
+      <!-- CENTER_C_FRDEICERRLY — -> area 0 -->
+      <signal id='0x21400142' aosp_prop='0x21400142' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='3' ebit='3'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_GET_DEICER: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_HCS_FEEDBACK — CAN wiring only; HondaHvacModule registers 0x2141010E and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) — element(s) 0, 1 -->
+
+  <!-- no TX for HONDA_HVAC_HCS_FEEDBACK: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_HEATEDMIRROR_FEATURE — CAN wiring only; HondaHvacModule registers 0x2140011A and owns its config, seed and behaviour -->
+
+  <!-- RX  PW_0CD9ADE2 (Extended, 300 ms) -->
+  <frame id='0x0CD9ADE2' dlen='8' autoReg='1' dir='in'>
+      <!-- PW_MIR_HEATER_FEATURE — -> area 0 -->
+      <signal id='0x2140011A' aosp_prop='0x2140011A' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='2' ebit='2'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_HEATEDMIRROR_FEATURE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_ION — CAN wiring only; HondaHvacModule registers 0x21200118 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_ION: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_ION_VARIATION — CAN wiring only; HondaHvacModule registers 0x2140013D and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_ION_VARIATION: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_LASTINPUT — CAN wiring only; HondaHvacModule registers 0x2140B040 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_LASTINPUT: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_LEAVINGAC_STARTUP — CAN wiring only; HondaHvacModule registers 0x2140013E and owns its config, seed and behaviour -->
+
+  <!-- RX  COREE_0CD9AE0C (Extended, 300 ms) -->
+  <frame id='0x0CD9AE0C' dlen='8' autoReg='1' dir='in'>
+      <!-- CORE_LEAVINGAC_STARTUP — -> area 0 -->
+      <signal id='0x2140013E' aosp_prop='0x2140013E' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='7'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_LEAVINGAC_STARTUP: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_LHRH_DISP — CAN wiring only; HondaHvacModule registers 0x21400110 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_LHRH_DISP: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_LIMITDISP — CAN wiring only; HondaHvacModule registers 0x21400138 and owns its config, seed and behaviour -->
+
+  <!-- RX  IMG_2F1 (Standard, 100 ms) -->
+  <frame id='0x000002F1' dlen='8' autoReg='1' dir='in'>
+      <!-- IMG_EMST12VPLMTSL — -> area 0 -->
+      <signal id='0x21400138' aosp_prop='0x21400138' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='3' ebit='0'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_LIMITDISP: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_MAX_COOL_FEATURE — CAN wiring only; HondaHvacModule registers 0x2141B052 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F99D51 (Extended, 300 ms) -->
+  <frame id='0x11F99D51' dlen='3' autoReg='1' dir='in'>
+      <!-- CENTER_C_POWER_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F370' aosp_prop='0x2140F370' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='6' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_AC_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F371' aosp_prop='0x2140F371' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='6' ebit='6'/>
+      </signal>
+      <!-- CENTER_C_AUTO_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F372' aosp_prop='0x2140F372' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_DUAL_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F373' aosp_prop='0x2140F373' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='2' ebit='2'/>
+      </signal>
+      <!-- CENTER_C_RECIRC_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F374' aosp_prop='0x2140F374' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_FRDEF_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F375' aosp_prop='0x2140F375' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_RRDEF_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F376' aosp_prop='0x2140F376' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='5' ebit='5'/>
+      </signal>
+      <!-- CENTER_C_FAN_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F377' aosp_prop='0x2140F377' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='1' ebit='1'/>
+      </signal>
+      <!-- CENTER_C_MODE_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F378' aosp_prop='0x2140F378' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='7'/>
+      </signal>
+      <!-- CENTER_C_SETTEMP_DR_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F379' aosp_prop='0x2140F379' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='4' ebit='4'/>
+      </signal>
+      <!-- CENTER_C_SETTEMP_AS_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F37A' aosp_prop='0x2140F37A' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='3'/>
+      </signal>
+      <!-- CENTER_C_INCARTEMP_AVAIL_INFO — HondaHvacModule input (AOSP HVAC status) -->
+      <signal id='0x2140F37B' aosp_prop='0x2140F37B' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_MAXAC_AVAIL_INFO — -> area 0 -->
+      <signal id='0x2141B052' aosp_prop='0x2141B052' area='0' scale='1.0' readonly='0' map='0:2,1:1'>
+        <field start='1' end='1' sbit='4' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_HOT_ON :: CENTER_C_RAPIDHOT_AVAIL_INFO — gate -->
+      <signal id='0x2140F0A3' aosp_prop='0x2140F0A3' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='2' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_RECOMMEND_ON :: CENTER_C_RECOMMEND_AVAIL_INFO — gate -->
+      <signal id='0x2140F0A4' aosp_prop='0x2140F0A4' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='1' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_RAPID_COOL_ON :: CENTER_C_RAPIDCOOL_AVAIL_INFO — gate -->
+      <signal id='0x2140F0A5' aosp_prop='0x2140F0A5' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='3' ebit='3'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_MAX_COOL_FEATURE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_MODE — CAN wiring only; HondaHvacModule registers 0x21410103 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF98351 (Extended, 300 ms) — element(s) 2 -->
+
+  <!-- no TX for HONDA_HVAC_MODE: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_NAVI_STATUS — CAN wiring only; HondaHvacModule registers 0x2140013C and owns its config, seed and behaviour -->
+
+  <!-- no RX for HONDA_HVAC_NAVI_STATUS: WRITE-only in the sheet -->
+
+
+  <!-- TX  NAVI_05FAB255 (Extended, 300 ms): one signal, no designator/command envelope -->
+  <frame id='0x05FAB255' dlen='8' autoReg='0' dir='out'>
+      <!-- HONDA_HVAC_NAVI_STATUS :: NAVI_STATUS_05FAB255 -->
+      <signal id='0x2140013C' aosp_prop='0x2140013C' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='0' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_FRDEF_SW -->
+      <signal id='0x21700115' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_RRDEF_SW -->
+      <signal id='0x2170E010' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='5' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_AUTO_SW -->
+      <signal id='0x2170E011' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_ONOFF_SW -->
+      <signal id='0x2170E012' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='1' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_RECFRS_SW -->
+      <signal id='0x2170E013' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='5'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_DRTEMP_SW -->
+      <signal id='0x2170E014' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='2' sbit='4' ebit='7'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_ASTEMP_SW -->
+      <signal id='0x2170E015' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='6' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_SYNC_SW -->
+      <signal id='0x2170E016' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='3' sbit='0' ebit='7'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_FAN_SW -->
+      <signal id='0x2170E017' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='6' ebit='3'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_AC_SW -->
+      <signal id='0x2170E018' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='2' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_DRMODE_SW -->
+      <signal id='0x2170E019' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='7' ebit='5'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_DRHIP_SW -->
+      <signal id='0x2170E01A' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='5' sbit='1' ebit='7'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_ASHIP_SW -->
+      <signal id='0x2170E01B' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='6' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_HSW_SW -->
+      <signal id='0x2170E01C' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='3' ebit='1'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_DRHCS_SW -->
+      <signal id='0x2170E01D' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='7' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_ASHCS_SW -->
+      <signal id='0x2170E01E' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_OPERATION :: NAVI_C_ASIA_MODE_SW -->
+      <signal id='0x2170E01F' aosp_prop='0x21700115' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='7' ebit='7'/>
+      </signal>
+  </frame>
+
+  <!-- HONDA_HVAC_PM_FEATURE — CAN wiring only; HondaHvacModule registers 0x21400139 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF93A51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_PM_FEATURE: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_PM_INDENSITY — CAN wiring only; HondaHvacModule registers 0x2140013A and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF93A51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_PM_INDENSITY: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_REAR_DEF_EQUIP_INFO — CAN wiring only; HondaHvacModule registers 0x21400141 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_REAR_DEF_EQUIP_INFO: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_REAR_LOCK — CAN wiring only; HondaHvacModule registers 0x2120011E and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF98351 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_REAR_LOCK: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_RECIRC — CAN wiring only; HondaHvacModule registers 0x21400105 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_RECIRC: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_RR_AUTO — CAN wiring only; HondaHvacModule registers 0x21410121 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF98351 (Extended, 300 ms) — element(s) 0, 1, 2 -->
+
+  <!-- no TX for HONDA_HVAC_RR_AUTO: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_RR_FUNC_FEATURE — CAN wiring only; HondaHvacModule registers 0x21410128 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF98351 (Extended, 300 ms) — element(s) 0, 1, 2, 3, 4, 5 -->
+
+  <!-- no TX for HONDA_HVAC_RR_FUNC_FEATURE: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_SET_DEICER_SW — CAN wiring only; HondaHvacModule registers 0x21400143 and owns its config, seed and behaviour -->
+
+  <!-- no RX for HONDA_HVAC_SET_DEICER_SW: WRITE-only in the sheet -->
+
+
+  <!-- TX  NAVI_05FAB355 (Extended, 300 ms): one signal, no designator/command envelope -->
+  <frame id='0x05FAB355' dlen='8' autoReg='0' dir='out'>
+      <!-- HONDA_HVAC_SET_DEICER_SW :: NAVI_C_FRDEICER_SW -->
+      <signal id='0x21400143' aosp_prop='0x21400143' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='7' ebit='7'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RRAUTO_SW -->
+      <signal id='0x2170011F' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RRONOFF_SW -->
+      <signal id='0x2170E020' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='5' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RRFAN_SW -->
+      <signal id='0x2170E021' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RRTEMP_SW -->
+      <signal id='0x2170E022' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RRLOCK_SW -->
+      <signal id='0x2170E023' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='1' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RRMODE_SW -->
+      <signal id='0x2170E024' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='7' ebit='5'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RLHCS_SW -->
+      <signal id='0x2170E025' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='7' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_SET_PARAM_RR_OPERATION :: NAVI_C_RRHCS_SW -->
+      <signal id='0x2170E026' aosp_prop='0x2170011F' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='3' ebit='0'/>
+      </signal>
+  </frame>
+
+  <!-- HONDA_HVAC_STATE_FRFANAUTO — CAN wiring only; HondaHvacModule registers 0x2540B046 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_STATE_FRFANAUTO: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_STATE_HCSAUTO — CAN wiring only; HondaHvacModule registers 0x2540B049 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B0A2 (Extended, 1000 ms) -->
+
+  <!-- no TX for HONDA_HVAC_STATE_HCSAUTO: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_STATE_HCSCOOPERATION — CAN wiring only; HondaHvacModule registers 0x2540B04B and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_11F8B151 (Extended, 300 ms) -->
+  <frame id='0x11F8B151' dlen='6' autoReg='1' dir='in'>
+      <!-- CENTER_C_DRAUTO_REQ — -> area 1 -->
+      <signal id='0x2540B04B' aosp_prop='0x2540B04B' area='1' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='0' ebit='0'/>
+      </signal>
+      <!-- CENTER_C_ASAUTO_REQ — -> area 4 -->
+      <signal id='0x2540B0E2' aosp_prop='0x2540B04B' area='4' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='0' ebit='0'/>
+      </signal>
+  </frame>
+
+
+  <!-- no TX for HONDA_HVAC_STATE_HCSCOOPERATION: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_STATE_MODEAUTO — CAN wiring only; HondaHvacModule registers 0x2540B047 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_STATE_MODEAUTO: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_STATE_RECFRSAUTO — CAN wiring only; HondaHvacModule registers 0x2540B048 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_STATE_RECFRSAUTO: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_SYNC — CAN wiring only; HondaHvacModule registers 0x21400102 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_SYNC: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_SYSTEM_ON — CAN wiring only; HondaHvacModule registers 0x21200107 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_SYSTEM_ON: the sheet gives no 26M write signal -->
+  <!-- HONDA_HVAC_TEMPERATURE_VALUE — CAN wiring only; HondaHvacModule registers 0x21410101 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF98351 (Extended, 300 ms) — element(s) 2 -->
+
+  <!-- no TX for HONDA_HVAC_TEMPERATURE_VALUE: the sheet states it READ-only -->
+  <!-- HONDA_HVAC_TEMPVARIATION — CAN wiring only; HondaHvacModule registers 0x21400127 and owns its config, seed and behaviour -->
+
+  <!-- RX  CENTER_0DF97B51 (Extended, 300 ms) -->
+
+  <!-- no TX for HONDA_HVAC_TEMPVARIATION: the sheet gives no 26M write signal -->
+  <!-- HONDA_SRS_DR_BELT_STATUS — CAN wiring only; HondaHvacModule registers 0x2140012D and owns its config, seed and behaviour -->
+
+  <!-- RX  SRS_0CD9AD2B (Extended FD, 100 ms) -->
+  <frame id='0x0CD9AD2B' dlen='16' autoReg='1' dir='in'>
+      <!-- SRS_DR_BELT_STATUS_FD — -> area 0 -->
+      <signal id='0x2140012D' aosp_prop='0x2140012D' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+  </frame>
+
+  <!-- TX  NAVI_05F99C55 (Extended, 3000 ms) -->
+  <frame id='0x05F99C55' dlen='8' autoReg='0' dir='out'>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_DRTEMP_SET_05F99C55 -->
+      <signal id='0x2141B057' aosp_prop='0x2141B057' area='0' index='1' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='5' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_ASTEMP_SET_05F99C55 -->
+      <signal id='0x2541E0AE' aosp_prop='0x2141B057' area='0' index='2' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='5' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_FRFAN_SET_05F99C55 -->
+      <signal id='0x2541E0AF' aosp_prop='0x2141B057' area='0' index='3' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='7' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_SYNC_SET_05F99C55 -->
+      <signal id='0x2541E0B0' aosp_prop='0x2141B057' area='0' index='4' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_DRMODE_SET_05F99C55 -->
+      <signal id='0x2541E0B1' aosp_prop='0x2141B057' area='0' index='5' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='4' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_RECFRE_SET_05F99C55 -->
+      <signal id='0x2541E0B2' aosp_prop='0x2141B057' area='0' index='6' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='3' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_DRHCS_SET_05F99C55 -->
+      <signal id='0x2541E0B3' aosp_prop='0x2141B057' area='0' index='7' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='7' ebit='4'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_ASHCS_SET_05F99C55 -->
+      <signal id='0x2541E0B4' aosp_prop='0x2141B057' area='0' index='8' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_LOGINUSER_INFO -->
+      <signal id='0x2541E0B5' aosp_prop='0x2141B057' area='0' index='9' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='3' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_FRAC_SET_05F99C55 -->
+      <signal id='0x2541E0B6' aosp_prop='0x2141B057' area='0' index='12' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='7' ebit='5'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_ASIA_MODE -->
+      <signal id='0x2541E0B7' aosp_prop='0x2141B057' area='0' index='29' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='1' ebit='1'/>
+      </signal>
+  </frame>
+
+  <!-- TX  NAVI_05FAA355 (Extended, 3000 ms) -->
+  <frame id='0x05FAA355' dlen='2' autoReg='0' dir='out'>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_RRTEMP_SET -->
+      <signal id='0x2541E0B8' aosp_prop='0x2141B057' area='0' index='13' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_RRLOCK_SET -->
+      <signal id='0x2541E0B9' aosp_prop='0x2141B057' area='0' index='16' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='1' ebit='0'/>
+      </signal>
+  </frame>
+
+  <!-- TX  NAVI_05FAA655 (Extended, 3000 ms) -->
+  <frame id='0x05FAA655' dlen='8' autoReg='0' dir='out'>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_DRELTMODE_SET -->
+      <signal id='0x2541E0BA' aosp_prop='0x2141B057' area='0' index='19' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='4' ebit='2'/>
+      </signal>
+      <!-- HONDA_HVAC_PERSONAL_ACSET_WITH_RR :: NAVI_C_HSW_LEVEL_SET -->
+      <signal id='0x2541E0BB' aosp_prop='0x2141B057' area='0' index='28' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='5'/>
+      </signal>
+  </frame>
+
+  <!-- TX  NAVI_11F95555 (Extended, 1000 ms) -->
+  <frame id='0x11F95555' dlen='2' autoReg='0' dir='out'>
+      <!-- HONDA_HVAC_SEND_SUN_ANGLE :: NAVI_C_SUNANGLERELI -->
+      <signal id='0x21410109' aosp_prop='0x21410109' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_HVAC_SEND_SUN_ANGLE :: NAVI_C_SUNELEVANGLE -->
+      <signal id='0x2141E05F' aosp_prop='0x21410109' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='5' ebit='0'/>
+      </signal>
+      <!-- HONDA_HVAC_SEND_SUN_ANGLE :: NAVI_C_SUNAZIMANGLE -->
+      <signal id='0x2141E060' aosp_prop='0x21410109' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='3'/>
+      </signal>
+  </frame>
+
+  <!-- TX  NAVI_05FABB55 (Extended, 300 ms) -->
+  <frame id='0x05FABB55' dlen='8' autoReg='0' dir='out'>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_LMTRACT_H_OFFSET -->
+      <signal id='0x21410133' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_LMTRACT_B_OFFSET -->
+      <signal id='0x2141E065' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_CLMTRACT_H_OFFSET -->
+      <signal id='0x2141E066' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_CLMTRACT_B_OFFSET -->
+      <signal id='0x2141E067' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_CRMTRACT_H_OFFSET -->
+      <signal id='0x2141E068' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_CRMTRACT_B_OFFSET -->
+      <signal id='0x2141E069' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_RMTRACT_H_OFFSET -->
+      <signal id='0x2141E06A' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='6' end='6' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_SET_MTRACT_OFFSET :: NAVI_C_RMTRACT_B_OFFSET -->
+      <signal id='0x2141E06B' aosp_prop='0x21410133' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='7' ebit='3'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_DRAUTO_SET -->
+      <signal id='0x21700120' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='1' ebit='1'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_DRFOCUS_SET -->
+      <signal id='0x2170E004' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='0' ebit='0'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_DRAVOID_SET -->
+      <signal id='0x2170E005' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='2' ebit='2'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_ASAUTO_SET -->
+      <signal id='0x2170E006' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='1' ebit='1'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_ASFOCUS_SET -->
+      <signal id='0x2170E007' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='0' ebit='0'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_ASAVOID_SET -->
+      <signal id='0x2170E008' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='2' ebit='2'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_DRSWEEP_SET -->
+      <signal id='0x2170E009' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='1' ebit='1'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_DRMANUAL_SET -->
+      <signal id='0x2170E00A' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='2' ebit='2'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_ASSWEEP_SET -->
+      <signal id='0x2170E00B' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='0' ebit='0'/>
+      </signal>
+      <!-- HONDA_ELT_MODE_SET_OPERATION :: NAVI_C_ASMANUAL_SET -->
+      <signal id='0x2170E00C' aosp_prop='0x21700120' area='0' scale='1.0' readonly='0'>
+        <field start='7' end='7' sbit='1' ebit='1'/>
+      </signal>
+      <!-- HONDA_ELT_SET_OPENCLOSE :: NAVI_C_LOPENCLOSE_REQ -->
+      <signal id='0x21700134' aosp_prop='0x21700134' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='2' ebit='2'/>
+      </signal>
+      <!-- HONDA_ELT_SET_OPENCLOSE :: NAVI_C_CLOPENCLOSE_REQ -->
+      <signal id='0x2170E00D' aosp_prop='0x21700134' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='1' ebit='1'/>
+      </signal>
+      <!-- HONDA_ELT_SET_OPENCLOSE :: NAVI_C_CROPENCLOSE_REQ -->
+      <signal id='0x2170E00E' aosp_prop='0x21700134' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='0' ebit='0'/>
+      </signal>
+      <!-- HONDA_ELT_SET_OPENCLOSE :: NAVI_C_ROPENCLOSE_REQ -->
+      <signal id='0x2170E00F' aosp_prop='0x21700134' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='2' ebit='2'/>
+      </signal>
+  </frame>
+
+  <!-- TX  METER_0D7ABD50 (Extended, 100 ms) -->
+  <frame id='0x0D7ABD50' dlen='8' autoReg='0' dir='out'>
+      <!-- HONDA_CUSTOMIZE_HVAC_AUTOCLIMATE_DR_SET :: CUSTOM_IVI_AC_1 -->
+      <signal id='0x21705401' aosp_prop='0x21705401' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_AUTOCLIMATE_AS_SET :: CUSTOM_IVI_AC_2 -->
+      <signal id='0x21705403' aosp_prop='0x21705403' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='5' ebit='4'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_DR_HIP_TCFI_SET :: CUSTOM_IVI_AC_3 -->
+      <signal id='0x21705405' aosp_prop='0x21705405' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='3' ebit='2'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_AS_HIP_TCFI_SET :: CUSTOM_IVI_AC_4 -->
+      <signal id='0x21705407' aosp_prop='0x21705407' area='0' scale='1.0' readonly='0'>
+        <field start='0' end='0' sbit='1' ebit='0'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_DR_HIP_SW_DR_FOOT_PANEL_SET :: CUSTOM_IVI_AC_5 -->
+      <signal id='0x21705409' aosp_prop='0x21705409' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_DR_HIP_SW_DR_DOOR_PANEL_SET :: CUSTOM_IVI_AC_6 -->
+      <signal id='0x2170540B' aosp_prop='0x2170540B' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='5' ebit='4'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_DR_HIP_SW_CENTER_ARMREST_SET :: CUSTOM_IVI_AC_7 -->
+      <signal id='0x2170540D' aosp_prop='0x2170540D' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='3' ebit='2'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_AS_HIP_SW_AS_FOOT_PANEL_SET :: CUSTOM_IVI_AC_8 -->
+      <signal id='0x2170540F' aosp_prop='0x2170540F' area='0' scale='1.0' readonly='0'>
+        <field start='1' end='1' sbit='1' ebit='0'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_AS_HIP_SW_AS_DOOR_PANEL_SET :: CUSTOM_IVI_AC_9 -->
+      <signal id='0x21705411' aosp_prop='0x21705411' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_AUTO_ACL_SET :: CUSTOM_IVI_AC_10 -->
+      <signal id='0x21705413' aosp_prop='0x21705413' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='5' ebit='4'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_CLEAN_AIR_SET :: CUSTOM_IVI_AC_11 -->
+      <signal id='0x21705415' aosp_prop='0x21705415' area='0' scale='1.0' readonly='0'>
+        <field start='2' end='2' sbit='3' ebit='1'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_ELEC_OUTLET_AUTO_CONTR_SET :: CUSTOM_IVI_AC_17 -->
+      <signal id='0x21705417' aosp_prop='0x21705417' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='5' ebit='4'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_LEARN_AUTO_FUNC_SET :: CUSTOM_IVI_AC_21 -->
+      <signal id='0x21705419' aosp_prop='0x21705419' area='0' scale='1.0' readonly='0'>
+        <field start='5' end='5' sbit='1' ebit='0'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_TEMP_CONTR_INTER_ONE_SET :: CUSTOM_IVI_AC_12 -->
+      <signal id='0x2170541B' aosp_prop='0x2170541B' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_LEFT_REAR_AC_INTER_SET :: CUSTOM_IVI_AC_13 -->
+      <signal id='0x2170541D' aosp_prop='0x2170541D' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='5' ebit='4'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_RIGHT_REAR_AC_INTER_SET :: CUSTOM_IVI_AC_14 -->
+      <signal id='0x2170541F' aosp_prop='0x2170541F' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='3' ebit='2'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_LEFT_REAR_HEAT_AC_INTER_SET :: CUSTOM_IVI_AC_15 -->
+      <signal id='0x21705421' aosp_prop='0x21705421' area='0' scale='1.0' readonly='0'>
+        <field start='3' end='3' sbit='1' ebit='0'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_RIGHT_REAR_HEAT_AC_INTER_SET :: CUSTOM_IVI_AC_16 -->
+      <signal id='0x21705423' aosp_prop='0x21705423' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='7' ebit='6'/>
+      </signal>
+      <!-- HONDA_CUSTOMIZE_HVAC_ADU_CH_CUSTOM_INDIV_SET :: CUSTOM_IVI_AC_18 -->
+      <signal id='0x21705425' aosp_prop='0x21705425' area='0' scale='1.0' readonly='0'>
+        <field start='4' end='4' sbit='3' ebit='1'/>
+      </signal>
+  </frame>
+
+</signalconf>
+</model>

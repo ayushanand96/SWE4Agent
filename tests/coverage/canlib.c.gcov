@@ -1,0 +1,503 @@
+        -:    0:Source:../libs/canlib/src/canlib.c
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/canlib.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/canlib.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (C) Panasonic Automotive Systems Co., Ltd. 2024
+        -:    3: */
+        -:    4:
+        -:    5:#include <byteswap.h>
+        -:    6:#include <stdio.h>
+        -:    7:#include <string.h>
+        -:    8:#include <utils/Log.h>
+        -:    9:
+        -:   10:#include "canlib.h"
+        -:   11:#include "usrcmmlib.h"
+        -:   12:
+        -:   13:
+        -:   14:#ifdef LOG_TAG
+        -:   15:#undef LOG_TAG
+        -:   16:#define LOG_TAG "CanLib"
+        -:   17:#endif
+        -:   18:
+        -:   19:#define UNUSED(x) (void)(x)
+        -:   20:
+        -:   21:#define CANLIB_CMD_CATEGORY (0x10U)
+        -:   22:#define CANLIB_CMD_RCV_OPT  (0xE9U)
+        -:   23:#define CANLIB_CMD_SND_OPT  (0xFA)
+        -:   24:#define CANLIB_CMD_OPT_EXT  (0x00U)
+        -:   25:
+        -:   26:#define CANLIB_CANFD_DATASIZE (64U)
+        -:   27:#define CANLIB_CMD_HEADER_SIZE  (2U) //sendtype 1byte + frame num 1byte
+        -:   28:#define CANLIB_FIXED_DATASIZE (5U) //id 4byte + size 1byte
+        -:   29:
+        -:   30:#define CANLIB_MAX_DATANUM    (84U)
+        -:   31:#define CANLIB_MAX_DATASIZE   (508U)
+        -:   32:
+        -:   33:#define CANLIB_DATA_MASK_A (0x000FFFFFU)
+        -:   34:#define CANLIB_DATA_MASK_B (0x0003FFFFU)
+        -:   35:#define CANLIB_DATA_MASK_C (0xFFF00000U)
+        -:   36:
+        -:   37:#define CANLIB_MASKFLAG_BIT_SHIFT (31)
+        -:   38:#define CANLIB_SFF_BIT_SHIFT      (20U)
+        -:   39:#define CANLIB_EFF_BIT_SHIFT      (11)
+        -:   40:#define CANLIB_SRR_IDE_BIT_SHIFT  (2U)
+        -:   41:
+        -:   42:#define CANLIB_TYPE_NORMAL      (0x00)
+        -:   43:#define CANLIB_TYPE_MULTIPLEXOR (0x40)
+        -:   44:
+        -:   45:typedef struct {
+        -:   46:    uint8_t frame_num;
+        -:   47:    uint8_t *pCmdData;
+        -:   48:} canlib_cmd_data;
+        -:   49:
+        -:   50:typedef struct {
+        -:   51:    uint32_t can_id;
+        -:   52:    uint8_t size;
+        -:   53:    uint8_t candata[CANLIB_CANFD_DATASIZE];
+        -:   54:} __packed canlib_cmd_candata;
+        -:   55:
+        -:   56:typedef struct {
+        -:   57:    void *userdata;
+        -:   58:    void (*callback)(struct canfd_frame *data, uint8_t num);
+        -:   59:} canlib_client_info;
+        -:   60:
+        -:   61:static canlib_client_info mClient;
+        -:   62:
+        -:   63:
+function canlib_receive_cmd_check called 0 returned 0% blocks executed 0%
+    #####:   64:static bool canlib_receive_cmd_check(void * p, uint32_t category, uint32_t opc, uint32_t opcExt)
+        -:   65:{
+    #####:   66:    bool ret = false;
+        -:   67:
+    #####:   68:    if ((mClient.userdata == p) &&
+branch  0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:   69:        (CANLIB_CMD_CATEGORY == category) &&
+branch  0 never executed
+branch  1 never executed
+    #####:   70:        (CANLIB_CMD_RCV_OPT == opc) &&
+branch  0 never executed
+branch  1 never executed
+        -:   71:        ((uint32_t)CANLIB_CMD_OPT_EXT == opcExt)) {
+    #####:   72:        ret = true;
+        -:   73:    }
+        -:   74:
+    #####:   75:    return ret;
+        -:   76:}
+        -:   77:
+        -:   78:
+function canlib_get_candata called 0 returned 0% blocks executed 0%
+    #####:   79:static int canlib_get_candata(struct canfd_frame *output, canlib_cmd_candata *input)
+        -:   80:{
+    #####:   81:    int ret = CANLIB_SUCCESS;
+    #####:   82:    uint32_t extFlag = 0;
+    #####:   83:    uint32_t temp1   = 0;
+    #####:   84:    uint32_t temp2   = 0;
+    #####:   85:    uint32_t localId = 0;
+        -:   86:
+    #####:   87:    temp1 = bswap_32(input->can_id);
+call    0 never executed
+    #####:   88:    extFlag = temp1 & CAN_EFF_FLAG;
+    #####:   89:    if (extFlag != 0U) {
+branch  0 never executed
+branch  1 never executed
+        -:   90:        //extract ID28-18.
+    #####:   91:        temp2 = (temp1 & CANLIB_DATA_MASK_C) >> CANLIB_SRR_IDE_BIT_SHIFT;
+        -:   92:        //merge ID28-18 & ID17-00
+    #####:   93:        localId = (temp2 | (temp1 & CANLIB_DATA_MASK_B));
+        -:   94:    } else {
+        -:   95:        //extract standard id.
+    #####:   96:        localId = (temp1 & ((~(CAN_EFF_FLAG | CANLIB_DATA_MASK_A)) | CANLIB_DATA_MASK_B)) >>CANLIB_SFF_BIT_SHIFT;
+        -:   97:    }
+        -:   98:    //fail-safe. mask with CAN_EFF_MASK.
+    #####:   99:    output->can_id = localId & CAN_EFF_MASK;
+        -:  100:
+    #####:  101:    if ((uint8_t)CANLIB_CANFD_DATASIZE >= input->size) {
+branch  0 never executed
+branch  1 never executed
+    #####:  102:        output->len = input->size;
+        -:  103:    } else {
+        -:  104:        ALOGE("%s : data length error. len : %d", __func__, input->size);
+    #####:  105:        ret = CANLIB_FAILURE;
+        -:  106:    }
+        -:  107:
+        -:  108:    //set the extended flag.
+    #####:  109:    output->flags = (uint8_t)(extFlag >> CANLIB_MASKFLAG_BIT_SHIFT);
+        -:  110:
+        -:  111:    //set the candata.
+    #####:  112:    if ((0U < input->size) && (CANLIB_FAILURE != ret)) {
+branch  0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  113:        for (uint8_t i = 0U; i < input->size; i++) {
+branch  0 never executed
+branch  1 never executed
+    #####:  114:            output->data[i] = input->candata[i];
+        -:  115:        }
+        -:  116:    }
+        -:  117:
+        -:  118:
+    #####:  119:    return ret;
+        -:  120:}
+        -:  121:
+        -:  122:
+function canlib_set_candata called 1 returned 100% blocks executed 82%
+        1:  123:static void canlib_set_candata(canlib_cmd_candata *output, struct canfd_frame input)
+        -:  124:{
+        1:  125:    uint32_t tempId1  = 0;
+        1:  126:    uint32_t tempId2  = 0;
+        1:  127:    uint32_t tempId3  = 0;
+        -:  128:
+        -:  129:    //set the can_id.
+        1:  130:    if ((input.can_id & (~CAN_SFF_MASK)) != 0U) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+        -:  131:        //extended frame
+    #####:  132:        tempId1 = (input.can_id & (~CANLIB_DATA_MASK_B)) << CANLIB_SRR_IDE_BIT_SHIFT;
+    #####:  133:        tempId2 = (input.can_id & CANLIB_DATA_MASK_B);
+    #####:  134:        tempId3 = tempId2 | tempId1 | CAN_EFF_FLAG;
+    #####:  135:        output->can_id = bswap_32(tempId3);
+call    0 never executed
+        -:  136:    } else {
+        -:  137:        //standard frame
+        1:  138:        tempId1 = (input.can_id << CANLIB_SFF_BIT_SHIFT) & (~CANLIB_DATA_MASK_A);
+        1:  139:        output->can_id = bswap_32(tempId1);
+call    0 returned 1
+        -:  140:    }
+        -:  141:
+        -:  142:    //set the size.
+        1:  143:    output->size = input.len;
+        -:  144:
+        -:  145:    //set the candata.
+        1:  146:    if (0U < input.len && input.len <= (uint8_t)CANFD_MAX_DLEN) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0
+        9:  147:        for (uint8_t i = 0U; i < input.len; i++) {
+branch  0 taken 8
+branch  1 taken 1 (fallthrough)
+        8:  148:            output->candata[i] = input.data[i];
+        -:  149:        }
+        -:  150:    }
+        1:  151:}
+        -:  152:
+function canlib_callback called 0 returned 0% blocks executed 0%
+    #####:  153:static void canlib_callback(void * p, uint32_t category, uint32_t opc, uint32_t opcExt, uint8_t * pData, uint32_t length)
+        -:  154:{
+    #####:  155:    struct canfd_frame *pCanfdData   = NULL;
+    #####:  156:    int ret = CANLIB_SUCCESS;
+    #####:  157:    int canfdDataSize  = 0;
+    #####:  158:    uint32_t offset    = 0;
+    #####:  159:    uint32_t totalSize = 0;
+    #####:  160:    uint8_t *pCmd_candata = NULL;
+    #####:  161:    uint8_t num   = 0;
+    #####:  162:    uint8_t count = 0;
+        -:  163:
+        -:  164:    ALOGD("SYSCMM::USRCMM -> CanLib RECV CB called");
+        -:  165:    ALOGD("SYSCMM::USRCMM -> CanLib params validation = %s", (canlib_receive_cmd_check(p, category, opc, opcExt) ? "OK" : "FAIL"));
+        -:  166:
+        -:  167:    //param check.
+    #####:  168:    if (false == canlib_receive_cmd_check(p, category, opc, opcExt)) {
+call    0 never executed
+branch  1 never executed
+branch  2 never executed
+        -:  169:        ALOGE("SYSCMM::USRCMM -> CanLib validation failed");
+    #####:  170:        return;
+        -:  171:    }
+    #####:  172:    if (NULL == pData) {
+branch  0 never executed
+branch  1 never executed
+        -:  173:        ALOGE("SYSCMM::USRCMM -> CanLib pData is null");
+        -:  174:        ALOGE("%s : failed. pData is null.", __func__);
+    #####:  175:        return;
+        -:  176:    }
+        -:  177:    //size(508byte) check
+    #####:  178:    if ((uint32_t)CANLIB_MAX_DATASIZE < length) {
+branch  0 never executed
+branch  1 never executed
+        -:  179:        ALOGE("SYSCMM::USRCMM -> CanLib over the send data size. %d", length);
+        -:  180:        ALOGE("%s : failed. over the send data size. %d", __func__, length);
+    #####:  181:        return;
+        -:  182:    }
+        -:  183:
+    #####:  184:    num = pData[0];
+        -:  185:    //num(84) check
+    #####:  186:    if (CANLIB_MAX_DATANUM < num) {
+branch  0 never executed
+branch  1 never executed
+        -:  187:        ALOGE("SYSCMM::USRCMM -> CanLib over the send data num. %d", num);
+        -:  188:        ALOGE("%s : failed. over the send data num. %d", __func__, num);
+    #####:  189:        return;
+        -:  190:    }
+        -:  191:
+    #####:  192:    canfdDataSize = ((int)(sizeof(struct canfd_frame)) * (int)num);
+        -:  193:
+        -:  194:     ALOGD("SYSCMM::USRCMM -> CanLib Received num frames = %d", (int)num);
+        -:  195:     ALOGD("SYSCMM::USRCMM -> CanLib Calculated final canfdDataSize = %d", (int)canfdDataSize);
+        -:  196:
+        -:  197:    //allocate on the received canfd data.
+    #####:  198:    pCanfdData = (struct canfd_frame *)malloc((uint32_t)canfdDataSize);
+    #####:  199:    if (NULL == pCanfdData) {
+branch  0 never executed
+branch  1 never executed
+        -:  200:        ALOGE("SYSCMM::USRCMM -> CanLib failed memory allocation");
+        -:  201:        ALOGE("%s : failed memory allocation.", __func__);
+    #####:  202:        return;
+        -:  203:    }
+    #####:  204:    (void)memset(pCanfdData, 0, (uint32_t)(canfdDataSize));
+        -:  205:
+    #####:  206:    totalSize += sizeof(uint8_t);
+        -:  207:
+    #####:  208:    pCmd_candata = &pData[1];
+    #####:  209:    for (count = 0; num > count; count++) {
+branch  0 never executed
+branch  1 never executed
+    #####:  210:        if ((length < (totalSize + (uint32_t)CANLIB_FIXED_DATASIZE + ((canlib_cmd_candata *)pCmd_candata)->size)) ||
+branch  0 never executed
+branch  1 never executed
+    #####:  211:            (canfdDataSize < ((int)(sizeof(struct canfd_frame)) * ((int)count + 1)))) {
+branch  0 never executed
+branch  1 never executed
+        -:  212:            ALOGE("%s : failed. data size error. estimation size : %d", __func__, length);
+        -:  213:            ALOGE("%s : failed. data size error. actual totalSize %d", __func__, (totalSize + (uint32_t)CANLIB_FIXED_DATASIZE + ((canlib_cmd_candata *)pCmd_candata)->size));
+        -:  214:            ALOGE("%s : failed. data size error. actual candata size %u", __func__, (unsigned char)(sizeof(struct canfd_frame) * ((uint32_t)count + 1U)));
+        -:  215:            ALOGE("SYSCMM::USRCMM -> CanLib failed. data size error!");
+    #####:  216:            ret = CANLIB_FAILURE;
+    #####:  217:            break;
+        -:  218:        }
+        -:  219:
+    #####:  220:        ret = canlib_get_candata(&pCanfdData[count], (canlib_cmd_candata *)pCmd_candata);
+call    0 never executed
+    #####:  221:        if (CANLIB_SUCCESS != ret) {
+branch  0 never executed
+branch  1 never executed
+        -:  222:            ALOGE("SYSCMM::USRCMM -> CanLib canlib_get_candata FAILED!");
+    #####:  223:            break;
+        -:  224:        }
+        -:  225:
+    #####:  226:        offset = ((uint32_t)CANLIB_FIXED_DATASIZE + (uint32_t)(((canlib_cmd_candata *)pCmd_candata)->size));
+    #####:  227:        totalSize += ((uint32_t)CANLIB_FIXED_DATASIZE + (uint32_t)(((canlib_cmd_candata *)pCmd_candata)->size));
+        -:  228:
+        -:  229:        //next data.
+    #####:  230:        pCmd_candata += offset;
+        -:  231:    }
+        -:  232:
+        -:  233:    ALOGD("SYSCMM::USRCMM -> CanLib BEFORE Client CB");
+        -:  234:
+        -:  235:    ALOGD("SYSCMM::USRCMM -> CanLib (mClient.callback != NULL) : %s", (mClient.callback != NULL ? "true - OK" : "false - ERROR!"));
+        -:  236:    ALOGD("SYSCMM::USRCMM -> CanLib (ret == CANLIB_SUCCESS) : %s", (ret == CANLIB_SUCCESS ? "true - OK" : "false - ERROR!"));
+        -:  237:    ALOGD("SYSCMM::USRCMM -> CanLib (0U < count) : %s", (0U < count ? "true - OK" : "false - ERROR!"));
+        -:  238:
+        -:  239:
+    #####:  240:    if ((NULL != mClient.callback) &&
+branch  0 never executed
+branch  1 never executed
+branch  2 never executed
+branch  3 never executed
+    #####:  241:        (0U < count) &&
+branch  0 never executed
+branch  1 never executed
+        -:  242:        (CANLIB_SUCCESS == ret)) {
+        -:  243:        ALOGD("SYSCMM::USRCMM -> CanLib Client CB called");
+    #####:  244:        mClient.callback(pCanfdData, count);
+call    0 never executed
+        -:  245:    }
+        -:  246:    ALOGD("SYSCMM::USRCMM -> CanLib AFTER Client CB");
+        -:  247:
+    #####:  248:    free(pCanfdData);
+        -:  249:
+    #####:  250:    return;
+        -:  251:}
+        -:  252:
+        -:  253:
+function canlib_createInterface called 0 returned 0% blocks executed 0%
+    #####:  254:void* canlib_createInterface(void (*callback)(struct canfd_frame *data, uint8_t num))
+        -:  255:{
+    #####:  256:    void *func     = NULL;
+        -:  257:
+    #####:  258:    if (NULL != callback) {
+branch  0 never executed
+branch  1 never executed
+    #####:  259:        mClient.callback = callback;
+    #####:  260:        func = canlib_callback;
+        -:  261:    }
+        -:  262:
+    #####:  263:    mClient.userdata = UsrCmmStartCan((cbFuncType*)func);
+call    0 never executed
+    #####:  264:    if (NULL == mClient.userdata) {
+        -:  265:        ALOGE("%s : failed UsrCmmStartCan().", __func__);
+        -:  266:    }
+        -:  267:
+    #####:  268:    return mClient.userdata;
+        -:  269:}
+        -:  270:
+        -:  271:
+function canlib_destroyInterface called 1 returned 100% blocks executed 50%
+        1:  272:int canlib_destroyInterface(void *userdata)
+        -:  273:{
+        1:  274:    int ret = CANLIB_SUCCESS;
+        -:  275:
+        1:  276:    if (mClient.userdata == userdata) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:  277:        ret = UsrCmmStop(userdata);
+call    0 never executed
+    #####:  278:        if (0 != ret) {
+branch  0 never executed
+branch  1 never executed
+        -:  279:            ALOGE("%s : failed. UsrCmmStop() %d", __func__, ret);
+    #####:  280:            ret = CANLIB_FAILURE;
+    #####:  281:            return ret;
+        -:  282:        }
+    #####:  283:        mClient.userdata = NULL;
+    #####:  284:        mClient.callback = NULL;
+        -:  285:    } else {
+        -:  286:        ALOGE("%s : failed. mismatched userdata.", __func__);
+        1:  287:        ret = CANLIB_FAILURE;
+        -:  288:    }
+        -:  289:
+        1:  290:    return ret;
+        -:  291:}
+        -:  292:
+        -:  293:
+function canlib_write called 2 returned 100% blocks executed 74%
+        2:  294:int canlib_write(void *userdata, int type, struct canfd_frame *candata, uint8_t num)
+        -:  295:{
+        2:  296:    int ret = CANLIB_SUCCESS;
+        2:  297:    int count = 0;
+        2:  298:    uint32_t category = CANLIB_CMD_CATEGORY;
+        2:  299:    uint32_t opc      = CANLIB_CMD_SND_OPT;
+        2:  300:    uint32_t opcExt   = CANLIB_CMD_OPT_EXT;
+        2:  301:    uint32_t length   = 0;
+        2:  302:    uint32_t size     = 0;
+        2:  303:    uint32_t dataSize = 0;
+        2:  304:    uint32_t offset   = 0;
+        2:  305:    uint32_t total_offset = 0;
+        2:  306:    uint8_t *pCmd_candata = NULL;
+        2:  307:    uint8_t *pData = NULL;
+        -:  308:
+        -:  309:    //param check.
+        2:  310:    if (mClient.userdata != userdata) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 1
+        -:  311:        ALOGE("%s : failed. mismatched userdata.", __func__);
+        1:  312:        ret = CANLIB_FAILURE;
+        1:  313:        return ret;
+        -:  314:    }
+        -:  315:    //num(84) check
+        1:  316:    if ((uint8_t)CANLIB_MAX_DATANUM < num) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+        -:  317:        ALOGE("%s : failed. over the send data num. %d", __func__, num);
+    #####:  318:        ret = CANLIB_FAILURE;
+    #####:  319:        return ret;
+        -:  320:    }
+        -:  321:
+        -:  322:    //calculate the the total CAN data size.
+        2:  323:    for (count = 0; count < (int)num; count++) {
+branch  0 taken 1
+branch  1 taken 1 (fallthrough)
+        1:  324:        size += candata[count].len;
+        -:  325:    }
+        1:  326:	dataSize = ((uint32_t)CANLIB_FIXED_DATASIZE * (uint32_t)num) + size;
+        -:  327:
+        1:  328:    length = dataSize + CANLIB_CMD_HEADER_SIZE;
+        -:  329:    //size(508byte) check
+        1:  330:    if ((uint32_t)CANLIB_MAX_DATASIZE < length) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+        -:  331:        ALOGE("%s : failed. over the send data size. %d", __func__, length);
+    #####:  332:        ret = CANLIB_FAILURE;
+    #####:  333:        return ret;
+        -:  334:    }
+        -:  335:
+        -:  336:    //allocate on the total CAN data size.
+        1:  337:    pCmd_candata = (uint8_t *)malloc(length);
+        1:  338:    if (NULL == pCmd_candata) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+        -:  339:        ALOGE("%s : failed memory allocation.", __func__);
+    #####:  340:        ret = CANLIB_FAILURE;
+    #####:  341:        return ret;
+        -:  342:    }
+        1:  343:    (void)memset(pCmd_candata, 0, length);
+        -:  344:
+        -:  345:    /*
+        -:  346:     * make the sending data.
+        -:  347:     */
+        -:  348:    //set the sending type.
+        1:  349:    switch (type) {
+branch  0 taken 1
+branch  1 taken 0
+branch  2 taken 0
+        1:  350:    case CANLIB_NORMAL_SEND:
+        1:  351:        pCmd_candata[0] = CANLIB_TYPE_NORMAL;
+        1:  352:        break;
+    #####:  353:    case CANLIB_MULTIPLEXOR_SEND:
+    #####:  354:        pCmd_candata[0] = CANLIB_TYPE_MULTIPLEXOR;
+    #####:  355:        break;
+    #####:  356:    default:
+        -:  357:        ALOGE("%s : failed. invalid the send type. %d", __func__, type);
+    #####:  358:        ret = CANLIB_FAILURE;
+    #####:  359:        free(pCmd_candata);
+    #####:  360:        break;
+        -:  361:    }
+        1:  362:    if (CANLIB_FAILURE == ret) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+    #####:  363:        return ret;
+        -:  364:    }
+        -:  365:
+        -:  366:    //set the frame num.
+        1:  367:    pCmd_candata[1] = num;
+        -:  368:
+        -:  369:    //set the can data.
+        1:  370:    pData = &pCmd_candata[2];
+        2:  371:    for (count = 0; count < (int)num; count++) {
+branch  0 taken 1
+branch  1 taken 1 (fallthrough)
+        1:  372:        if (dataSize < (total_offset + CANLIB_FIXED_DATASIZE + candata[count].len)) {
+branch  0 taken 0 (fallthrough)
+branch  1 taken 1
+        -:  373:            ALOGE("%s : failed. data size error. estimation size : %d, actual size %d", __func__, dataSize, (offset + CANLIB_FIXED_DATASIZE + candata[count].len));
+    #####:  374:            ret = CANLIB_FAILURE;
+    #####:  375:            break;
+        -:  376:        }
+        -:  377:
+        1:  378:        canlib_set_candata((canlib_cmd_candata *)pData, candata[count]);
+call    0 returned 1
+        1:  379:        offset = ((uint32_t)CANLIB_FIXED_DATASIZE + (uint32_t)(candata[count].len));
+        1:  380:        total_offset += offset;
+        -:  381:
+        -:  382:        //next data.
+        1:  383:        pData += offset;
+        -:  384:    }
+        -:  385:    //size check.
+        1:  386:    if ((CANLIB_SUCCESS != ret) || (total_offset != dataSize)) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+branch  2 taken 0 (fallthrough)
+branch  3 taken 1
+    #####:  387:            free(pCmd_candata);
+    #####:  388:            ret = CANLIB_FAILURE;
+    #####:  389:            return ret;
+        -:  390:    }
+        -:  391:
+        1:  392:    ret = UsrCmmSend(userdata, category, opc, opcExt, pCmd_candata, length);
+call    0 returned 1
+        1:  393:    if (0 != ret) {
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+        -:  394:        ALOGE("%s : failed. UsrCmmSend() %d", __func__, ret);
+        1:  395:        ret = CANLIB_FAILURE;
+        -:  396:    }
+        -:  397:
+        1:  398:    free(pCmd_candata);
+        -:  399:
+        1:  400:    return ret;
+        -:  401:}

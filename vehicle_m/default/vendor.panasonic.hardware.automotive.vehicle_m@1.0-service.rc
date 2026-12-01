@@ -1,0 +1,10 @@
+# ---------------------------------
+# Copyright (C) Panasonic Automotive Systems Co., Ltd. 2023
+# ---------------------------------
+service vendor.vehicle-hal-default /vendor/bin/hw/vendor.panasonic.hardware.automotive.vehicle_m@1.0-service
+    class early_hal
+    user vehicle_network
+    group system
+    socket vehicle_hald_write stream 0660 vehicle_network system
+    socket keyhandle_hal_write stream 0660 vehicle_network system
+    onrestart start crash_vhal

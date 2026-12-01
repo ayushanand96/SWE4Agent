@@ -1,0 +1,3205 @@
+        -:    0:Source:../honda_modules/domains/quickcontrol/HondaQuickcontrolModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaQuickcontrolModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaQuickcontrolModule.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * AUTO-GENERATED — DO NOT EDIT
+        -:    3: * HondaQuickcontrolModule — quickcontrol domain module for the
+        -:    4: * Panasonic vehicle_m VHAL.
+        -:    5: *
+        -:    6: * Source: HAPPIDesignSpecification(QuickControl)_r1.13_JA_EN.xlsx
+        -:    7: * Generated: 2026-10-12T20:58:35.779118+00:00
+        -:    8: *
+        -:    9: * Data tables below are derived from the HAPPI spec:
+        -:   10: *   kManagedIds  — this module's disjoint vendor propId slice
+        -:   11: *   kBindings    — per-property semantics (value table, initial value,
+        -:   12: *                  power behaviour, error actions). No CAN geometry —
+        -:   13: *                  that is signalconf_honda.xml, owned by the Panasonic
+        -:   14: *                  DataParser.
+        -:   15: *   kLog_*       — the sheets' "Expected Log Output" rows. Emitted at
+        -:   16: *                  Info through standard Android logging (liblog) with
+        -:   17: *                  the RAW wire value, only when the value changes
+        -:   18: *                  (HondaModuleBase::logSpecOutputs).
+        -:   19: * Regenerate with the code generator after re-parsing specs; do not
+        -:   20: * hand-edit. Domain-specific rule bodies (judge_* specials, R03
+        -:   21: * confirmation) belong in a non-generated subclass (Generation Gap).
+        -:   22: */
+        -:   23:// LOG_TAG must be defined BEFORE any include. Panasonic's
+        -:   24:// function/system/ipc/utils/Logger.h builds its tag with
+        -:   25:// std::string("<" LOG_TAG ">"), and liblog's <log/log.h> defines
+        -:   26:// LOG_TAG as NULL (__null) when it is still unset — which turns that
+        -:   27:// concatenation into a syntax error ("expected ')'"). Defining it here
+        -:   28:// wins because liblog's definition is #ifndef-guarded. The #undef keeps
+        -:   29:// a build that pre-defines LOG_TAG on the command line from tripping
+        -:   30:// -Werror on the redefinition (Panasonic's vehicle_m build does).
+        -:   31:#ifdef LOG_TAG
+        -:   32:#undef LOG_TAG
+        -:   33:#endif
+        -:   34:#define LOG_TAG "HondaQuickcontrolModule"
+        -:   35:
+        -:   36:#include "HondaQuickcontrolModule.h"
+        -:   37:#include "DefaultConfigHondaQuickcontrol.h"
+        -:   38:
+        -:   39:#include <algorithm>
+        -:   40:
+        -:   41:namespace honda {
+        -:   42:namespace oem {
+        -:   43:namespace modules {
+        -:   44:
+        -:   45:namespace {
+        -:   46:
+        -:   47:// HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET — HAPPI "Expected Log Output" (1
+        -:   48:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   49:constexpr LogOutput kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET[] = {
+        -:   50:    {"HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET(v=%x)", 0, true},
+        -:   51:};
+        -:   52:// HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET — HAPPI "Expected Log Output" (1
+        -:   53:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   54:constexpr LogOutput kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET[] = {
+        -:   55:    {"HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET(v=%x)", 0, true},
+        -:   56:};
+        -:   57:// HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE — HAPPI "Expected Log Output" (1 row),
+        -:   58:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   59:constexpr LogOutput kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE[] = {
+        -:   60:    {"HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE(s=%d, v=%x)", 0, true, true},
+        -:   61:};
+        -:   62:// HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET — HAPPI "Expected Log Output" (1
+        -:   63:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   64:constexpr LogOutput kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET[] = {
+        -:   65:    {"HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET(v=%x)", 0, true},
+        -:   66:};
+        -:   67:// HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE — HAPPI "Expected Log Output" (1 row),
+        -:   68:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   69:constexpr LogOutput kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE[] = {
+        -:   70:    {"HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE(s=%d, v=%x)", 0, true, true},
+        -:   71:};
+        -:   72:// HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET — HAPPI "Expected Log Output" (1
+        -:   73:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   74:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET[] = {
+        -:   75:    {"HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET(v=%x)", 0, true},
+        -:   76:};
+        -:   77:// HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE — HAPPI "Expected Log Output" (1 row),
+        -:   78:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   79:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE[] = {
+        -:   80:    {"HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE(s=%d, v=%x)", 0, true, true},
+        -:   81:};
+        -:   82:// HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET — HAPPI "Expected Log Output" (1
+        -:   83:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   84:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET[] = {
+        -:   85:    {"HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET(v=%x)", 0, true},
+        -:   86:};
+        -:   87:// HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE — HAPPI "Expected Log Output" (1 row),
+        -:   88:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   89:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE[] = {
+        -:   90:    {"HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE(s=%d, v=%x)", 0, true, true},
+        -:   91:};
+        -:   92:// HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET — HAPPI "Expected Log Output"
+        -:   93:// (1 row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   94:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET[] = {
+        -:   95:    {"HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET(v=%x)", 0, true},
+        -:   96:};
+        -:   97:// HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE — HAPPI "Expected Log Output" (1
+        -:   98:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:   99:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE[] = {
+        -:  100:    {"HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE(s=%d, v=%x)", 0, true, true},
+        -:  101:};
+        -:  102:// HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET — HAPPI "Expected Log Output" (1
+        -:  103:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  104:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET[] = {
+        -:  105:    {"HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET(v=%x)", 0, true},
+        -:  106:};
+        -:  107:// HONDA_CUSTOMIZE_DPMS_ST_ID_SET — HAPPI "Expected Log Output" (1 row),
+        -:  108:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  109:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ST_ID_SET[] = {
+        -:  110:    {"HONDA_CUSTOMIZE_DPMS_STID_SET(v=%x)", 0, true},
+        -:  111:};
+        -:  112:// HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET — HAPPI "Expected Log Output" (1 row),
+        -:  113:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  114:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET[] = {
+        -:  115:    {"HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET(v=%x)", 0, true},
+        -:  116:};
+        -:  117:// HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET — HAPPI "Expected Log Output" (1
+        -:  118:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  119:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET[] = {
+        -:  120:    {"HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET(v=%x)", 0, true},
+        -:  121:};
+        -:  122:// HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS — HAPPI "Expected Log Output" (1 row),
+        -:  123:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  124:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS[] = {
+        -:  125:    {"HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS(s=%d, v=%x)", 0, true, true},
+        -:  126:};
+        -:  127:// HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET — HAPPI "Expected Log Output" (1 row),
+        -:  128:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  129:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET[] = {
+        -:  130:    {"HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET(v=%x)", 0, true},
+        -:  131:};
+        -:  132:// HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT_SET — HAPPI "Expected Log Output" (1
+        -:  133:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  134:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT_SET[] = {
+        -:  135:    {"HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET(v=%x)", 0, true},
+        -:  136:};
+        -:  137:// HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS — HAPPI "Expected Log Output" (1 row),
+        -:  138:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  139:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS[] = {
+        -:  140:    {"HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS(s=%d, v=%x)", 0, true, true},
+        -:  141:};
+        -:  142:// HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET — HAPPI "Expected Log Output" (1 row),
+        -:  143:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  144:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET[] = {
+        -:  145:    {"HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET(v=%x)", 0, true},
+        -:  146:};
+        -:  147:// HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET — HAPPI "Expected Log Output" (1 row),
+        -:  148:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  149:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET[] = {
+        -:  150:    {"HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET(v=%x)", 0, true},
+        -:  151:};
+        -:  152:// HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET — HAPPI "Expected Log Output" (1 row),
+        -:  153:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  154:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET[] = {
+        -:  155:    {"HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET(v=%x)", 0, true},
+        -:  156:};
+        -:  157:// HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET — HAPPI "Expected Log Output" (1 row),
+        -:  158:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  159:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET[] = {
+        -:  160:    {"HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET(v=%x)", 0, true},
+        -:  161:};
+        -:  162:// HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC — HAPPI "Expected Log Output" (1 row),
+        -:  163:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  164:constexpr LogOutput kLog_HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC[] = {
+        -:  165:    {"HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC(s=%d, v=%x)", 0, true, true},
+        -:  166:};
+        -:  167:// HONDA_CUSTOMIZE_ELM_MODE_ORDER — HAPPI "Expected Log Output" (1 row),
+        -:  168:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  169:constexpr LogOutput kLog_HONDA_CUSTOMIZE_ELM_MODE_ORDER[] = {
+        -:  170:    {"HONDA_CUSTOMIZE_ELM_MODE_ORDER(s=%d, v=%x)", 0, true, true},
+        -:  171:};
+        -:  172:// HONDA_CUSTOMIZE_WIPER_FRMIST — HAPPI "Expected Log Output" (1 row),
+        -:  173:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  174:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_FRMIST[] = {
+        -:  175:    {"HONDA_CUSTOMIZE_WIPER_FRMIST(s=%d, v=%x)", 0, true, true},
+        -:  176:};
+        -:  177:// HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET — HAPPI "Expected Log Output" (1
+        -:  178:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  179:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET[] = {
+        -:  180:    {"HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET(v=%x)", 0, true},
+        -:  181:};
+        -:  182:// HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE — HAPPI "Expected Log Output" (1
+        -:  183:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  184:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE[] = {
+        -:  185:    {"HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE(s=%d, v=%x)", 0, true, true},
+        -:  186:};
+        -:  187:// HONDA_CUSTOMIZE_DPMS_MIRCOUNT1 — HAPPI "Expected Log Output" (1 row),
+        -:  188:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  189:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1[] = {
+        -:  190:    {"HONDA_CUSTOMIZE_DPMS_MIRCOUNT1(s=%d, v=%x)", 0, true, true},
+        -:  191:};
+        -:  192:// HONDA_CUSTOMIZE_DPMS_MIR_SELECT — HAPPI "Expected Log Output" (1 row),
+        -:  193:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  194:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT[] = {
+        -:  195:    {"HONDA_CUSTOMIZE_DPMS_MIR_SELECT(s=%d, v=%x)", 0, true, true},
+        -:  196:};
+        -:  197:// HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET — HAPPI "Expected Log Output" (1 row),
+        -:  198:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  199:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET[] = {
+        -:  200:    {"HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET(v=%x)", 0, true},
+        -:  201:};
+        -:  202:// HONDA_CUSTOMIZE_DPMS_MIR_REVERSE — HAPPI "Expected Log Output" (1 row),
+        -:  203:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  204:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE[] = {
+        -:  205:    {"HONDA_CUSTOMIZE_DPMS_MIR_REVERSE(s=%d, v=%x)", 0, true, true},
+        -:  206:};
+        -:  207:// HONDA_CUSTOMIZE_MIR_MEM_FEATURE — HAPPI "Expected Log Output" (1 row),
+        -:  208:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  209:constexpr LogOutput kLog_HONDA_CUSTOMIZE_MIR_MEM_FEATURE[] = {
+        -:  210:    {"HONDA_CUSTOMIZE_MIR_MEM_FEATURE(s=%d, v=%x)", 0, true, true},
+        -:  211:};
+        -:  212:// HONDA_CUSTOMIZE_DPMS_MANUAL_STATE_AS — HAPPI "Expected Log Output" (1 row),
+        -:  213:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  214:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE_AS[] = {
+        -:  215:    {"MSCAS_C_MSCAS_MANUAL_STATE (s=%d, v=%x)", 0, true, true},
+        -:  216:};
+        -:  217:// HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET — HAPPI "Expected Log Output" (1 row),
+        -:  218:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  219:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET[] = {
+        -:  220:    {"HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET(v=%x)", 0, true},
+        -:  221:};
+        -:  222:// HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET — HAPPI "Expected Log Output" (1 row),
+        -:  223:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  224:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET[] = {
+        -:  225:    {"HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET(v=%x)", 0, true},
+        -:  226:};
+        -:  227:// HONDA_LID_DR_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  228:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  229:constexpr LogOutput kLog_HONDA_LID_DR_OPCL_SW_SET[] = {
+        -:  230:    {"HONDA_LID_DR_OPCL_SW_SET(v=%x)", 0, true},
+        -:  231:};
+        -:  232:// HONDA_LID_DR_OPCL_SW — HAPPI "Expected Log Output" (1 row),
+        -:  233:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  234:constexpr LogOutput kLog_HONDA_LID_DR_OPCL_SW[] = {
+        -:  235:    {"HONDA_LID_DR_OPCL_SW(s=%d, v=%x)", 0, true, true},
+        -:  236:};
+        -:  237:// HONDA_LID_AS_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  238:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  239:constexpr LogOutput kLog_HONDA_LID_AS_OPCL_SW_SET[] = {
+        -:  240:    {"HONDA_LID_AS_OPCL_SW_SET(v=%x)", 0, true},
+        -:  241:};
+        -:  242:// HONDA_LID_AS_OPCL_SW — HAPPI "Expected Log Output" (1 row),
+        -:  243:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  244:constexpr LogOutput kLog_HONDA_LID_AS_OPCL_SW[] = {
+        -:  245:    {"HONDA_LID_AS_OPCL_SW(s=%d, v=%x)", 0, true, true},
+        -:  246:};
+        -:  247:// HONDA_LID_RD_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  248:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  249:constexpr LogOutput kLog_HONDA_LID_RD_OPCL_SW_SET[] = {
+        -:  250:    {"HONDA_LID_RD_OPCL_SW_SET(v=%x)", 0, true},
+        -:  251:};
+        -:  252:// HONDA_LID_RD_OPCL_SW — HAPPI "Expected Log Output" (1 row),
+        -:  253:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  254:constexpr LogOutput kLog_HONDA_LID_RD_OPCL_SW[] = {
+        -:  255:    {"HONDA_LID_RD_OPCL_SW(s=%d, v=%x)", 0, true, true},
+        -:  256:};
+        -:  257:// HONDA_LID_RA_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  258:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  259:constexpr LogOutput kLog_HONDA_LID_RA_OPCL_SW_SET[] = {
+        -:  260:    {"HONDA_LID_RA_OPCL_SW_SET(v=%x)", 0, true},
+        -:  261:};
+        -:  262:// HONDA_LID_RA_OPCL_SW — HAPPI "Expected Log Output" (1 row),
+        -:  263:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  264:constexpr LogOutput kLog_HONDA_LID_RA_OPCL_SW[] = {
+        -:  265:    {"HONDA_LID_RA_OPCL_SW(s=%d, v=%x)", 0, true, true},
+        -:  266:};
+        -:  267:// HONDA_LID_DOORLOCK_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  268:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  269:constexpr LogOutput kLog_HONDA_LID_DOORLOCK_SW_SET[] = {
+        -:  270:    {"HONDA_LID_DOORLOCK_SW_SET(v=%x)", 0, true},
+        -:  271:};
+        -:  272:// HONDA_LID_DOORLOCK_SW — HAPPI "Expected Log Output" (1 row),
+        -:  273:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  274:constexpr LogOutput kLog_HONDA_LID_DOORLOCK_SW[] = {
+        -:  275:    {"HONDA_LID_DOORLOCK_SW(s=%d, v=%x)", 0, true, true},
+        -:  276:};
+        -:  277:// HONDA_LID_ACCLID_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  278:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  279:constexpr LogOutput kLog_HONDA_LID_ACCLID_OPCL_SW_SET[] = {
+        -:  280:    {"HONDA_LID_ACCLID_OPCL_SW_SET(v=%x)", 0, true},
+        -:  281:};
+        -:  282:// HONDA_LID_ACCLID_OPCL_SW — HAPPI "Expected Log Output" (1 row),
+        -:  283:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  284:constexpr LogOutput kLog_HONDA_LID_ACCLID_OPCL_SW[] = {
+        -:  285:    {"HONDA_LID_ACCLID_OPCL_SW(s=%d, v=%x)", 0, true, true},
+        -:  286:};
+        -:  287:// HONDA_LID_DCCLID_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  288:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  289:constexpr LogOutput kLog_HONDA_LID_DCCLID_OPCL_SW_SET[] = {
+        -:  290:    {"HONDA_LID_DCCLID_OPCL_SW_SET(v=%x)", 0, true},
+        -:  291:};
+        -:  292:// HONDA_LID_DCCLID_OPCL_SW — HAPPI "Expected Log Output" (1 row),
+        -:  293:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  294:constexpr LogOutput kLog_HONDA_LID_DCCLID_OPCL_SW[] = {
+        -:  295:    {"HONDA_LID_DCCLID_OPCL_SW(s=%d, v=%x)", 0, true, true},
+        -:  296:};
+        -:  297:// HONDA_LID_CMBCLID_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  298:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  299:constexpr LogOutput kLog_HONDA_LID_CMBCLID_OPCL_SW_SET[] = {
+        -:  300:    {"HONDA_LID_CMBCLID_OPCL_SW_SET(v=%x)", 0, true},
+        -:  301:};
+        -:  302:// HONDA_LID_CMBCLID_OPCL_SW — HAPPI "Expected Log Output" (1 row),
+        -:  303:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  304:constexpr LogOutput kLog_HONDA_LID_CMBCLID_OPCL_SW[] = {
+        -:  305:    {"HONDA_LID_CMBCLID_OPCL_SW(s=%d, v=%x)", 0, true, true},
+        -:  306:};
+        -:  307:// HONDA_LID_RD_RLS_TEMP_PERMISSION_SET — HAPPI "Expected Log Output" (1 row),
+        -:  308:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  309:constexpr LogOutput kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION_SET[] = {
+        -:  310:    {"HONDA_LID_RD_RLS_TEMP_PERMISSION_SET(v=%x)", 0, true},
+        -:  311:};
+        -:  312:// HONDA_LID_RD_RLS_TEMP_PERMISSION — HAPPI "Expected Log Output" (1 row),
+        -:  313:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  314:constexpr LogOutput kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION[] = {
+        -:  315:    {"HONDA_LID_RD_RLS_TEMP_PERMISSION(s=%d, v=%x)", 0, true, true},
+        -:  316:};
+        -:  317:// HONDA_LID_RA_RLS_TEMP_PERMISSION_SET — HAPPI "Expected Log Output" (1 row),
+        -:  318:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  319:constexpr LogOutput kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION_SET[] = {
+        -:  320:    {"HONDA_LID_RA_RLS_TEMP_PERMISSION_SET(v=%x)", 0, true},
+        -:  321:};
+        -:  322:// HONDA_LID_RA_RLS_TEMP_PERMISSION — HAPPI "Expected Log Output" (1 row),
+        -:  323:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  324:constexpr LogOutput kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION[] = {
+        -:  325:    {"HONDA_LID_RA_RLS_TEMP_PERMISSION(s=%d, v=%x)", 0, true, true},
+        -:  326:};
+        -:  327:// HONDA_LID_PTG_OPCL_SW_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  328:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  329:constexpr LogOutput kLog_HONDA_LID_PTG_OPCL_SW_SW_SET[] = {
+        -:  330:    {"HONDA_LID_PTG_OPCL_SW_SW(v=%x)", 0, true},
+        -:  331:};
+        -:  332:// HONDA_LID_PTG_OPCL_SW_SW — HAPPI "Expected Log Output" (1 row),
+        -:  333:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  334:constexpr LogOutput kLog_HONDA_LID_PTG_OPCL_SW_SW[] = {
+        -:  335:    {"HONDA_LID_PTG_OPCL_SW_SW(s=%d, v=%x)", 0, true, true},
+        -:  336:};
+        -:  337:// HONDA_LID_PTG_STATUS — HAPPI "Expected Log Output" (1 row),
+        -:  338:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  339:constexpr LogOutput kLog_HONDA_LID_PTG_STATUS[] = {
+        -:  340:    {"HONDA_LID_PTG_STATUS(s=%d, v=%x)", 0, true, true},
+        -:  341:};
+        -:  342:// HONDA_METER_HUD_DSPINFO — HAPPI "Expected Log Output" (1 row),
+        -:  343:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  344:constexpr LogOutput kLog_HONDA_METER_HUD_DSPINFO[] = {
+        -:  345:    {"METER_HUD_DSPINFO(v=%d)", 0, false},
+        -:  346:};
+        -:  347:// HONDA_METER_SELECTSW — HAPPI "Expected Log Output" (1 row),
+        -:  348:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  349:constexpr LogOutput kLog_HONDA_METER_SELECTSW[] = {
+        -:  350:    {"METER_SELECTSW(v=%d)", 0, false},
+        -:  351:};
+        -:  352:// HONDA_NAVI_DIMMING_GLASS_REQ — HAPPI "Expected Log Output" (1 row),
+        -:  353:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  354:constexpr LogOutput kLog_HONDA_NAVI_DIMMING_GLASS_REQ[] = {
+        -:  355:    {"NAVI_DIMMING_GLASS_REQ(v=%d)", 0, false},
+        -:  356:};
+        -:  357:// HONDA_DIMMING_GLASS_STATE — HAPPI "Expected Log Output" (1 row),
+        -:  358:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  359:constexpr LogOutput kLog_HONDA_DIMMING_GLASS_STATE[] = {
+        -:  360:    {"DIMMING_GLASS_STATE(s=%d, v=%d)", 0, false, true},
+        -:  361:};
+        -:  362:// HONDA_METER_DID_EQUIP_INFO — HAPPI "Expected Log Output" (1 row),
+        -:  363:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  364:constexpr LogOutput kLog_HONDA_METER_DID_EQUIP_INFO[] = {
+        -:  365:    {"METER_DID_EQUIP_INFO(v=%d)", 0, false},
+        -:  366:};
+        -:  367:// HONDA_NAVI_DIMMING_GLASS_REQ_PS — HAPPI "Expected Log Output" (1 row),
+        -:  368:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  369:constexpr LogOutput kLog_HONDA_NAVI_DIMMING_GLASS_REQ_PS[] = {
+        -:  370:    {"Send HONDA_NAVI_DIMMING_GLASS_REQ_PS(v=%d)", 0, false},
+        -:  371:};
+        -:  372:// HONDA_NAVI_PS_DIMMING_GLASS_REQ — HAPPI "Expected Log Output" (1 row),
+        -:  373:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  374:constexpr LogOutput kLog_HONDA_NAVI_PS_DIMMING_GLASS_REQ[] = {
+        -:  375:    {"Send HONDA_NAVI_PS_DIMMING_GLASS_REQ(v=%d)", 0, false},
+        -:  376:};
+        -:  377:// HONDA_PS_DIMMING_GLASS_STATE — HAPPI "Expected Log Output" (1 row),
+        -:  378:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  379:constexpr LogOutput kLog_HONDA_PS_DIMMING_GLASS_STATE[] = {
+        -:  380:    {"HONDA_PS_DIMMING_GLASS_STATE(s=%d, v=%d)", 0, false, true},
+        -:  381:};
+        -:  382:// HONDA_SCMS_SELECT_SW_REQ — HAPPI "Expected Log Output" (1 row),
+        -:  383:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  384:constexpr LogOutput kLog_HONDA_SCMS_SELECT_SW_REQ[] = {
+        -:  385:    {"HONDA_SCMS_SELECT_SW_REQ(v=%d)", 0, false},
+        -:  386:};
+        -:  387:// HONDA_SCMS_ADJUST_REQ — HAPPI "Expected Log Output" (1 row),
+        -:  388:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  389:constexpr LogOutput kLog_HONDA_SCMS_ADJUST_REQ[] = {
+        -:  390:    {"HONDA_SCMS_ADJUST_REQ(v=%d)", 0, false},
+        -:  391:};
+        -:  392:// HONDA_SCMS_ADJUST_RESET_REQ — HAPPI "Expected Log Output" (1 row),
+        -:  393:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  394:constexpr LogOutput kLog_HONDA_SCMS_ADJUST_RESET_REQ[] = {
+        -:  395:    {"HONDA_SCMS_ADJUST_RESET_REQ(v=%d)", 0, false},
+        -:  396:};
+        -:  397:// HONDA_SCMS_EQUIP_INFO — HAPPI "Expected Log Output" (1 row),
+        -:  398:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  399:constexpr LogOutput kLog_HONDA_SCMS_EQUIP_INFO[] = {
+        -:  400:    {"HONDA_SCMS_EQUIP_INFO(s=%d, v=%d)", 0, false, true},
+        -:  401:};
+        -:  402:// HONDA_SCMS_FAILURE — HAPPI "Expected Log Output" (1 row),
+        -:  403:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  404:constexpr LogOutput kLog_HONDA_SCMS_FAILURE[] = {
+        -:  405:    {"HONDA_SCMS_FAILURE(s=%d, v=%d)", 0, false, true},
+        -:  406:};
+        -:  407:// HONDA_METER_SCMS_SELECT_SW — HAPPI "Expected Log Output" (1 row),
+        -:  408:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  409:constexpr LogOutput kLog_HONDA_METER_SCMS_SELECT_SW[] = {
+        -:  410:    {"METER_SCMS_SELECT_SW(v=%d)", 0, false},
+        -:  411:};
+        -:  412:// HONDA_MSC_DRLGTE_AREA — HAPPI "Expected Log Output" (1 row),
+        -:  413:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  414:constexpr LogOutput kLog_HONDA_MSC_DRLGTE_AREA[] = {
+        -:  415:    {"HONDA_MSC_DRLGTE_AREA(s=%d, v=%d)", 0, false, true},
+        -:  416:};
+        -:  417:// HONDA_MSC_TEZS_ERROR — HAPPI "Expected Log Output" (1 row),
+        -:  418:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  419:constexpr LogOutput kLog_HONDA_MSC_TEZS_ERROR[] = {
+        -:  420:    {"HONDA_MSC_TEZS_ERROR(s=%d, v=%d)", 0, false, true},
+        -:  421:};
+        -:  422:// HONDA_MSC_DR_PNEUMATIC_TYPE — HAPPI "Expected Log Output" (1 row),
+        -:  423:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  424:constexpr LogOutput kLog_HONDA_MSC_DR_PNEUMATIC_TYPE[] = {
+        -:  425:    {"HONDA_MSC_DR_PNEUMATIC_TYPE(s=%d, v=%d)", 0, false, true},
+        -:  426:};
+        -:  427:// HONDA_MSCAS_AS_PNEUMATIC_TYPE — HAPPI "Expected Log Output" (1 row),
+        -:  428:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  429:constexpr LogOutput kLog_HONDA_MSCAS_AS_PNEUMATIC_TYPE[] = {
+        -:  430:    {"HONDA_MSCAS_AS_PNEUMATIC_TYPE(s=%d, v=%d)", 0, false, true},
+        -:  431:};
+        -:  432:// HONDA_METER_HUD_ILLUMI_SET — HAPPI "Expected Log Output" (1 row),
+        -:  433:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  434:constexpr LogOutput kLog_HONDA_METER_HUD_ILLUMI_SET[] = {
+        -:  435:    {"METER_HUD_ILLUMI_SET(v=%d)", 0, false},
+        -:  436:};
+        -:  437:// HONDA_METER_HUD_ILLUMI — HAPPI "Expected Log Output" (1 row),
+        -:  438:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  439:constexpr LogOutput kLog_HONDA_METER_HUD_ILLUMI[] = {
+        -:  440:    {"METER_HUD_ILLUMI(v=%d)", 0, false},
+        -:  441:};
+        -:  442:// HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE — HAPPI "Expected Log Output" (5 rows),
+        -:  443:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  444:constexpr LogOutput kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE[] = {
+        -:  445:    {"ELM_LIGHT_CHANGE_MODE(s=%d, v=%x)", 0, true, true},
+        -:  446:    {"ELM_HLSW_ENABLE_MODE_OFF(v=%x)", 1, true},
+        -:  447:    {"ELM_HLSW_ENABLE_MODE_SMALL(v=%x)", 2, true},
+        -:  448:    {"ELM_HLSW_ENABLE_MODE_HEAD(v=%x)", 3, true},
+        -:  449:    {"ELM_HLSW_ENABLE_MODE_AUTO(v=%x)", 4, true},
+        -:  450:};
+        -:  451:// HONDA_CUSTOMIZE_WIPER_EQUIPMENT_CDC — HAPPI "Expected Log Output" (2 rows),
+        -:  452:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  453:constexpr LogOutput kLog_HONDA_CUSTOMIZE_WIPER_EQUIPMENT_CDC[] = {
+        -:  454:    {"CENTER_FRWIP_EQUIPMENT_CDC(s=%d, v=%x)", 0, true, true},
+        -:  455:    {"CENTER_RRWIP_EQUIPMENT_CDC(s=%d, v=%x)", 1, true, true},
+        -:  456:};
+        -:  457:// HONDA_CUSTOMIZE_DPMS_ST_POS_SET — HAPPI "Expected Log Output" (2 rows),
+        -:  458:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  459:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_SET[] = {
+        -:  460:    {"NAVI_C_POS1_DA(v=%x)", 0, true},
+        -:  461:    {"NAVI_C_POS2_DA(v=%x)", 1, true},
+        -:  462:};
+        -:  463:// HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_SET — HAPPI "Expected Log Output" (2
+        -:  464:// rows), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  465:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_SET[] = {
+        -:  466:    {"NAVI_C_POS_DA_STRE(v=%x)", 0, true},
+        -:  467:    {"NAVI_C_POS_DA_STME(v=%x)", 1, true},
+        -:  468:};
+        -:  469:// HONDA_CUSTOMIZE_DPMS_ST_POS — HAPPI "Expected Log Output" (4 rows),
+        -:  470:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  471:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ST_POS[] = {
+        -:  472:    {"MSC_C_POS1_DA_ST(s=%d, v=%x)", 0, true, true},
+        -:  473:    {"MSC_C_POS2_DA_ST(s=%d, v=%x)", 1, true, true},
+        -:  474:    {"MSC_C_POS1_DA_RE(s=%d, v=%x)", 2, true, true},
+        -:  475:    {"MSC_C_POS2_DA_RE(s=%d, v=%x)", 3, true, true},
+        -:  476:};
+        -:  477:// HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU — HAPPI "Expected Log Output" (2 rows),
+        -:  478:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  479:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU[] = {
+        -:  480:    {"MSC_C_DR_PNEU_MENU(s=%d, v=%x)", 0, true, true},
+        -:  481:    {"MSC_C_DR_DISP_REQ(s=%d, v=%x)", 1, true, true},
+        -:  482:};
+        -:  483:// HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT — HAPPI "Expected Log Output" (2 rows),
+        -:  484:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  485:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT[] = {
+        -:  486:    {"MSC_C_DR_PNEU_SUPPORT(s=%d, v=%x)", 0, true, true},
+        -:  487:    {"MSC_C_DR_DISP_REQ(s=%d, v=%x)", 1, true, true},
+        -:  488:};
+        -:  489:// HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE_SET — HAPPI "Expected Log Output" (4 rows),
+        -:  490:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  491:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE_SET[] = {
+        -:  492:    {"NAVI_C_DR_MASG_MODE_REQ(v=%x)", 0, true},
+        -:  493:    {"NAVI_C_DR_MASG_SPEED_REQ(v=%x)", 1, true},
+        -:  494:    {"NAVI_C_DR_MASG_TIME_REQ(v=%x)", 2, true},
+        -:  495:    {"NAVI_C_DR_MASG_INT_REQ(v=%x)", 3, true},
+        -:  496:};
+        -:  497:// HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE — HAPPI "Expected Log Output" (4 rows),
+        -:  498:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  499:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE[] = {
+        -:  500:    {"MSC_C_DR_MASG_MODE(s=%d, v=%x)", 0, true, true},
+        -:  501:    {"MSC_C_DR_MASG_SPEED(s=%d, v=%x)", 1, true, true},
+        -:  502:    {"MSC_C_DR_MASG_TIME(s=%d, v=%x)", 2, true, true},
+        -:  503:    {"MSC_C_DR_MASG_INT(s=%d, v=%x)", 3, true, true},
+        -:  504:};
+        -:  505:// HONDA_CUSTOMIZE_DPMS_DR_MASG_SEATSW — HAPPI "Expected Log Output" (2 rows),
+        -:  506:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  507:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_SEATSW[] = {
+        -:  508:    {"MSC_C_DR_SEATSW(s=%d, v=%x)", 0, true, true},
+        -:  509:    {"MSC_C_DR_DISP_REQ(s=%d, v=%x)", 1, true, true},
+        -:  510:};
+        -:  511:// HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU — HAPPI "Expected Log Output" (2 rows),
+        -:  512:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  513:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU[] = {
+        -:  514:    {"MSCAS_C_AS_PNEU_MENU(s=%d, v=%x)", 0, true, true},
+        -:  515:    {"MSCAS_C_AS_DISP_REQ(s=%d, v=%x)", 1, true, true},
+        -:  516:};
+        -:  517:// HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT — HAPPI "Expected Log Output" (2 rows),
+        -:  518:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  519:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT[] = {
+        -:  520:    {"MSCAS_C_AS_PNEU_SUPPORT(s=%d, v=%x)", 0, true, true},
+        -:  521:    {"MSCAS_C_AS_DISP_REQ(s=%d, v=%x)", 1, true, true},
+        -:  522:};
+        -:  523:// HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE_SET — HAPPI "Expected Log Output" (4 rows),
+        -:  524:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  525:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE_SET[] = {
+        -:  526:    {"NAVI_C_AS_MASG_MODE_REQ(v=%x)", 0, true},
+        -:  527:    {"NAVI_C_AS_MASG_SPEED_REQ(v=%x)", 1, true},
+        -:  528:    {"NAVI_C_AS_MASG_TIME_REQ(v=%x)", 2, true},
+        -:  529:    {"NAVI_C_AS_MASG_INT_REQ(v=%x)", 3, true},
+        -:  530:};
+        -:  531:// HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE — HAPPI "Expected Log Output" (4 rows),
+        -:  532:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  533:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE[] = {
+        -:  534:    {"MSCAS_C_AS_MASG_MODE(s=%d, v=%x)", 0, true, true},
+        -:  535:    {"MSCAS_C_AS_MASG_SPEED(s=%d, v=%x)", 1, true, true},
+        -:  536:    {"MSCAS_C_AS_MASG_TIME(s=%d, v=%x)", 2, true, true},
+        -:  537:    {"MSCAS_C_AS_MASG_INT(s=%d, v=%x)", 3, true, true},
+        -:  538:};
+        -:  539:// HONDA_CUSTOMIZE_DPMS_AS_MASG_SEATSW — HAPPI "Expected Log Output" (2 rows),
+        -:  540:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  541:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_SEATSW[] = {
+        -:  542:    {"MSCAS_C_AS_SEATSW(s=%d, v=%x)", 0, true, true},
+        -:  543:    {"MSCAS_C_AS_DISP_REQ(s=%d, v=%x)", 1, true, true},
+        -:  544:};
+        -:  545:// HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE — HAPPI "Expected Log Output" (2 rows),
+        -:  546:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  547:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE[] = {
+        -:  548:    {"MSC_C_DPMS_MANUAL_STATE(s=%d, v=%x)", 0, true, true},
+        -:  549:    {"MSC_C_DRSEAT_ADJUST_STRG(s=%d, v=%x)", 1, true, true},
+        -:  550:};
+        -:  551:// HONDA_CUSTOMIZE_DPMS_MANUAL_STATE — HAPPI "Expected Log Output" (6 rows),
+        -:  552:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  553:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE[] = {
+        -:  554:    {"MSC_C_DPMS_MANUAL_STATE(s=%d, v=%x)", 0, true, true},
+        -:  555:    {"MSC_C_DRSEAT_ADJUST_SLIDE(s=%d, v=%x)", 1, true, true},
+        -:  556:    {"MSC_C_DRSEAT_ADJUST_TILT(s=%d, v=%x)", 2, true, true},
+        -:  557:    {"MSC_C_DRSEAT_ADJUST_REC(s=%d, v=%x)", 3, true, true},
+        -:  558:    {"MSC_C_DRSEAT_ADJUST_HEIGHT(s=%d, v=%x)", 4, true, true},
+        -:  559:    {"MSC_C_DRSEAT_ADJUST_STRG(s=%d, v=%x)", 5, true, true},
+        -:  560:};
+        -:  561:// HONDA_CUSTOMIZE_DPMS_ST_POS_AS — HAPPI "Expected Log Output" (4 rows),
+        -:  562:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  563:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS[] = {
+        -:  564:    {"MSCAS_C_POS1_DA_ST_AS(s=%d, v=%x)", 0, true, true},
+        -:  565:    {"MSCAS_C_POS2_DA_ST_AS(s=%d, v=%x)", 1, true, true},
+        -:  566:    {"MSCAS_C_POS1_DA_RE_AS(s=%d, v=%x)", 2, true, true},
+        -:  567:    {"MSCAS_C_POS2_DA_RE_AS(s=%d, v=%x)", 3, true, true},
+        -:  568:};
+        -:  569:// HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_AS_SET — HAPPI "Expected Log Output" (1
+        -:  570:// row), RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  571:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_AS_SET[] = {
+        -:  572:    {"NAVI_C_POS_DA_STRE_AS(v=%x)", 0, true},
+        -:  573:};
+        -:  574:// HONDA_CUSTOMIZE_DPMS_ST_POS_AS_SET — HAPPI "Expected Log Output" (2 rows),
+        -:  575:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  576:constexpr LogOutput kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS_SET[] = {
+        -:  577:    {"NAVI_C_POS1_DA_AS(v=%x)", 0, true},
+        -:  578:    {"NAVI_C_POS2_DA_AS(v=%x)", 1, true},
+        -:  579:};
+        -:  580:// HONDA_LID_PDDR_STATUS — HAPPI "Expected Log Output" (2 rows),
+        -:  581:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  582:constexpr LogOutput kLog_HONDA_LID_PDDR_STATUS[] = {
+        -:  583:    {"PDDR_POSITION(s=%d, v=%x)", 0, true, true},
+        -:  584:    {"PDDR_OBJ_DETECTION_STATUS(s=%d, v=%x)", 1, true, true},
+        -:  585:};
+        -:  586:// HONDA_CUSTOMIZE_LID_PDAS_STATUS — HAPPI "Expected Log Output" (2 rows),
+        -:  587:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  588:constexpr LogOutput kLog_HONDA_CUSTOMIZE_LID_PDAS_STATUS[] = {
+        -:  589:    {"PDAS_POSITION(s=%d, v=%x)", 0, true, true},
+        -:  590:    {"PDAS_OBJ_DETECTION_STATUS(s=%d, v=%x)", 1, true, true},
+        -:  591:};
+        -:  592:// HONDA_CUSTOMIZE_LID_PDRD_STATUS — HAPPI "Expected Log Output" (4 rows),
+        -:  593:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  594:constexpr LogOutput kLog_HONDA_CUSTOMIZE_LID_PDRD_STATUS[] = {
+        -:  595:    {"PDRD_POSITION(s=%d, v=%x)", 0, true, true},
+        -:  596:    {"PDRD_OBJ_DETECTION_STATUS(s=%d, v=%x)", 1, true, true},
+        -:  597:    {"PDRD_CHILD_DISP(s=%d, v=%x)", 2, true, true},
+        -:  598:    {"PDRD_RLS_TEMP_PERMISSION_MODE(s=%d, v=%x)", 3, true, true},
+        -:  599:};
+        -:  600:// HONDA_CUSTOMIZE_LID_PDRA_STATUS — HAPPI "Expected Log Output" (4 rows),
+        -:  601:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  602:constexpr LogOutput kLog_HONDA_CUSTOMIZE_LID_PDRA_STATUS[] = {
+        -:  603:    {"PDRA_POSITION(s=%d, v=%x)", 0, true, true},
+        -:  604:    {"PDRA_OBJ_DETECTION_STATUS(s=%d, v=%x)", 1, true, true},
+        -:  605:    {"PDRA_CHILD_DISP(s=%d, v=%x)", 2, true, true},
+        -:  606:    {"PDRA_RLS_TEMP_PERMISSION_MODE(s=%d, v=%x)", 3, true, true},
+        -:  607:};
+        -:  608:// HONDA_LID_PW_DOORLOCK_DR — HAPPI "Expected Log Output" (2 rows),
+        -:  609:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  610:constexpr LogOutput kLog_HONDA_LID_PW_DOORLOCK_DR[] = {
+        -:  611:    {"PW_C_DRSWDR(s=%d, v=%x)", 0, true, true},
+        -:  612:    {"PW_C_DRSWRD(s=%d, v=%x)", 1, true, true},
+        -:  613:};
+        -:  614:// HONDA_LID_PW_DOORLOCK_AS — HAPPI "Expected Log Output" (2 rows),
+        -:  615:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  616:constexpr LogOutput kLog_HONDA_LID_PW_DOORLOCK_AS[] = {
+        -:  617:    {"PW_C_DRSWAS(s=%d, v=%x)", 0, true, true},
+        -:  618:    {"PW_C_DRSWRA(s=%d, v=%x)", 1, true, true},
+        -:  619:};
+        -:  620:// HONDA_METER_HUD_ROTATION — HAPPI "Expected Log Output" (1 row),
+        -:  621:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  622:constexpr LogOutput kLog_HONDA_METER_HUD_ROTATION[] = {
+        -:  623:    {"METER_HUD_ROTATION(v=%d)", 0, false},
+        -:  624:};
+        -:  625:// HONDA_METER_HUD_HEIGHT — HAPPI "Expected Log Output" (1 row),
+        -:  626:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  627:constexpr LogOutput kLog_HONDA_METER_HUD_HEIGHT[] = {
+        -:  628:    {"METER_HUD_HEIGHT(v=%d)", 0, false},
+        -:  629:};
+        -:  630:// HONDA_LID_OPCL_SW_SET — HAPPI "Expected Log Output" (1 row),
+        -:  631:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  632:constexpr LogOutput kLog_HONDA_LID_OPCL_SW_SET[] = {
+        -:  633:    {"HONDA_LID_OPCL_SW_SET(v=%x)", 0, true},
+        -:  634:};
+        -:  635:// HONDA_SEAT_ADJUST_STATE_AS_GET — HAPPI "Expected Log Output" (5 rows),
+        -:  636:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  637:constexpr LogOutput kLog_HONDA_SEAT_ADJUST_STATE_AS_GET[] = {
+        -:  638:    {"MSCAS_C_MSCAS_MANUAL_STATE(s=%d, v=%x)", 0, true, true},
+        -:  639:    {"MSCAS_C_ASSEAT_ADJUST_SLIDE(s=%d, v=%x)", 1, true, true},
+        -:  640:    {"MSCAS_C_ASSEAT_ADJUST_TILT(s=%d, v=%x)", 2, true, true},
+        -:  641:    {"MSCAS_C_ASSEAT_ADJUST_REC(s=%d, v=%x)", 3, true, true},
+        -:  642:    {"MSCAS_C_ASSEAT_ADJUST_HEIGHT(s=%d, v=%x)", 4, true, true},
+        -:  643:};
+        -:  644:// HONDA_METER_HUD_ONOFF_SET — HAPPI "Expected Log Output" (1 row),
+        -:  645:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  646:constexpr LogOutput kLog_HONDA_METER_HUD_ONOFF_SET[] = {
+        -:  647:    {"METER_HUD_ONOFF(v=%d)", 0, false},
+        -:  648:};
+        -:  649:// HONDA_METER_HUD_ONOFF — HAPPI "Expected Log Output" (1 row),
+        -:  650:// RAW wire value from int32Values[valueIndex], logged on change only.
+        -:  651:constexpr LogOutput kLog_HONDA_METER_HUD_ONOFF[] = {
+        -:  652:    {"METER_HUD_ONOFF(s=%d, v=%d)", 0, false, true},
+        -:  653:};
+        -:  654:
+        -:  655:// Sorted ascending — isManagedProperty() binary-searches this.
+        -:  656:constexpr int32_t kManagedIds[] = {
+        -:  657:    static_cast<int32_t>(
+        -:  658:        0x21405700), // HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET
+        -:  659:    static_cast<int32_t>(
+        -:  660:        0x21405702), // HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET
+        -:  661:    static_cast<int32_t>(0x21405703), // HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE
+        -:  662:    static_cast<int32_t>(
+        -:  663:        0x21405704), // HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET
+        -:  664:    static_cast<int32_t>(0x21405705), // HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE
+        -:  665:    static_cast<int32_t>(
+        -:  666:        0x21405706), // HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET
+        -:  667:    static_cast<int32_t>(0x21405707), // HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE
+        -:  668:    static_cast<int32_t>(
+        -:  669:        0x21405708), // HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET
+        -:  670:    static_cast<int32_t>(0x21405709), // HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE
+        -:  671:    static_cast<int32_t>(
+        -:  672:        0x2140570A), // HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET
+        -:  673:    static_cast<int32_t>(
+        -:  674:        0x2140570B), // HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE
+        -:  675:    static_cast<int32_t>(
+        -:  676:        0x2140570C), // HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET
+        -:  677:    static_cast<int32_t>(0x2140570E), // HONDA_CUSTOMIZE_DPMS_ST_ID_SET
+        -:  678:    static_cast<int32_t>(0x21405712), // HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET
+        -:  679:    static_cast<int32_t>(
+        -:  680:        0x21405714), // HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET
+        -:  681:    static_cast<int32_t>(0x21405718), // HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS
+        -:  682:    static_cast<int32_t>(0x2140571A), // HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET
+        -:  683:    static_cast<int32_t>(
+        -:  684:        0x2140571C), // HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT_SET
+        -:  685:    static_cast<int32_t>(0x21405720), // HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS
+        -:  686:    static_cast<int32_t>(0x21405722), // HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET
+        -:  687:    static_cast<int32_t>(0x21405723), // HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET
+        -:  688:    static_cast<int32_t>(0x21405726), // HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET
+        -:  689:    static_cast<int32_t>(0x21405727), // HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET
+        -:  690:    static_cast<int32_t>(0x21405728), // HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC
+        -:  691:    static_cast<int32_t>(0x21405729), // HONDA_CUSTOMIZE_ELM_MODE_ORDER
+        -:  692:    static_cast<int32_t>(0x2140572A), // HONDA_CUSTOMIZE_WIPER_FRMIST
+        -:  693:    static_cast<int32_t>(
+        -:  694:        0x2140572B), // HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET
+        -:  695:    static_cast<int32_t>(0x2140572C), // HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE
+        -:  696:    static_cast<int32_t>(0x2140572D), // HONDA_CUSTOMIZE_DPMS_MIRCOUNT1
+        -:  697:    static_cast<int32_t>(0x2140572E), // HONDA_CUSTOMIZE_DPMS_MIR_SELECT
+        -:  698:    static_cast<int32_t>(0x2140572F), // HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET
+        -:  699:    static_cast<int32_t>(0x21405730), // HONDA_CUSTOMIZE_DPMS_MIR_REVERSE
+        -:  700:    static_cast<int32_t>(0x21405731), // HONDA_CUSTOMIZE_MIR_MEM_FEATURE
+        -:  701:    static_cast<int32_t>(0x21405733), // HONDA_CUSTOMIZE_DPMS_MANUAL_STATE_AS
+        -:  702:    static_cast<int32_t>(0x21405736), // HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET
+        -:  703:    static_cast<int32_t>(0x21405737), // HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET
+        -:  704:    static_cast<int32_t>(0x21405738), // HONDA_LID_DR_OPCL_SW_SET
+        -:  705:    static_cast<int32_t>(0x21405739), // HONDA_LID_DR_OPCL_SW
+        -:  706:    static_cast<int32_t>(0x2140573B), // HONDA_LID_AS_OPCL_SW_SET
+        -:  707:    static_cast<int32_t>(0x2140573C), // HONDA_LID_AS_OPCL_SW
+        -:  708:    static_cast<int32_t>(0x2140573E), // HONDA_LID_RD_OPCL_SW_SET
+        -:  709:    static_cast<int32_t>(0x2140573F), // HONDA_LID_RD_OPCL_SW
+        -:  710:    static_cast<int32_t>(0x21405741), // HONDA_LID_RA_OPCL_SW_SET
+        -:  711:    static_cast<int32_t>(0x21405742), // HONDA_LID_RA_OPCL_SW
+        -:  712:    static_cast<int32_t>(0x21405744), // HONDA_LID_DOORLOCK_SW_SET
+        -:  713:    static_cast<int32_t>(0x21405745), // HONDA_LID_DOORLOCK_SW
+        -:  714:    static_cast<int32_t>(0x21405748), // HONDA_LID_ACCLID_OPCL_SW_SET
+        -:  715:    static_cast<int32_t>(0x21405749), // HONDA_LID_ACCLID_OPCL_SW
+        -:  716:    static_cast<int32_t>(0x2140574A), // HONDA_LID_DCCLID_OPCL_SW_SET
+        -:  717:    static_cast<int32_t>(0x2140574B), // HONDA_LID_DCCLID_OPCL_SW
+        -:  718:    static_cast<int32_t>(0x2140574C), // HONDA_LID_CMBCLID_OPCL_SW_SET
+        -:  719:    static_cast<int32_t>(0x2140574D), // HONDA_LID_CMBCLID_OPCL_SW
+        -:  720:    static_cast<int32_t>(0x2140574E), // HONDA_LID_RD_RLS_TEMP_PERMISSION_SET
+        -:  721:    static_cast<int32_t>(0x2140574F), // HONDA_LID_RD_RLS_TEMP_PERMISSION
+        -:  722:    static_cast<int32_t>(0x21405750), // HONDA_LID_RA_RLS_TEMP_PERMISSION_SET
+        -:  723:    static_cast<int32_t>(0x21405751), // HONDA_LID_RA_RLS_TEMP_PERMISSION
+        -:  724:    static_cast<int32_t>(0x21405752), // HONDA_LID_PTG_OPCL_SW_SW_SET
+        -:  725:    static_cast<int32_t>(0x21405753), // HONDA_LID_PTG_OPCL_SW_SW
+        -:  726:    static_cast<int32_t>(0x21405754), // HONDA_LID_PTG_STATUS
+        -:  727:    static_cast<int32_t>(0x21405755), // HONDA_METER_HUD_DSPINFO
+        -:  728:    static_cast<int32_t>(0x21405759), // HONDA_METER_SELECTSW
+        -:  729:    static_cast<int32_t>(0x2140575A), // HONDA_NAVI_DIMMING_GLASS_REQ
+        -:  730:    static_cast<int32_t>(0x2140575B), // HONDA_DIMMING_GLASS_STATE
+        -:  731:    static_cast<int32_t>(0x2140575C), // HONDA_METER_DID_EQUIP_INFO
+        -:  732:    static_cast<int32_t>(0x2140575D), // HONDA_NAVI_DIMMING_GLASS_REQ_PS
+        -:  733:    static_cast<int32_t>(0x2140575E), // HONDA_NAVI_PS_DIMMING_GLASS_REQ
+        -:  734:    static_cast<int32_t>(0x2140575F), // HONDA_PS_DIMMING_GLASS_STATE
+        -:  735:    static_cast<int32_t>(0x21405762), // HONDA_SCMS_SELECT_SW_REQ
+        -:  736:    static_cast<int32_t>(0x21405763), // HONDA_SCMS_ADJUST_REQ
+        -:  737:    static_cast<int32_t>(0x21405764), // HONDA_SCMS_ADJUST_RESET_REQ
+        -:  738:    static_cast<int32_t>(0x21405765), // HONDA_SCMS_EQUIP_INFO
+        -:  739:    static_cast<int32_t>(0x21405766), // HONDA_SCMS_FAILURE
+        -:  740:    static_cast<int32_t>(0x21405767), // HONDA_METER_SCMS_SELECT_SW
+        -:  741:    static_cast<int32_t>(0x21405768), // HONDA_MSC_DRLGTE_AREA
+        -:  742:    static_cast<int32_t>(0x21405769), // HONDA_MSC_TEZS_ERROR
+        -:  743:    static_cast<int32_t>(0x2140576A), // HONDA_MSC_DR_PNEUMATIC_TYPE
+        -:  744:    static_cast<int32_t>(0x2140576B), // HONDA_MSCAS_AS_PNEUMATIC_TYPE
+        -:  745:    static_cast<int32_t>(0x2140576D), // HONDA_METER_HUD_ILLUMI_SET
+        -:  746:    static_cast<int32_t>(0x2140576E), // HONDA_METER_HUD_ILLUMI
+        -:  747:    static_cast<int32_t>(0x21415701), // HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE
+        -:  748:    static_cast<int32_t>(0x2141570D), // HONDA_CUSTOMIZE_WIPER_EQUIPMENT_CDC
+        -:  749:    static_cast<int32_t>(0x2141570F), // HONDA_CUSTOMIZE_DPMS_ST_POS_SET
+        -:  750:    static_cast<int32_t>(0x21415710), // HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_SET
+        -:  751:    static_cast<int32_t>(0x21415711), // HONDA_CUSTOMIZE_DPMS_ST_POS
+        -:  752:    static_cast<int32_t>(0x21415713), // HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU
+        -:  753:    static_cast<int32_t>(0x21415715), // HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT
+        -:  754:    static_cast<int32_t>(0x21415716), // HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE_SET
+        -:  755:    static_cast<int32_t>(0x21415717), // HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE
+        -:  756:    static_cast<int32_t>(0x21415719), // HONDA_CUSTOMIZE_DPMS_DR_MASG_SEATSW
+        -:  757:    static_cast<int32_t>(0x2141571B), // HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU
+        -:  758:    static_cast<int32_t>(0x2141571D), // HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT
+        -:  759:    static_cast<int32_t>(0x2141571E), // HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE_SET
+        -:  760:    static_cast<int32_t>(0x2141571F), // HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE
+        -:  761:    static_cast<int32_t>(0x21415721), // HONDA_CUSTOMIZE_DPMS_AS_MASG_SEATSW
+        -:  762:    static_cast<int32_t>(0x21415724), // HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE
+        -:  763:    static_cast<int32_t>(0x21415725), // HONDA_CUSTOMIZE_DPMS_MANUAL_STATE
+        -:  764:    static_cast<int32_t>(0x21415732), // HONDA_CUSTOMIZE_DPMS_ST_POS_AS
+        -:  765:    static_cast<int32_t>(
+        -:  766:        0x21415734), // HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_AS_SET
+        -:  767:    static_cast<int32_t>(0x21415735), // HONDA_CUSTOMIZE_DPMS_ST_POS_AS_SET
+        -:  768:    static_cast<int32_t>(0x2141573A), // HONDA_LID_PDDR_STATUS
+        -:  769:    static_cast<int32_t>(0x2141573D), // HONDA_CUSTOMIZE_LID_PDAS_STATUS
+        -:  770:    static_cast<int32_t>(0x21415740), // HONDA_CUSTOMIZE_LID_PDRD_STATUS
+        -:  771:    static_cast<int32_t>(0x21415743), // HONDA_CUSTOMIZE_LID_PDRA_STATUS
+        -:  772:    static_cast<int32_t>(0x21415746), // HONDA_LID_PW_DOORLOCK_DR
+        -:  773:    static_cast<int32_t>(0x21415747), // HONDA_LID_PW_DOORLOCK_AS
+        -:  774:    static_cast<int32_t>(0x21415757), // HONDA_METER_HUD_ROTATION
+        -:  775:    static_cast<int32_t>(0x21415758), // HONDA_METER_HUD_HEIGHT
+        -:  776:    static_cast<int32_t>(0x2141576C), // HONDA_LID_OPCL_SW_SET
+        -:  777:    static_cast<int32_t>(0x2141576F), // HONDA_SEAT_ADJUST_STATE_AS_GET
+        -:  778:    static_cast<int32_t>(0x21705760), // HONDA_METER_HUD_ONOFF_SET
+        -:  779:    static_cast<int32_t>(0x21705761), // HONDA_METER_HUD_ONOFF
+        -:  780:};
+        -:  781:constexpr std::size_t kManagedIdCount =
+        -:  782:    sizeof(kManagedIds) / sizeof(kManagedIds[0]);
+        -:  783:
+        -:  784:// Constant table, built once at static initialisation — every lambda
+        -:  785:// below runs before main(). Excluded from the line gate because the
+        -:  786:// std::vector initialisers give gcov an exception-cleanup landing pad
+        -:  787:// on each lambda's closing line that no test can execute.
+        -:  788:// GCOVR_EXCL_START
+        -:  789:const HondaBinding kBindings[] = {
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE_clEv called 1 returned 100% blocks executed 100%
+        1:  790:    [] {
+        1:  791:      HondaBinding b;
+call    0 returned 1
+        1:  792:      b.propId = static_cast<int32_t>(0x21405700);
+        1:  793:      b.name = "HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET";
+        1:  794:      b.transport = Transport::CAN_SIGNAL;
+        1:  795:      b.logOutputs = kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET;
+        1:  796:      b.logOutputCount =
+        -:  797:          sizeof(kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET) /
+        -:  798:          sizeof(kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE_SET[0]);
+        1:  799:      b.initialValue = 0;
+        1:  800:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  801:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  802:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  803:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  804:      b.request = RequestSequence::SETTING;
+        1:  805:      b.requestResponsePropId = static_cast<int32_t>(
+        -:  806:          0x21415701); // HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE
+        1:  807:      b.requestTimeoutMs = 1000;
+        1:  808:      b.operableSignalId =
+        -:  809:          static_cast<int32_t>(0x21705907); // NAVI_SW_OPR_STATUS
+        1:  810:      b.operableSignalId2 =
+        -:  811:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1:  812:      b.interruptionDefault = true;
+        1:  813:      return b;
+        -:  814:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE0_clEv called 1 returned 100% blocks executed 100%
+        1:  815:    [] {
+        1:  816:      HondaBinding b;
+call    0 returned 1
+        1:  817:      b.propId = static_cast<int32_t>(0x21405702);
+        1:  818:      b.name = "HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET";
+        1:  819:      b.transport = Transport::CAN_SIGNAL;
+        1:  820:      b.logOutputs = kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET;
+        1:  821:      b.logOutputCount =
+        -:  822:          sizeof(kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET) /
+        -:  823:          sizeof(kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE_SET[0]);
+        1:  824:      b.initialValue = 0;
+        1:  825:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  826:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  827:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  828:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  829:      b.request = RequestSequence::SETTING;
+        1:  830:      b.requestResponsePropId = static_cast<int32_t>(
+        -:  831:          0x21405703); // HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE
+        1:  832:      b.requestTimeoutMs = 1000;
+        1:  833:      b.operableSignalId =
+        -:  834:          static_cast<int32_t>(0x21705907); // NAVI_SW_OPR_STATUS
+        1:  835:      b.operableSignalId2 =
+        -:  836:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1:  837:      b.interruptionDefault = true;
+        1:  838:      return b;
+        -:  839:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE1_clEv called 1 returned 100% blocks executed 100%
+        1:  840:    [] {
+        1:  841:      HondaBinding b;
+call    0 returned 1
+        1:  842:      b.propId = static_cast<int32_t>(0x21405703);
+        1:  843:      b.name = "HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE";
+        1:  844:      b.transport = Transport::CAN_SIGNAL;
+        1:  845:      b.logOutputs = kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE;
+        1:  846:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE) /
+        -:  847:                         sizeof(kLog_HONDA_CUSTOMIZE_ELM_FRFOG_CHANGE_MODE[0]);
+        1:  848:      b.initialValue = -1;
+        1:  849:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1:  850:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:  851:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  852:      b.onDeviceError = ErrorAction::DISCARD;
+        1:  853:      b.commLossMs = 2000;
+        1:  854:      return b;
+        -:  855:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE2_clEv called 1 returned 100% blocks executed 100%
+        1:  856:    [] {
+        1:  857:      HondaBinding b;
+call    0 returned 1
+        1:  858:      b.propId = static_cast<int32_t>(0x21405704);
+        1:  859:      b.name = "HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET";
+        1:  860:      b.transport = Transport::CAN_SIGNAL;
+        1:  861:      b.logOutputs = kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET;
+        1:  862:      b.logOutputCount =
+        -:  863:          sizeof(kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET) /
+        -:  864:          sizeof(kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE_SET[0]);
+        1:  865:      b.initialValue = 0;
+        1:  866:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  867:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  868:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  869:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  870:      b.request = RequestSequence::SETTING;
+        1:  871:      b.requestResponsePropId = static_cast<int32_t>(
+        -:  872:          0x21405705); // HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE
+        1:  873:      b.requestTimeoutMs = 1000;
+        1:  874:      b.operableSignalId =
+        -:  875:          static_cast<int32_t>(0x21705907); // NAVI_SW_OPR_STATUS
+        1:  876:      b.operableSignalId2 =
+        -:  877:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1:  878:      b.interruptionDefault = true;
+        1:  879:      return b;
+        -:  880:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE3_clEv called 1 returned 100% blocks executed 100%
+        1:  881:    [] {
+        1:  882:      HondaBinding b;
+call    0 returned 1
+        1:  883:      b.propId = static_cast<int32_t>(0x21405705);
+        1:  884:      b.name = "HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE";
+        1:  885:      b.transport = Transport::CAN_SIGNAL;
+        1:  886:      b.logOutputs = kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE;
+        1:  887:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE) /
+        -:  888:                         sizeof(kLog_HONDA_CUSTOMIZE_ELM_RRFOG_CHANGE_MODE[0]);
+        1:  889:      b.initialValue = -1;
+        1:  890:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1:  891:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:  892:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  893:      b.onDeviceError = ErrorAction::DISCARD;
+        1:  894:      b.commLossMs = 2000;
+        1:  895:      return b;
+        -:  896:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE4_clEv called 1 returned 100% blocks executed 100%
+        1:  897:    [] {
+        1:  898:      HondaBinding b;
+call    0 returned 1
+        1:  899:      b.propId = static_cast<int32_t>(0x21405706);
+        1:  900:      b.name = "HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET";
+        1:  901:      b.transport = Transport::CAN_SIGNAL;
+        1:  902:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET;
+        1:  903:      b.logOutputCount =
+        -:  904:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET) /
+        -:  905:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE_SET[0]);
+        1:  906:      b.initialValue = 0;
+        1:  907:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  908:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  909:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  910:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  911:      b.request = RequestSequence::SETTING;
+        1:  912:      b.requestResponsePropId = static_cast<int32_t>(
+        -:  913:          0x21405707); // HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE
+        1:  914:      b.requestTimeoutMs = 1000;
+        1:  915:      b.operableSignalId =
+        -:  916:          static_cast<int32_t>(0x21705900); // NAVI_SW_OPR_STATUS_0CD9ADCA
+        1:  917:      return b;
+        -:  918:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE5_clEv called 1 returned 100% blocks executed 100%
+        1:  919:    [] {
+        1:  920:      HondaBinding b;
+call    0 returned 1
+        1:  921:      b.propId = static_cast<int32_t>(0x21405707);
+        1:  922:      b.name = "HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE";
+        1:  923:      b.transport = Transport::CAN_SIGNAL;
+        1:  924:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE;
+        1:  925:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE) /
+        -:  926:                         sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRSW_CHANGE_MODE[0]);
+        1:  927:      b.initialValue = -1;
+        1:  928:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1:  929:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:  930:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  931:      b.onDeviceError = ErrorAction::DISCARD;
+        1:  932:      b.commLossMs = 2000;
+        1:  933:      return b;
+        -:  934:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE6_clEv called 1 returned 100% blocks executed 100%
+        1:  935:    [] {
+        1:  936:      HondaBinding b;
+call    0 returned 1
+        1:  937:      b.propId = static_cast<int32_t>(0x21405708);
+        1:  938:      b.name = "HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET";
+        1:  939:      b.transport = Transport::CAN_SIGNAL;
+        1:  940:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET;
+        1:  941:      b.logOutputCount =
+        -:  942:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET) /
+        -:  943:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE_SET[0]);
+        1:  944:      b.initialValue = 0;
+        1:  945:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  946:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  947:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  948:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  949:      b.request = RequestSequence::SETTING;
+        1:  950:      b.requestResponsePropId = static_cast<int32_t>(
+        -:  951:          0x21405709); // HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE
+        1:  952:      b.requestTimeoutMs = 1000;
+        1:  953:      b.operableSignalId =
+        -:  954:          static_cast<int32_t>(0x21705900); // NAVI_SW_OPR_STATUS_0CD9ADCA
+        1:  955:      return b;
+        -:  956:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE7_clEv called 1 returned 100% blocks executed 100%
+        1:  957:    [] {
+        1:  958:      HondaBinding b;
+call    0 returned 1
+        1:  959:      b.propId = static_cast<int32_t>(0x21405709);
+        1:  960:      b.name = "HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE";
+        1:  961:      b.transport = Transport::CAN_SIGNAL;
+        1:  962:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE;
+        1:  963:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE) /
+        -:  964:                         sizeof(kLog_HONDA_CUSTOMIZE_WIPER_RRSW_CHANGE_MODE[0]);
+        1:  965:      b.initialValue = -1;
+        1:  966:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1:  967:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1:  968:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1:  969:      b.onDeviceError = ErrorAction::DISCARD;
+        1:  970:      b.commLossMs = 2000;
+        1:  971:      return b;
+        -:  972:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE8_clEv called 1 returned 100% blocks executed 100%
+        1:  973:    [] {
+        1:  974:      HondaBinding b;
+call    0 returned 1
+        1:  975:      b.propId = static_cast<int32_t>(0x2140570A);
+        1:  976:      b.name = "HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET";
+        1:  977:      b.transport = Transport::CAN_SIGNAL;
+        1:  978:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET;
+        1:  979:      b.logOutputCount =
+        -:  980:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET) /
+        -:  981:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE_SET[0]);
+        1:  982:      b.initialValue = 0;
+        1:  983:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1:  984:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1:  985:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1:  986:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1:  987:      b.request = RequestSequence::SETTING;
+        1:  988:      b.requestResponsePropId = static_cast<int32_t>(
+        -:  989:          0x2140570B); // HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE
+        1:  990:      b.requestTimeoutMs = 1000;
+        1:  991:      b.operableSignalId =
+        -:  992:          static_cast<int32_t>(0x21705900); // NAVI_SW_OPR_STATUS_0CD9ADCA
+        1:  993:      b.interruptionDefault = true;
+        1:  994:      return b;
+        -:  995:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE9_clEv called 1 returned 100% blocks executed 100%
+        1:  996:    [] {
+        1:  997:      HondaBinding b;
+call    0 returned 1
+        1:  998:      b.propId = static_cast<int32_t>(0x2140570B);
+        1:  999:      b.name = "HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE";
+        1: 1000:      b.transport = Transport::CAN_SIGNAL;
+        1: 1001:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE;
+        1: 1002:      b.logOutputCount =
+        -: 1003:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE) /
+        -: 1004:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRINTVOL_CHANGE_MODE[0]);
+        1: 1005:      b.initialValue = -1;
+        1: 1006:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1007:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1008:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1009:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1010:      b.commLossMs = 2000;
+        1: 1011:      return b;
+        -: 1012:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE10_clEv called 1 returned 100% blocks executed 100%
+        1: 1013:    [] {
+        1: 1014:      HondaBinding b;
+call    0 returned 1
+        1: 1015:      b.propId = static_cast<int32_t>(0x2140570C);
+        1: 1016:      b.name = "HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET";
+        1: 1017:      b.transport = Transport::CAN_SIGNAL;
+        1: 1018:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET;
+        1: 1019:      b.logOutputCount =
+        -: 1020:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET) /
+        -: 1021:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_RRWASH_CHANGE_MODE_SET[0]);
+        1: 1022:      b.initialValue = 0;
+        1: 1023:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1024:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1025:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1026:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1027:      b.request = RequestSequence::CONTINUOUS;
+        1: 1028:      b.operableSignalId =
+        -: 1029:          static_cast<int32_t>(0x21705900); // NAVI_SW_OPR_STATUS_0CD9ADCA
+        1: 1030:      return b;
+        -: 1031:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE11_clEv called 1 returned 100% blocks executed 100%
+        1: 1032:    [] {
+        1: 1033:      HondaBinding b;
+call    0 returned 1
+        1: 1034:      b.propId = static_cast<int32_t>(0x2140570E);
+        1: 1035:      b.name = "HONDA_CUSTOMIZE_DPMS_ST_ID_SET";
+        1: 1036:      b.transport = Transport::CAN_SIGNAL;
+        1: 1037:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ST_ID_SET;
+        1: 1038:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_ID_SET) /
+        -: 1039:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_ID_SET[0]);
+        1: 1040:      b.initialValue = 0;
+        1: 1041:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1042:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1043:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1044:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1045:      return b;
+        -: 1046:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE12_clEv called 1 returned 100% blocks executed 100%
+        1: 1047:    [] {
+        1: 1048:      HondaBinding b;
+call    0 returned 1
+        1: 1049:      b.propId = static_cast<int32_t>(0x21405712);
+        1: 1050:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET";
+        1: 1051:      b.transport = Transport::CAN_SIGNAL;
+        1: 1052:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET;
+        1: 1053:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET) /
+        -: 1054:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU_SET[0]);
+        1: 1055:      b.initialValue = 0;
+        1: 1056:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1057:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1058:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1059:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1060:      b.request = RequestSequence::TIMED_RETURN;
+        1: 1061:      b.requestTimeoutMs = 900;
+        1: 1062:      return b;
+        -: 1063:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE13_clEv called 1 returned 100% blocks executed 100%
+        1: 1064:    [] {
+        1: 1065:      HondaBinding b;
+call    0 returned 1
+        1: 1066:      b.propId = static_cast<int32_t>(0x21405714);
+        1: 1067:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET";
+        1: 1068:      b.transport = Transport::CAN_SIGNAL;
+        1: 1069:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET;
+        1: 1070:      b.logOutputCount =
+        -: 1071:          sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET) /
+        -: 1072:          sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT_SET[0]);
+        1: 1073:      b.initialValue = 0;
+        1: 1074:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1075:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1076:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1077:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1078:      b.request = RequestSequence::CONTINUOUS;
+        1: 1079:      return b;
+        -: 1080:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE14_clEv called 1 returned 100% blocks executed 100%
+        1: 1081:    [] {
+        1: 1082:      HondaBinding b;
+call    0 returned 1
+        1: 1083:      b.propId = static_cast<int32_t>(0x21405718);
+        1: 1084:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS";
+        1: 1085:      b.transport = Transport::CAN_SIGNAL;
+        1: 1086:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS;
+        1: 1087:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS) /
+        -: 1088:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_STATUS[0]);
+        1: 1089:      b.initialValue = -1;
+        1: 1090:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1091:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1092:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1093:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1094:      b.commLossMs = 2000;
+        1: 1095:      return b;
+        -: 1096:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE15_clEv called 1 returned 100% blocks executed 100%
+        1: 1097:    [] {
+        1: 1098:      HondaBinding b;
+call    0 returned 1
+        1: 1099:      b.propId = static_cast<int32_t>(0x2140571A);
+        1: 1100:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET";
+        1: 1101:      b.transport = Transport::CAN_SIGNAL;
+        1: 1102:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET;
+        1: 1103:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET) /
+        -: 1104:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU_SET[0]);
+        1: 1105:      b.initialValue = 0;
+        1: 1106:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1107:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1108:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1109:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1110:      b.request = RequestSequence::TIMED_RETURN;
+        1: 1111:      b.requestTimeoutMs = 900;
+        1: 1112:      return b;
+        -: 1113:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE16_clEv called 1 returned 100% blocks executed 100%
+        1: 1114:    [] {
+        1: 1115:      HondaBinding b;
+call    0 returned 1
+        1: 1116:      b.propId = static_cast<int32_t>(0x2140571C);
+        1: 1117:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT_SET";
+        1: 1118:      b.transport = Transport::CAN_SIGNAL;
+        1: 1119:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT_SET;
+        1: 1120:      b.logOutputCount =
+        -: 1121:          sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT_SET) /
+        -: 1122:          sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT_SET[0]);
+        1: 1123:      b.initialValue = 0;
+        1: 1124:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1125:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1126:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1127:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1128:      b.request = RequestSequence::CONTINUOUS;
+        1: 1129:      return b;
+        -: 1130:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE17_clEv called 1 returned 100% blocks executed 100%
+        1: 1131:    [] {
+        1: 1132:      HondaBinding b;
+call    0 returned 1
+        1: 1133:      b.propId = static_cast<int32_t>(0x21405720);
+        1: 1134:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS";
+        1: 1135:      b.transport = Transport::CAN_SIGNAL;
+        1: 1136:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS;
+        1: 1137:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS) /
+        -: 1138:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_STATUS[0]);
+        1: 1139:      b.initialValue = -1;
+        1: 1140:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1141:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1142:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1143:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1144:      b.commLossMs = 2000;
+        1: 1145:      return b;
+        -: 1146:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE18_clEv called 1 returned 100% blocks executed 100%
+        1: 1147:    [] {
+        1: 1148:      HondaBinding b;
+call    0 returned 1
+        1: 1149:      b.propId = static_cast<int32_t>(0x21405722);
+        1: 1150:      b.name = "HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET";
+        1: 1151:      b.transport = Transport::CAN_SIGNAL;
+        1: 1152:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET;
+        1: 1153:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET) /
+        -: 1154:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1_SET[0]);
+        1: 1155:      b.initialValue = 0;
+        1: 1156:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1157:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1158:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1159:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1160:      b.request = RequestSequence::SETTING;
+        1: 1161:      b.requestResponsePropId =
+        -: 1162:          static_cast<int32_t>(0x2140572D); // HONDA_CUSTOMIZE_DPMS_MIRCOUNT1
+        1: 1163:      b.requestTimeoutMs = 1000;
+        1: 1164:      b.operableSignalId =
+        -: 1165:          static_cast<int32_t>(0x2140E001); // NAVI_SW_OPR_STATUS_07CD6A24
+        1: 1166:      b.interruptionDefault = true;
+        1: 1167:      return b;
+        -: 1168:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE19_clEv called 1 returned 100% blocks executed 100%
+        1: 1169:    [] {
+        1: 1170:      HondaBinding b;
+call    0 returned 1
+        1: 1171:      b.propId = static_cast<int32_t>(0x21405723);
+        1: 1172:      b.name = "HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET";
+        1: 1173:      b.transport = Transport::CAN_SIGNAL;
+        1: 1174:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET;
+        1: 1175:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET) /
+        -: 1176:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE_SET[0]);
+        1: 1177:      b.initialValue = 0;
+        1: 1178:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1179:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1180:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1181:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1182:      b.request = RequestSequence::CONTINUOUS;
+        1: 1183:      return b;
+        -: 1184:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE20_clEv called 1 returned 100% blocks executed 100%
+        1: 1185:    [] {
+        1: 1186:      HondaBinding b;
+call    0 returned 1
+        1: 1187:      b.propId = static_cast<int32_t>(0x21405726);
+        1: 1188:      b.name = "HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET";
+        1: 1189:      b.transport = Transport::CAN_SIGNAL;
+        1: 1190:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET;
+        1: 1191:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET) /
+        -: 1192:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT_SET[0]);
+        1: 1193:      b.initialValue = 0;
+        1: 1194:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1195:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1196:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1197:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1198:      b.request = RequestSequence::SETTING;
+        1: 1199:      b.requestResponsePropId =
+        -: 1200:          static_cast<int32_t>(0x2140572E); // HONDA_CUSTOMIZE_DPMS_MIR_SELECT
+        1: 1201:      b.requestTimeoutMs = 1000;
+        1: 1202:      b.operableSignalId =
+        -: 1203:          static_cast<int32_t>(0x2140E002); // NAVI_SW_OPR_STATUS_07CD6A25
+        1: 1204:      b.interruptionDefault = true;
+        1: 1205:      return b;
+        -: 1206:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE21_clEv called 1 returned 100% blocks executed 100%
+        1: 1207:    [] {
+        1: 1208:      HondaBinding b;
+call    0 returned 1
+        1: 1209:      b.propId = static_cast<int32_t>(0x21405727);
+        1: 1210:      b.name = "HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET";
+        1: 1211:      b.transport = Transport::CAN_SIGNAL;
+        1: 1212:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET;
+        1: 1213:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET) /
+        -: 1214:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_ADJUST_SET[0]);
+        1: 1215:      b.initialValue = 0;
+        1: 1216:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1217:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1218:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1219:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1220:      b.request = RequestSequence::CONTINUOUS;
+        1: 1221:      b.operableSignalId =
+        -: 1222:          static_cast<int32_t>(0x2140E002); // NAVI_SW_OPR_STATUS_07CD6A25
+        1: 1223:      return b;
+        -: 1224:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE22_clEv called 1 returned 100% blocks executed 100%
+        1: 1225:    [] {
+        1: 1226:      HondaBinding b;
+call    0 returned 1
+        1: 1227:      b.propId = static_cast<int32_t>(0x21405728);
+        1: 1228:      b.name = "HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC";
+        1: 1229:      b.transport = Transport::CAN_SIGNAL;
+        1: 1230:      b.logOutputs = kLog_HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC;
+        1: 1231:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC) /
+        -: 1232:                         sizeof(kLog_HONDA_CUSTOMIZE_RRCAMERA_EQUIPMENT_CDC[0]);
+        1: 1233:      b.initialValue = -1;
+        1: 1234:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1235:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1236:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1237:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1238:      b.commLossMs = 2000;
+        1: 1239:      return b;
+        -: 1240:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE23_clEv called 1 returned 100% blocks executed 100%
+        1: 1241:    [] {
+        1: 1242:      HondaBinding b;
+call    0 returned 1
+        1: 1243:      b.propId = static_cast<int32_t>(0x21405729);
+        1: 1244:      b.name = "HONDA_CUSTOMIZE_ELM_MODE_ORDER";
+        1: 1245:      b.transport = Transport::CAN_SIGNAL;
+        1: 1246:      b.logOutputs = kLog_HONDA_CUSTOMIZE_ELM_MODE_ORDER;
+        1: 1247:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_ELM_MODE_ORDER) /
+        -: 1248:                         sizeof(kLog_HONDA_CUSTOMIZE_ELM_MODE_ORDER[0]);
+        1: 1249:      b.initialValue = -1;
+        1: 1250:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1251:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1252:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1253:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1254:      b.commLossMs = 2000;
+        1: 1255:      return b;
+        -: 1256:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE24_clEv called 1 returned 100% blocks executed 100%
+        1: 1257:    [] {
+        1: 1258:      HondaBinding b;
+call    0 returned 1
+        1: 1259:      b.propId = static_cast<int32_t>(0x2140572A);
+        1: 1260:      b.name = "HONDA_CUSTOMIZE_WIPER_FRMIST";
+        1: 1261:      b.transport = Transport::CAN_SIGNAL;
+        1: 1262:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_FRMIST;
+        1: 1263:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRMIST) /
+        -: 1264:                         sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRMIST[0]);
+        1: 1265:      b.initialValue = -1;
+        1: 1266:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1267:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1268:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1269:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1270:      b.commLossMs = 2000;
+        1: 1271:      return b;
+        -: 1272:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE25_clEv called 1 returned 100% blocks executed 100%
+        1: 1273:    [] {
+        1: 1274:      HondaBinding b;
+call    0 returned 1
+        1: 1275:      b.propId = static_cast<int32_t>(0x2140572B);
+        1: 1276:      b.name = "HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET";
+        1: 1277:      b.transport = Transport::CAN_SIGNAL;
+        1: 1278:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET;
+        1: 1279:      b.logOutputCount =
+        -: 1280:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET) /
+        -: 1281:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE_SET[0]);
+        1: 1282:      b.initialValue = 0;
+        1: 1283:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1284:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1285:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1286:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1287:      b.request = RequestSequence::SETTING;
+        1: 1288:      b.requestResponsePropId = static_cast<int32_t>(
+        -: 1289:          0x2140572C); // HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE
+        1: 1290:      b.requestTimeoutMs = 1000;
+        1: 1291:      b.operableSignalId =
+        -: 1292:          static_cast<int32_t>(0x21705900); // NAVI_SW_OPR_STATUS_0CD9ADCA
+        1: 1293:      b.interruptionDefault = true;
+        1: 1294:      return b;
+        -: 1295:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE26_clEv called 1 returned 100% blocks executed 100%
+        1: 1296:    [] {
+        1: 1297:      HondaBinding b;
+call    0 returned 1
+        1: 1298:      b.propId = static_cast<int32_t>(0x2140572C);
+        1: 1299:      b.name = "HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE";
+        1: 1300:      b.transport = Transport::CAN_SIGNAL;
+        1: 1301:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE;
+        1: 1302:      b.logOutputCount =
+        -: 1303:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE) /
+        -: 1304:          sizeof(kLog_HONDA_CUSTOMIZE_WIPER_FRWIP_MAINTENANCE[0]);
+        1: 1305:      b.initialValue = -1;
+        1: 1306:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1307:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1308:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1309:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1310:      b.commLossMs = 2000;
+        1: 1311:      return b;
+        -: 1312:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE27_clEv called 1 returned 100% blocks executed 100%
+        1: 1313:    [] {
+        1: 1314:      HondaBinding b;
+call    0 returned 1
+        1: 1315:      b.propId = static_cast<int32_t>(0x2140572D);
+        1: 1316:      b.name = "HONDA_CUSTOMIZE_DPMS_MIRCOUNT1";
+        1: 1317:      b.transport = Transport::CAN_SIGNAL;
+        1: 1318:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1;
+        1: 1319:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1) /
+        -: 1320:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIRCOUNT1[0]);
+        1: 1321:      b.initialValue = -1;
+        1: 1322:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1323:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1324:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1325:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1326:      b.commLossMs = 2000;
+        1: 1327:      return b;
+        -: 1328:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE28_clEv called 1 returned 100% blocks executed 100%
+        1: 1329:    [] {
+        1: 1330:      HondaBinding b;
+call    0 returned 1
+        1: 1331:      b.propId = static_cast<int32_t>(0x2140572E);
+        1: 1332:      b.name = "HONDA_CUSTOMIZE_DPMS_MIR_SELECT";
+        1: 1333:      b.transport = Transport::CAN_SIGNAL;
+        1: 1334:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT;
+        1: 1335:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT) /
+        -: 1336:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_SELECT[0]);
+        1: 1337:      b.initialValue = -1;
+        1: 1338:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1339:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1340:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1341:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1342:      b.commLossMs = 2000;
+        1: 1343:      return b;
+        -: 1344:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE29_clEv called 1 returned 100% blocks executed 100%
+        1: 1345:    [] {
+        1: 1346:      HondaBinding b;
+call    0 returned 1
+        1: 1347:      b.propId = static_cast<int32_t>(0x2140572F);
+        1: 1348:      b.name = "HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET";
+        1: 1349:      b.transport = Transport::CAN_SIGNAL;
+        1: 1350:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET;
+        1: 1351:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET) /
+        -: 1352:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE_SET[0]);
+        1: 1353:      b.initialValue = 0;
+        1: 1354:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1355:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1356:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1357:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1358:      b.request = RequestSequence::SETTING;
+        1: 1359:      b.requestResponsePropId =
+        -: 1360:          static_cast<int32_t>(0x21405730); // HONDA_CUSTOMIZE_DPMS_MIR_REVERSE
+        1: 1361:      b.requestTimeoutMs = 1000;
+        1: 1362:      b.operableSignalId =
+        -: 1363:          static_cast<int32_t>(0x2140E002); // NAVI_SW_OPR_STATUS_07CD6A25
+        1: 1364:      b.interruptionDefault = true;
+        1: 1365:      return b;
+        -: 1366:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE30_clEv called 1 returned 100% blocks executed 100%
+        1: 1367:    [] {
+        1: 1368:      HondaBinding b;
+call    0 returned 1
+        1: 1369:      b.propId = static_cast<int32_t>(0x21405730);
+        1: 1370:      b.name = "HONDA_CUSTOMIZE_DPMS_MIR_REVERSE";
+        1: 1371:      b.transport = Transport::CAN_SIGNAL;
+        1: 1372:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE;
+        1: 1373:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE) /
+        -: 1374:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MIR_REVERSE[0]);
+        1: 1375:      b.initialValue = -1;
+        1: 1376:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1377:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1378:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1379:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1380:      b.commLossMs = 2000;
+        1: 1381:      return b;
+        -: 1382:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE31_clEv called 1 returned 100% blocks executed 100%
+        1: 1383:    [] {
+        1: 1384:      HondaBinding b;
+call    0 returned 1
+        1: 1385:      b.propId = static_cast<int32_t>(0x21405731);
+        1: 1386:      b.name = "HONDA_CUSTOMIZE_MIR_MEM_FEATURE";
+        1: 1387:      b.transport = Transport::CAN_SIGNAL;
+        1: 1388:      b.logOutputs = kLog_HONDA_CUSTOMIZE_MIR_MEM_FEATURE;
+        1: 1389:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_MIR_MEM_FEATURE) /
+        -: 1390:                         sizeof(kLog_HONDA_CUSTOMIZE_MIR_MEM_FEATURE[0]);
+        1: 1391:      b.initialValue = -1;
+        1: 1392:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1393:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1394:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1395:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1396:      b.commLossMs = 2000;
+        1: 1397:      return b;
+        -: 1398:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE32_clEv called 1 returned 100% blocks executed 100%
+        1: 1399:    [] {
+        1: 1400:      HondaBinding b;
+call    0 returned 1
+        1: 1401:      b.propId = static_cast<int32_t>(0x21405733);
+        1: 1402:      b.name = "HONDA_CUSTOMIZE_DPMS_MANUAL_STATE_AS";
+        1: 1403:      b.transport = Transport::CAN_SIGNAL;
+        1: 1404:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE_AS;
+        1: 1405:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE_AS) /
+        -: 1406:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE_AS[0]);
+        1: 1407:      b.initialValue = -1;
+        1: 1408:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1409:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1410:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1411:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1412:      b.commLossMs = 2000;
+        1: 1413:      return b;
+        -: 1414:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE33_clEv called 1 returned 100% blocks executed 100%
+        1: 1415:    [] {
+        1: 1416:      HondaBinding b;
+call    0 returned 1
+        1: 1417:      b.propId = static_cast<int32_t>(0x21405736);
+        1: 1418:      b.name = "HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET";
+        1: 1419:      b.transport = Transport::CAN_SIGNAL;
+        1: 1420:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET;
+        1: 1421:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET) /
+        -: 1422:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_FOB1_ST_ID_SET[0]);
+        1: 1423:      b.initialValue = 0;
+        1: 1424:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1425:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1426:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1427:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1428:      return b;
+        -: 1429:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE34_clEv called 1 returned 100% blocks executed 100%
+        1: 1430:    [] {
+        1: 1431:      HondaBinding b;
+call    0 returned 1
+        1: 1432:      b.propId = static_cast<int32_t>(0x21405737);
+        1: 1433:      b.name = "HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET";
+        1: 1434:      b.transport = Transport::CAN_SIGNAL;
+        1: 1435:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET;
+        1: 1436:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET) /
+        -: 1437:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_FOB2_ST_ID_SET[0]);
+        1: 1438:      b.initialValue = 0;
+        1: 1439:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1440:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1441:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1442:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1443:      return b;
+        -: 1444:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE35_clEv called 1 returned 100% blocks executed 100%
+        1: 1445:    [] {
+        1: 1446:      HondaBinding b;
+call    0 returned 1
+        1: 1447:      b.propId = static_cast<int32_t>(0x21405738);
+        1: 1448:      b.name = "HONDA_LID_DR_OPCL_SW_SET";
+        1: 1449:      b.transport = Transport::CAN_SIGNAL;
+        1: 1450:      b.logOutputs = kLog_HONDA_LID_DR_OPCL_SW_SET;
+        1: 1451:      b.logOutputCount = sizeof(kLog_HONDA_LID_DR_OPCL_SW_SET) /
+        -: 1452:                         sizeof(kLog_HONDA_LID_DR_OPCL_SW_SET[0]);
+        1: 1453:      b.initialValue = 0;
+        1: 1454:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1455:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1456:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1457:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1458:      b.request = RequestSequence::PUSH;
+        1: 1459:      b.requestResponsePropId =
+        -: 1460:          static_cast<int32_t>(0x21405739); // HONDA_LID_DR_OPCL_SW
+        1: 1461:      b.requestTimeoutMs = 1000;
+        1: 1462:      b.operableSignalId =
+        -: 1463:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1464:      return b;
+        -: 1465:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE36_clEv called 1 returned 100% blocks executed 100%
+        1: 1466:    [] {
+        1: 1467:      HondaBinding b;
+call    0 returned 1
+        1: 1468:      b.propId = static_cast<int32_t>(0x21405739);
+        1: 1469:      b.name = "HONDA_LID_DR_OPCL_SW";
+        1: 1470:      b.transport = Transport::CAN_SIGNAL;
+        1: 1471:      b.logOutputs = kLog_HONDA_LID_DR_OPCL_SW;
+        1: 1472:      b.logOutputCount = sizeof(kLog_HONDA_LID_DR_OPCL_SW) /
+        -: 1473:                         sizeof(kLog_HONDA_LID_DR_OPCL_SW[0]);
+        1: 1474:      b.initialValue = -1;
+        1: 1475:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1476:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1477:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1478:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1479:      b.commLossMs = 2000;
+        1: 1480:      return b;
+        -: 1481:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE37_clEv called 1 returned 100% blocks executed 100%
+        1: 1482:    [] {
+        1: 1483:      HondaBinding b;
+call    0 returned 1
+        1: 1484:      b.propId = static_cast<int32_t>(0x2140573B);
+        1: 1485:      b.name = "HONDA_LID_AS_OPCL_SW_SET";
+        1: 1486:      b.transport = Transport::CAN_SIGNAL;
+        1: 1487:      b.logOutputs = kLog_HONDA_LID_AS_OPCL_SW_SET;
+        1: 1488:      b.logOutputCount = sizeof(kLog_HONDA_LID_AS_OPCL_SW_SET) /
+        -: 1489:                         sizeof(kLog_HONDA_LID_AS_OPCL_SW_SET[0]);
+        1: 1490:      b.initialValue = 0;
+        1: 1491:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1492:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1493:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1494:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1495:      b.request = RequestSequence::PUSH;
+        1: 1496:      b.requestResponsePropId =
+        -: 1497:          static_cast<int32_t>(0x2140573C); // HONDA_LID_AS_OPCL_SW
+        1: 1498:      b.requestTimeoutMs = 1000;
+        1: 1499:      b.operableSignalId =
+        -: 1500:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1501:      return b;
+        -: 1502:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE38_clEv called 1 returned 100% blocks executed 100%
+        1: 1503:    [] {
+        1: 1504:      HondaBinding b;
+call    0 returned 1
+        1: 1505:      b.propId = static_cast<int32_t>(0x2140573C);
+        1: 1506:      b.name = "HONDA_LID_AS_OPCL_SW";
+        1: 1507:      b.transport = Transport::CAN_SIGNAL;
+        1: 1508:      b.logOutputs = kLog_HONDA_LID_AS_OPCL_SW;
+        1: 1509:      b.logOutputCount = sizeof(kLog_HONDA_LID_AS_OPCL_SW) /
+        -: 1510:                         sizeof(kLog_HONDA_LID_AS_OPCL_SW[0]);
+        1: 1511:      b.initialValue = -1;
+        1: 1512:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1513:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1514:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1515:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1516:      b.commLossMs = 2000;
+        1: 1517:      return b;
+        -: 1518:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE39_clEv called 1 returned 100% blocks executed 100%
+        1: 1519:    [] {
+        1: 1520:      HondaBinding b;
+call    0 returned 1
+        1: 1521:      b.propId = static_cast<int32_t>(0x2140573E);
+        1: 1522:      b.name = "HONDA_LID_RD_OPCL_SW_SET";
+        1: 1523:      b.transport = Transport::CAN_SIGNAL;
+        1: 1524:      b.logOutputs = kLog_HONDA_LID_RD_OPCL_SW_SET;
+        1: 1525:      b.logOutputCount = sizeof(kLog_HONDA_LID_RD_OPCL_SW_SET) /
+        -: 1526:                         sizeof(kLog_HONDA_LID_RD_OPCL_SW_SET[0]);
+        1: 1527:      b.initialValue = 0;
+        1: 1528:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1529:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1530:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1531:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1532:      b.request = RequestSequence::PUSH;
+        1: 1533:      b.requestResponsePropId =
+        -: 1534:          static_cast<int32_t>(0x2140573F); // HONDA_LID_RD_OPCL_SW
+        1: 1535:      b.requestTimeoutMs = 1000;
+        1: 1536:      b.operableSignalId =
+        -: 1537:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1538:      return b;
+        -: 1539:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE40_clEv called 1 returned 100% blocks executed 100%
+        1: 1540:    [] {
+        1: 1541:      HondaBinding b;
+call    0 returned 1
+        1: 1542:      b.propId = static_cast<int32_t>(0x2140573F);
+        1: 1543:      b.name = "HONDA_LID_RD_OPCL_SW";
+        1: 1544:      b.transport = Transport::CAN_SIGNAL;
+        1: 1545:      b.logOutputs = kLog_HONDA_LID_RD_OPCL_SW;
+        1: 1546:      b.logOutputCount = sizeof(kLog_HONDA_LID_RD_OPCL_SW) /
+        -: 1547:                         sizeof(kLog_HONDA_LID_RD_OPCL_SW[0]);
+        1: 1548:      b.initialValue = -1;
+        1: 1549:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1550:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1551:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1552:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1553:      b.commLossMs = 2000;
+        1: 1554:      return b;
+        -: 1555:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE41_clEv called 1 returned 100% blocks executed 100%
+        1: 1556:    [] {
+        1: 1557:      HondaBinding b;
+call    0 returned 1
+        1: 1558:      b.propId = static_cast<int32_t>(0x21405741);
+        1: 1559:      b.name = "HONDA_LID_RA_OPCL_SW_SET";
+        1: 1560:      b.transport = Transport::CAN_SIGNAL;
+        1: 1561:      b.logOutputs = kLog_HONDA_LID_RA_OPCL_SW_SET;
+        1: 1562:      b.logOutputCount = sizeof(kLog_HONDA_LID_RA_OPCL_SW_SET) /
+        -: 1563:                         sizeof(kLog_HONDA_LID_RA_OPCL_SW_SET[0]);
+        1: 1564:      b.initialValue = 0;
+        1: 1565:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1566:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1567:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1568:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1569:      b.request = RequestSequence::PUSH;
+        1: 1570:      b.requestResponsePropId =
+        -: 1571:          static_cast<int32_t>(0x21405742); // HONDA_LID_RA_OPCL_SW
+        1: 1572:      b.requestTimeoutMs = 1000;
+        1: 1573:      b.operableSignalId =
+        -: 1574:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1575:      return b;
+        -: 1576:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE42_clEv called 1 returned 100% blocks executed 100%
+        1: 1577:    [] {
+        1: 1578:      HondaBinding b;
+call    0 returned 1
+        1: 1579:      b.propId = static_cast<int32_t>(0x21405742);
+        1: 1580:      b.name = "HONDA_LID_RA_OPCL_SW";
+        1: 1581:      b.transport = Transport::CAN_SIGNAL;
+        1: 1582:      b.logOutputs = kLog_HONDA_LID_RA_OPCL_SW;
+        1: 1583:      b.logOutputCount = sizeof(kLog_HONDA_LID_RA_OPCL_SW) /
+        -: 1584:                         sizeof(kLog_HONDA_LID_RA_OPCL_SW[0]);
+        1: 1585:      b.initialValue = -1;
+        1: 1586:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1587:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1588:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1589:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1590:      b.commLossMs = 2000;
+        1: 1591:      return b;
+        -: 1592:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE43_clEv called 1 returned 100% blocks executed 100%
+        1: 1593:    [] {
+        1: 1594:      HondaBinding b;
+call    0 returned 1
+        1: 1595:      b.propId = static_cast<int32_t>(0x21405744);
+        1: 1596:      b.name = "HONDA_LID_DOORLOCK_SW_SET";
+        1: 1597:      b.transport = Transport::CAN_SIGNAL;
+        1: 1598:      b.logOutputs = kLog_HONDA_LID_DOORLOCK_SW_SET;
+        1: 1599:      b.logOutputCount = sizeof(kLog_HONDA_LID_DOORLOCK_SW_SET) /
+        -: 1600:                         sizeof(kLog_HONDA_LID_DOORLOCK_SW_SET[0]);
+        1: 1601:      b.initialValue = 0;
+        1: 1602:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1603:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1604:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1605:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1606:      b.request = RequestSequence::PUSH;
+        1: 1607:      b.requestResponsePropId =
+        -: 1608:          static_cast<int32_t>(0x21405745); // HONDA_LID_DOORLOCK_SW
+        1: 1609:      b.requestTimeoutMs = 1000;
+        1: 1610:      b.operableSignalId =
+        -: 1611:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1612:      return b;
+        -: 1613:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE44_clEv called 1 returned 100% blocks executed 100%
+        1: 1614:    [] {
+        1: 1615:      HondaBinding b;
+call    0 returned 1
+        1: 1616:      b.propId = static_cast<int32_t>(0x21405745);
+        1: 1617:      b.name = "HONDA_LID_DOORLOCK_SW";
+        1: 1618:      b.transport = Transport::CAN_SIGNAL;
+        1: 1619:      b.logOutputs = kLog_HONDA_LID_DOORLOCK_SW;
+        1: 1620:      b.logOutputCount = sizeof(kLog_HONDA_LID_DOORLOCK_SW) /
+        -: 1621:                         sizeof(kLog_HONDA_LID_DOORLOCK_SW[0]);
+        1: 1622:      b.initialValue = -1;
+        1: 1623:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1624:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1625:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1626:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1627:      b.commLossMs = 2000;
+        1: 1628:      return b;
+        -: 1629:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE45_clEv called 1 returned 100% blocks executed 100%
+        1: 1630:    [] {
+        1: 1631:      HondaBinding b;
+call    0 returned 1
+        1: 1632:      b.propId = static_cast<int32_t>(0x21405748);
+        1: 1633:      b.name = "HONDA_LID_ACCLID_OPCL_SW_SET";
+        1: 1634:      b.transport = Transport::CAN_SIGNAL;
+        1: 1635:      b.logOutputs = kLog_HONDA_LID_ACCLID_OPCL_SW_SET;
+        1: 1636:      b.logOutputCount = sizeof(kLog_HONDA_LID_ACCLID_OPCL_SW_SET) /
+        -: 1637:                         sizeof(kLog_HONDA_LID_ACCLID_OPCL_SW_SET[0]);
+        1: 1638:      b.initialValue = 0;
+        1: 1639:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1640:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1641:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1642:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1643:      b.request = RequestSequence::PUSH;
+        1: 1644:      b.requestResponsePropId =
+        -: 1645:          static_cast<int32_t>(0x21405749); // HONDA_LID_ACCLID_OPCL_SW
+        1: 1646:      b.requestTimeoutMs = 1000;
+        1: 1647:      b.operableSignalId =
+        -: 1648:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1649:      return b;
+        -: 1650:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE46_clEv called 1 returned 100% blocks executed 100%
+        1: 1651:    [] {
+        1: 1652:      HondaBinding b;
+call    0 returned 1
+        1: 1653:      b.propId = static_cast<int32_t>(0x21405749);
+        1: 1654:      b.name = "HONDA_LID_ACCLID_OPCL_SW";
+        1: 1655:      b.transport = Transport::CAN_SIGNAL;
+        1: 1656:      b.logOutputs = kLog_HONDA_LID_ACCLID_OPCL_SW;
+        1: 1657:      b.logOutputCount = sizeof(kLog_HONDA_LID_ACCLID_OPCL_SW) /
+        -: 1658:                         sizeof(kLog_HONDA_LID_ACCLID_OPCL_SW[0]);
+        1: 1659:      b.initialValue = -1;
+        1: 1660:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1661:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1662:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1663:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1664:      b.commLossMs = 2000;
+        1: 1665:      return b;
+        -: 1666:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE47_clEv called 1 returned 100% blocks executed 100%
+        1: 1667:    [] {
+        1: 1668:      HondaBinding b;
+call    0 returned 1
+        1: 1669:      b.propId = static_cast<int32_t>(0x2140574A);
+        1: 1670:      b.name = "HONDA_LID_DCCLID_OPCL_SW_SET";
+        1: 1671:      b.transport = Transport::CAN_SIGNAL;
+        1: 1672:      b.logOutputs = kLog_HONDA_LID_DCCLID_OPCL_SW_SET;
+        1: 1673:      b.logOutputCount = sizeof(kLog_HONDA_LID_DCCLID_OPCL_SW_SET) /
+        -: 1674:                         sizeof(kLog_HONDA_LID_DCCLID_OPCL_SW_SET[0]);
+        1: 1675:      b.initialValue = 0;
+        1: 1676:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1677:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1678:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1679:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1680:      b.request = RequestSequence::PUSH;
+        1: 1681:      b.requestResponsePropId =
+        -: 1682:          static_cast<int32_t>(0x2140574B); // HONDA_LID_DCCLID_OPCL_SW
+        1: 1683:      b.requestTimeoutMs = 1000;
+        1: 1684:      b.operableSignalId =
+        -: 1685:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1686:      return b;
+        -: 1687:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE48_clEv called 1 returned 100% blocks executed 100%
+        1: 1688:    [] {
+        1: 1689:      HondaBinding b;
+call    0 returned 1
+        1: 1690:      b.propId = static_cast<int32_t>(0x2140574B);
+        1: 1691:      b.name = "HONDA_LID_DCCLID_OPCL_SW";
+        1: 1692:      b.transport = Transport::CAN_SIGNAL;
+        1: 1693:      b.logOutputs = kLog_HONDA_LID_DCCLID_OPCL_SW;
+        1: 1694:      b.logOutputCount = sizeof(kLog_HONDA_LID_DCCLID_OPCL_SW) /
+        -: 1695:                         sizeof(kLog_HONDA_LID_DCCLID_OPCL_SW[0]);
+        1: 1696:      b.initialValue = -1;
+        1: 1697:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1698:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1699:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1700:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1701:      b.commLossMs = 2000;
+        1: 1702:      return b;
+        -: 1703:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE49_clEv called 1 returned 100% blocks executed 100%
+        1: 1704:    [] {
+        1: 1705:      HondaBinding b;
+call    0 returned 1
+        1: 1706:      b.propId = static_cast<int32_t>(0x2140574C);
+        1: 1707:      b.name = "HONDA_LID_CMBCLID_OPCL_SW_SET";
+        1: 1708:      b.transport = Transport::CAN_SIGNAL;
+        1: 1709:      b.logOutputs = kLog_HONDA_LID_CMBCLID_OPCL_SW_SET;
+        1: 1710:      b.logOutputCount = sizeof(kLog_HONDA_LID_CMBCLID_OPCL_SW_SET) /
+        -: 1711:                         sizeof(kLog_HONDA_LID_CMBCLID_OPCL_SW_SET[0]);
+        1: 1712:      b.initialValue = 0;
+        1: 1713:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1714:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1715:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1716:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1717:      b.request = RequestSequence::PUSH;
+        1: 1718:      b.requestResponsePropId =
+        -: 1719:          static_cast<int32_t>(0x2140574D); // HONDA_LID_CMBCLID_OPCL_SW
+        1: 1720:      b.requestTimeoutMs = 1000;
+        1: 1721:      b.operableSignalId =
+        -: 1722:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1723:      return b;
+        -: 1724:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE50_clEv called 1 returned 100% blocks executed 100%
+        1: 1725:    [] {
+        1: 1726:      HondaBinding b;
+call    0 returned 1
+        1: 1727:      b.propId = static_cast<int32_t>(0x2140574D);
+        1: 1728:      b.name = "HONDA_LID_CMBCLID_OPCL_SW";
+        1: 1729:      b.transport = Transport::CAN_SIGNAL;
+        1: 1730:      b.logOutputs = kLog_HONDA_LID_CMBCLID_OPCL_SW;
+        1: 1731:      b.logOutputCount = sizeof(kLog_HONDA_LID_CMBCLID_OPCL_SW) /
+        -: 1732:                         sizeof(kLog_HONDA_LID_CMBCLID_OPCL_SW[0]);
+        1: 1733:      b.initialValue = -1;
+        1: 1734:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1735:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1736:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1737:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1738:      b.commLossMs = 2000;
+        1: 1739:      return b;
+        -: 1740:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE51_clEv called 1 returned 100% blocks executed 100%
+        1: 1741:    [] {
+        1: 1742:      HondaBinding b;
+call    0 returned 1
+        1: 1743:      b.propId = static_cast<int32_t>(0x2140574E);
+        1: 1744:      b.name = "HONDA_LID_RD_RLS_TEMP_PERMISSION_SET";
+        1: 1745:      b.transport = Transport::CAN_SIGNAL;
+        1: 1746:      b.logOutputs = kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION_SET;
+        1: 1747:      b.logOutputCount = sizeof(kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION_SET) /
+        -: 1748:                         sizeof(kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION_SET[0]);
+        1: 1749:      b.initialValue = 0;
+        1: 1750:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1751:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1752:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1753:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1754:      b.request = RequestSequence::PUSH;
+        1: 1755:      b.requestResponsePropId =
+        -: 1756:          static_cast<int32_t>(0x2140574F); // HONDA_LID_RD_RLS_TEMP_PERMISSION
+        1: 1757:      b.requestTimeoutMs = 1000;
+        1: 1758:      b.operableSignalId =
+        -: 1759:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1760:      return b;
+        -: 1761:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE52_clEv called 1 returned 100% blocks executed 100%
+        1: 1762:    [] {
+        1: 1763:      HondaBinding b;
+call    0 returned 1
+        1: 1764:      b.propId = static_cast<int32_t>(0x2140574F);
+        1: 1765:      b.name = "HONDA_LID_RD_RLS_TEMP_PERMISSION";
+        1: 1766:      b.transport = Transport::CAN_SIGNAL;
+        1: 1767:      b.logOutputs = kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION;
+        1: 1768:      b.logOutputCount = sizeof(kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION) /
+        -: 1769:                         sizeof(kLog_HONDA_LID_RD_RLS_TEMP_PERMISSION[0]);
+        1: 1770:      b.initialValue = -1;
+        1: 1771:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1772:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1773:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1774:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1775:      b.commLossMs = 2000;
+        1: 1776:      return b;
+        -: 1777:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE53_clEv called 1 returned 100% blocks executed 100%
+        1: 1778:    [] {
+        1: 1779:      HondaBinding b;
+call    0 returned 1
+        1: 1780:      b.propId = static_cast<int32_t>(0x21405750);
+        1: 1781:      b.name = "HONDA_LID_RA_RLS_TEMP_PERMISSION_SET";
+        1: 1782:      b.transport = Transport::CAN_SIGNAL;
+        1: 1783:      b.logOutputs = kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION_SET;
+        1: 1784:      b.logOutputCount = sizeof(kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION_SET) /
+        -: 1785:                         sizeof(kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION_SET[0]);
+        1: 1786:      b.initialValue = 0;
+        1: 1787:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1788:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1789:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1790:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1791:      b.request = RequestSequence::PUSH;
+        1: 1792:      b.requestResponsePropId =
+        -: 1793:          static_cast<int32_t>(0x21405751); // HONDA_LID_RA_RLS_TEMP_PERMISSION
+        1: 1794:      b.requestTimeoutMs = 1000;
+        1: 1795:      b.operableSignalId =
+        -: 1796:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 1797:      return b;
+        -: 1798:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE54_clEv called 1 returned 100% blocks executed 100%
+        1: 1799:    [] {
+        1: 1800:      HondaBinding b;
+call    0 returned 1
+        1: 1801:      b.propId = static_cast<int32_t>(0x21405751);
+        1: 1802:      b.name = "HONDA_LID_RA_RLS_TEMP_PERMISSION";
+        1: 1803:      b.transport = Transport::CAN_SIGNAL;
+        1: 1804:      b.logOutputs = kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION;
+        1: 1805:      b.logOutputCount = sizeof(kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION) /
+        -: 1806:                         sizeof(kLog_HONDA_LID_RA_RLS_TEMP_PERMISSION[0]);
+        1: 1807:      b.initialValue = -1;
+        1: 1808:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1809:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1810:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1811:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1812:      b.commLossMs = 2000;
+        1: 1813:      return b;
+        -: 1814:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE55_clEv called 1 returned 100% blocks executed 100%
+        1: 1815:    [] {
+        1: 1816:      HondaBinding b;
+call    0 returned 1
+        1: 1817:      b.propId = static_cast<int32_t>(0x21405752);
+        1: 1818:      b.name = "HONDA_LID_PTG_OPCL_SW_SW_SET";
+        1: 1819:      b.transport = Transport::CAN_SIGNAL;
+        1: 1820:      b.logOutputs = kLog_HONDA_LID_PTG_OPCL_SW_SW_SET;
+        1: 1821:      b.logOutputCount = sizeof(kLog_HONDA_LID_PTG_OPCL_SW_SW_SET) /
+        -: 1822:                         sizeof(kLog_HONDA_LID_PTG_OPCL_SW_SW_SET[0]);
+        1: 1823:      b.initialValue = 0;
+        1: 1824:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1825:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1826:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1827:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1828:      b.request = RequestSequence::PUSH;
+        1: 1829:      b.requestResponsePropId =
+        -: 1830:          static_cast<int32_t>(0x21405753); // HONDA_LID_PTG_OPCL_SW_SW
+        1: 1831:      b.requestTimeoutMs = 1000;
+        1: 1832:      b.operableSignalId =
+        -: 1833:          static_cast<int32_t>(0x21705907); // NAVI_SW_OPR_STATUS
+        1: 1834:      return b;
+        -: 1835:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE56_clEv called 1 returned 100% blocks executed 100%
+        1: 1836:    [] {
+        1: 1837:      HondaBinding b;
+call    0 returned 1
+        1: 1838:      b.propId = static_cast<int32_t>(0x21405753);
+        1: 1839:      b.name = "HONDA_LID_PTG_OPCL_SW_SW";
+        1: 1840:      b.transport = Transport::CAN_SIGNAL;
+        1: 1841:      b.logOutputs = kLog_HONDA_LID_PTG_OPCL_SW_SW;
+        1: 1842:      b.logOutputCount = sizeof(kLog_HONDA_LID_PTG_OPCL_SW_SW) /
+        -: 1843:                         sizeof(kLog_HONDA_LID_PTG_OPCL_SW_SW[0]);
+        1: 1844:      b.initialValue = -1;
+        1: 1845:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1846:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1847:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1848:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1849:      b.commLossMs = 2000;
+        1: 1850:      return b;
+        -: 1851:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE57_clEv called 1 returned 100% blocks executed 100%
+        1: 1852:    [] {
+        1: 1853:      HondaBinding b;
+call    0 returned 1
+        1: 1854:      b.propId = static_cast<int32_t>(0x21405754);
+        1: 1855:      b.name = "HONDA_LID_PTG_STATUS";
+        1: 1856:      b.transport = Transport::CAN_SIGNAL;
+        1: 1857:      b.logOutputs = kLog_HONDA_LID_PTG_STATUS;
+        1: 1858:      b.logOutputCount = sizeof(kLog_HONDA_LID_PTG_STATUS) /
+        -: 1859:                         sizeof(kLog_HONDA_LID_PTG_STATUS[0]);
+        1: 1860:      b.initialValue = -1;
+        1: 1861:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1862:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1863:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1864:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1865:      b.commLossMs = 2000;
+        1: 1866:      return b;
+        -: 1867:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE58_clEv called 1 returned 100% blocks executed 100%
+        1: 1868:    [] {
+        1: 1869:      HondaBinding b;
+call    0 returned 1
+        1: 1870:      b.propId = static_cast<int32_t>(0x21405755);
+        1: 1871:      b.name = "HONDA_METER_HUD_DSPINFO";
+        1: 1872:      b.transport = Transport::IPC_METER;
+        1: 1873:      b.logOutputs = kLog_HONDA_METER_HUD_DSPINFO;
+        1: 1874:      b.logOutputCount = sizeof(kLog_HONDA_METER_HUD_DSPINFO) /
+        -: 1875:                         sizeof(kLog_HONDA_METER_HUD_DSPINFO[0]);
+        1: 1876:      b.initialValue = 0;
+        1: 1877:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1878:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1879:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1880:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1881:      return b;
+        -: 1882:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE59_clEv called 1 returned 100% blocks executed 100%
+        1: 1883:    [] {
+        1: 1884:      HondaBinding b;
+call    0 returned 1
+        1: 1885:      b.propId = static_cast<int32_t>(0x21405759);
+        1: 1886:      b.name = "HONDA_METER_SELECTSW";
+        1: 1887:      b.transport = Transport::IPC_METER;
+        1: 1888:      b.logOutputs = kLog_HONDA_METER_SELECTSW;
+        1: 1889:      b.logOutputCount = sizeof(kLog_HONDA_METER_SELECTSW) /
+        -: 1890:                         sizeof(kLog_HONDA_METER_SELECTSW[0]);
+        1: 1891:      b.initialValue = 0;
+        1: 1892:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1893:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1894:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1895:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1896:      return b;
+        -: 1897:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE60_clEv called 1 returned 100% blocks executed 100%
+        1: 1898:    [] {
+        1: 1899:      HondaBinding b;
+call    0 returned 1
+        1: 1900:      b.propId = static_cast<int32_t>(0x2140575A);
+        1: 1901:      b.name = "HONDA_NAVI_DIMMING_GLASS_REQ";
+        1: 1902:      b.transport = Transport::CAN_SIGNAL;
+        1: 1903:      b.logOutputs = kLog_HONDA_NAVI_DIMMING_GLASS_REQ;
+        1: 1904:      b.logOutputCount = sizeof(kLog_HONDA_NAVI_DIMMING_GLASS_REQ) /
+        -: 1905:                         sizeof(kLog_HONDA_NAVI_DIMMING_GLASS_REQ[0]);
+        1: 1906:      b.initialValue = 0;
+        1: 1907:      b.powerBehavior = PowerBehavior::SEND_INITIAL_ON_BUS;
+        1: 1908:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1909:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1910:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1911:      b.request = RequestSequence::SETTING;
+        1: 1912:      b.requestResponsePropId =
+        -: 1913:          static_cast<int32_t>(0x2140575B); // HONDA_DIMMING_GLASS_STATE
+        1: 1914:      b.requestTimeoutMs = 1000;
+        1: 1915:      b.operableSignalId =
+        -: 1916:          static_cast<int32_t>(0x21705907); // NAVI_SW_OPR_STATUS
+        1: 1917:      b.interruptionDefault = true;
+        1: 1918:      return b;
+        -: 1919:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE61_clEv called 1 returned 100% blocks executed 100%
+        1: 1920:    [] {
+        1: 1921:      HondaBinding b;
+call    0 returned 1
+        1: 1922:      b.propId = static_cast<int32_t>(0x2140575B);
+        1: 1923:      b.name = "HONDA_DIMMING_GLASS_STATE";
+        1: 1924:      b.transport = Transport::CAN_SIGNAL;
+        1: 1925:      b.logOutputs = kLog_HONDA_DIMMING_GLASS_STATE;
+        1: 1926:      b.logOutputCount = sizeof(kLog_HONDA_DIMMING_GLASS_STATE) /
+        -: 1927:                         sizeof(kLog_HONDA_DIMMING_GLASS_STATE[0]);
+        1: 1928:      b.initialValue = -1;
+        1: 1929:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1930:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1931:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1932:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 1933:      b.commLossMs = 2000;
+        1: 1934:      return b;
+        -: 1935:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE62_clEv called 1 returned 100% blocks executed 100%
+        1: 1936:    [] {
+        1: 1937:      HondaBinding b;
+call    0 returned 1
+        1: 1938:      b.propId = static_cast<int32_t>(0x2140575C);
+        1: 1939:      b.name = "HONDA_METER_DID_EQUIP_INFO";
+        1: 1940:      b.transport = Transport::IPC_METER;
+        1: 1941:      b.logOutputs = kLog_HONDA_METER_DID_EQUIP_INFO;
+        1: 1942:      b.logOutputCount = sizeof(kLog_HONDA_METER_DID_EQUIP_INFO) /
+        -: 1943:                         sizeof(kLog_HONDA_METER_DID_EQUIP_INFO[0]);
+        1: 1944:      b.initialValue = 0;
+        1: 1945:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 1946:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1947:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1948:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1949:      return b;
+        -: 1950:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE63_clEv called 1 returned 100% blocks executed 100%
+        1: 1951:    [] {
+        1: 1952:      HondaBinding b;
+call    0 returned 1
+        1: 1953:      b.propId = static_cast<int32_t>(0x2140575D);
+        1: 1954:      b.name = "HONDA_NAVI_DIMMING_GLASS_REQ_PS";
+        1: 1955:      b.transport = Transport::CAN_SIGNAL;
+        1: 1956:      b.logOutputs = kLog_HONDA_NAVI_DIMMING_GLASS_REQ_PS;
+        1: 1957:      b.logOutputCount = sizeof(kLog_HONDA_NAVI_DIMMING_GLASS_REQ_PS) /
+        -: 1958:                         sizeof(kLog_HONDA_NAVI_DIMMING_GLASS_REQ_PS[0]);
+        1: 1959:      b.initialValue = 0;
+        1: 1960:      b.powerBehavior = PowerBehavior::SEND_INITIAL_ON_BUS;
+        1: 1961:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1962:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1963:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1964:      b.request = RequestSequence::SETTING;
+        1: 1965:      b.requestResponsePropId =
+        -: 1966:          static_cast<int32_t>(0x2140575B); // HONDA_DIMMING_GLASS_STATE
+        1: 1967:      b.requestTimeoutMs = 1000;
+        1: 1968:      b.interruptionDefault = true;
+        1: 1969:      return b;
+        -: 1970:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE64_clEv called 1 returned 100% blocks executed 100%
+        1: 1971:    [] {
+        1: 1972:      HondaBinding b;
+call    0 returned 1
+        1: 1973:      b.propId = static_cast<int32_t>(0x2140575E);
+        1: 1974:      b.name = "HONDA_NAVI_PS_DIMMING_GLASS_REQ";
+        1: 1975:      b.transport = Transport::CAN_SIGNAL;
+        1: 1976:      b.logOutputs = kLog_HONDA_NAVI_PS_DIMMING_GLASS_REQ;
+        1: 1977:      b.logOutputCount = sizeof(kLog_HONDA_NAVI_PS_DIMMING_GLASS_REQ) /
+        -: 1978:                         sizeof(kLog_HONDA_NAVI_PS_DIMMING_GLASS_REQ[0]);
+        1: 1979:      b.initialValue = 0;
+        1: 1980:      b.powerBehavior = PowerBehavior::SEND_INITIAL_ON_BUS;
+        1: 1981:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 1982:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1983:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 1984:      return b;
+        -: 1985:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE65_clEv called 1 returned 100% blocks executed 100%
+        1: 1986:    [] {
+        1: 1987:      HondaBinding b;
+call    0 returned 1
+        1: 1988:      b.propId = static_cast<int32_t>(0x2140575F);
+        1: 1989:      b.name = "HONDA_PS_DIMMING_GLASS_STATE";
+        1: 1990:      b.transport = Transport::CAN_SIGNAL;
+        1: 1991:      b.logOutputs = kLog_HONDA_PS_DIMMING_GLASS_STATE;
+        1: 1992:      b.logOutputCount = sizeof(kLog_HONDA_PS_DIMMING_GLASS_STATE) /
+        -: 1993:                         sizeof(kLog_HONDA_PS_DIMMING_GLASS_STATE[0]);
+        1: 1994:      b.initialValue = -1;
+        1: 1995:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 1996:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 1997:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 1998:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 1999:      b.commLossMs = 2000;
+        1: 2000:      return b;
+        -: 2001:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE66_clEv called 1 returned 100% blocks executed 100%
+        1: 2002:    [] {
+        1: 2003:      HondaBinding b;
+call    0 returned 1
+        1: 2004:      b.propId = static_cast<int32_t>(0x21405762);
+        1: 2005:      b.name = "HONDA_SCMS_SELECT_SW_REQ";
+        1: 2006:      b.transport = Transport::CAN_SIGNAL;
+        1: 2007:      b.logOutputs = kLog_HONDA_SCMS_SELECT_SW_REQ;
+        1: 2008:      b.logOutputCount = sizeof(kLog_HONDA_SCMS_SELECT_SW_REQ) /
+        -: 2009:                         sizeof(kLog_HONDA_SCMS_SELECT_SW_REQ[0]);
+        1: 2010:      b.initialValue = 0;
+        1: 2011:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2012:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2013:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2014:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2015:      b.request = RequestSequence::LR_SELECT;
+        1: 2016:      b.requestTimeoutMs = 100;
+        1: 2017:      b.operableSignalId =
+        -: 2018:          static_cast<int32_t>(0x2140E003); // NAVI_SW_OPR_STATUS_07CD6A28
+        1: 2019:      b.monitorPropId =
+        -: 2020:          static_cast<int32_t>(0x21405765); // HONDA_SCMS_EQUIP_INFO
+        1: 2021:      b.monitorTimeoutMs = 2000;
+        1: 2022:      return b;
+        -: 2023:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE67_clEv called 1 returned 100% blocks executed 100%
+        1: 2024:    [] {
+        1: 2025:      HondaBinding b;
+call    0 returned 1
+        1: 2026:      b.propId = static_cast<int32_t>(0x21405763);
+        1: 2027:      b.name = "HONDA_SCMS_ADJUST_REQ";
+        1: 2028:      b.transport = Transport::CAN_SIGNAL;
+        1: 2029:      b.logOutputs = kLog_HONDA_SCMS_ADJUST_REQ;
+        1: 2030:      b.logOutputCount = sizeof(kLog_HONDA_SCMS_ADJUST_REQ) /
+        -: 2031:                         sizeof(kLog_HONDA_SCMS_ADJUST_REQ[0]);
+        1: 2032:      b.initialValue = 0;
+        1: 2033:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2034:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2035:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2036:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2037:      b.request = RequestSequence::CONTINUOUS;
+        1: 2038:      b.operableSignalId =
+        -: 2039:          static_cast<int32_t>(0x2140E003); // NAVI_SW_OPR_STATUS_07CD6A28
+        1: 2040:      return b;
+        -: 2041:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE68_clEv called 1 returned 100% blocks executed 100%
+        1: 2042:    [] {
+        1: 2043:      HondaBinding b;
+call    0 returned 1
+        1: 2044:      b.propId = static_cast<int32_t>(0x21405764);
+        1: 2045:      b.name = "HONDA_SCMS_ADJUST_RESET_REQ";
+        1: 2046:      b.transport = Transport::CAN_SIGNAL;
+        1: 2047:      b.logOutputs = kLog_HONDA_SCMS_ADJUST_RESET_REQ;
+        1: 2048:      b.logOutputCount = sizeof(kLog_HONDA_SCMS_ADJUST_RESET_REQ) /
+        -: 2049:                         sizeof(kLog_HONDA_SCMS_ADJUST_RESET_REQ[0]);
+        1: 2050:      b.initialValue = 0;
+        1: 2051:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2052:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2053:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2054:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2055:      b.request = RequestSequence::PULSE;
+        1: 2056:      b.operableSignalId =
+        -: 2057:          static_cast<int32_t>(0x2140E003); // NAVI_SW_OPR_STATUS_07CD6A28
+        1: 2058:      b.monitorPropId =
+        -: 2059:          static_cast<int32_t>(0x21405765); // HONDA_SCMS_EQUIP_INFO
+        1: 2060:      b.monitorTimeoutMs = 2000;
+        1: 2061:      return b;
+        -: 2062:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE69_clEv called 1 returned 100% blocks executed 100%
+        1: 2063:    [] {
+        1: 2064:      HondaBinding b;
+call    0 returned 1
+        1: 2065:      b.propId = static_cast<int32_t>(0x21405765);
+        1: 2066:      b.name = "HONDA_SCMS_EQUIP_INFO";
+        1: 2067:      b.transport = Transport::CAN_SIGNAL;
+        1: 2068:      b.logOutputs = kLog_HONDA_SCMS_EQUIP_INFO;
+        1: 2069:      b.logOutputCount = sizeof(kLog_HONDA_SCMS_EQUIP_INFO) /
+        -: 2070:                         sizeof(kLog_HONDA_SCMS_EQUIP_INFO[0]);
+        1: 2071:      b.initialValue = -1;
+        1: 2072:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2073:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2074:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2075:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 2076:      b.commLossMs = 2000;
+        1: 2077:      return b;
+        -: 2078:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE70_clEv called 1 returned 100% blocks executed 100%
+        1: 2079:    [] {
+        1: 2080:      HondaBinding b;
+call    0 returned 1
+        1: 2081:      b.propId = static_cast<int32_t>(0x21405766);
+        1: 2082:      b.name = "HONDA_SCMS_FAILURE";
+        1: 2083:      b.transport = Transport::CAN_SIGNAL;
+        1: 2084:      b.logOutputs = kLog_HONDA_SCMS_FAILURE;
+        1: 2085:      b.logOutputCount =
+        -: 2086:          sizeof(kLog_HONDA_SCMS_FAILURE) / sizeof(kLog_HONDA_SCMS_FAILURE[0]);
+        1: 2087:      b.initialValue = 0;
+        1: 2088:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2089:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2090:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2091:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 2092:      b.commLossMs = 2000;
+        1: 2093:      return b;
+        -: 2094:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE71_clEv called 1 returned 100% blocks executed 100%
+        1: 2095:    [] {
+        1: 2096:      HondaBinding b;
+call    0 returned 1
+        1: 2097:      b.propId = static_cast<int32_t>(0x21405767);
+        1: 2098:      b.name = "HONDA_METER_SCMS_SELECT_SW";
+        1: 2099:      b.transport = Transport::IPC_METER;
+        1: 2100:      b.logOutputs = kLog_HONDA_METER_SCMS_SELECT_SW;
+        1: 2101:      b.logOutputCount = sizeof(kLog_HONDA_METER_SCMS_SELECT_SW) /
+        -: 2102:                         sizeof(kLog_HONDA_METER_SCMS_SELECT_SW[0]);
+        1: 2103:      b.initialValue = 0;
+        1: 2104:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2105:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2106:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2107:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2108:      return b;
+        -: 2109:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE72_clEv called 1 returned 100% blocks executed 100%
+        1: 2110:    [] {
+        1: 2111:      HondaBinding b;
+call    0 returned 1
+        1: 2112:      b.propId = static_cast<int32_t>(0x21405768);
+        1: 2113:      b.name = "HONDA_MSC_DRLGTE_AREA";
+        1: 2114:      b.transport = Transport::CAN_SIGNAL;
+        1: 2115:      b.logOutputs = kLog_HONDA_MSC_DRLGTE_AREA;
+        1: 2116:      b.logOutputCount = sizeof(kLog_HONDA_MSC_DRLGTE_AREA) /
+        -: 2117:                         sizeof(kLog_HONDA_MSC_DRLGTE_AREA[0]);
+        1: 2118:      b.initialValue = 0;
+        1: 2119:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2120:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2121:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2122:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 2123:      b.commLossMs = 2000;
+        1: 2124:      return b;
+        -: 2125:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE73_clEv called 1 returned 100% blocks executed 100%
+        1: 2126:    [] {
+        1: 2127:      HondaBinding b;
+call    0 returned 1
+        1: 2128:      b.propId = static_cast<int32_t>(0x21405769);
+        1: 2129:      b.name = "HONDA_MSC_TEZS_ERROR";
+        1: 2130:      b.transport = Transport::CAN_SIGNAL;
+        1: 2131:      b.logOutputs = kLog_HONDA_MSC_TEZS_ERROR;
+        1: 2132:      b.logOutputCount = sizeof(kLog_HONDA_MSC_TEZS_ERROR) /
+        -: 2133:                         sizeof(kLog_HONDA_MSC_TEZS_ERROR[0]);
+        1: 2134:      b.initialValue = 0;
+        1: 2135:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2136:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2137:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2138:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 2139:      b.commLossMs = 2000;
+        1: 2140:      return b;
+        -: 2141:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE74_clEv called 1 returned 100% blocks executed 100%
+        1: 2142:    [] {
+        1: 2143:      HondaBinding b;
+call    0 returned 1
+        1: 2144:      b.propId = static_cast<int32_t>(0x2140576A);
+        1: 2145:      b.name = "HONDA_MSC_DR_PNEUMATIC_TYPE";
+        1: 2146:      b.transport = Transport::CAN_SIGNAL;
+        1: 2147:      b.logOutputs = kLog_HONDA_MSC_DR_PNEUMATIC_TYPE;
+        1: 2148:      b.logOutputCount = sizeof(kLog_HONDA_MSC_DR_PNEUMATIC_TYPE) /
+        -: 2149:                         sizeof(kLog_HONDA_MSC_DR_PNEUMATIC_TYPE[0]);
+        1: 2150:      b.initialValue = -1;
+        1: 2151:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2152:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2153:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2154:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 2155:      b.commLossMs = 2000;
+        1: 2156:      return b;
+        -: 2157:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE75_clEv called 1 returned 100% blocks executed 100%
+        1: 2158:    [] {
+        1: 2159:      HondaBinding b;
+call    0 returned 1
+        1: 2160:      b.propId = static_cast<int32_t>(0x2140576B);
+        1: 2161:      b.name = "HONDA_MSCAS_AS_PNEUMATIC_TYPE";
+        1: 2162:      b.transport = Transport::CAN_SIGNAL;
+        1: 2163:      b.logOutputs = kLog_HONDA_MSCAS_AS_PNEUMATIC_TYPE;
+        1: 2164:      b.logOutputCount = sizeof(kLog_HONDA_MSCAS_AS_PNEUMATIC_TYPE) /
+        -: 2165:                         sizeof(kLog_HONDA_MSCAS_AS_PNEUMATIC_TYPE[0]);
+        1: 2166:      b.initialValue = -1;
+        1: 2167:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2168:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2169:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2170:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 2171:      b.commLossMs = 2000;
+        1: 2172:      return b;
+        -: 2173:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE76_clEv called 1 returned 100% blocks executed 100%
+        1: 2174:    [] {
+        1: 2175:      HondaBinding b;
+call    0 returned 1
+        1: 2176:      b.propId = static_cast<int32_t>(0x2140576D);
+        1: 2177:      b.name = "HONDA_METER_HUD_ILLUMI_SET";
+        1: 2178:      b.transport = Transport::IPC_METER;
+        1: 2179:      b.logOutputs = kLog_HONDA_METER_HUD_ILLUMI_SET;
+        1: 2180:      b.logOutputCount = sizeof(kLog_HONDA_METER_HUD_ILLUMI_SET) /
+        -: 2181:                         sizeof(kLog_HONDA_METER_HUD_ILLUMI_SET[0]);
+        1: 2182:      b.initialValue = 0;
+        1: 2183:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2184:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2185:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2186:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2187:      return b;
+        -: 2188:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE77_clEv called 1 returned 100% blocks executed 100%
+        1: 2189:    [] {
+        1: 2190:      HondaBinding b;
+call    0 returned 1
+        1: 2191:      b.propId = static_cast<int32_t>(0x2140576E);
+        1: 2192:      b.name = "HONDA_METER_HUD_ILLUMI";
+        1: 2193:      b.transport = Transport::IPC_METER;
+        1: 2194:      b.logOutputs = kLog_HONDA_METER_HUD_ILLUMI;
+        1: 2195:      b.logOutputCount = sizeof(kLog_HONDA_METER_HUD_ILLUMI) /
+        -: 2196:                         sizeof(kLog_HONDA_METER_HUD_ILLUMI[0]);
+        1: 2197:      b.initialValue = -1;
+        1: 2198:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2199:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2200:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2201:      b.onDeviceError = ErrorAction::IGNORE;
+        1: 2202:      return b;
+        -: 2203:    }(),
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE78_clEv called 1 returned 100% blocks executed 71%
+        1: 2204:    [] {
+        1: 2205:      HondaBinding b;
+call    0 returned 1
+        1: 2206:      b.propId = static_cast<int32_t>(0x21415701);
+        1: 2207:      b.name = "HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE";
+        1: 2208:      b.transport = Transport::CAN_SIGNAL;
+        1: 2209:      b.logOutputs = kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE;
+        1: 2210:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE) /
+        -: 2211:                         sizeof(kLog_HONDA_CUSTOMIZE_ELM_LIGHT_CHANGE_MODE[0]);
+        1: 2212:      b.initialValue = -1;
+        -: 2213:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2214:      b.initialInt32Values = {-1, -1, -1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2215:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2216:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2217:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2218:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2219:      b.commLossMs = 2000;
+        1: 2220:      return b;
+    =====: 2221:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE79_clEv called 1 returned 100% blocks executed 71%
+        1: 2222:    [] {
+        1: 2223:      HondaBinding b;
+call    0 returned 1
+        1: 2224:      b.propId = static_cast<int32_t>(0x2141570D);
+        1: 2225:      b.name = "HONDA_CUSTOMIZE_WIPER_EQUIPMENT_CDC";
+        1: 2226:      b.transport = Transport::CAN_SIGNAL;
+        1: 2227:      b.logOutputs = kLog_HONDA_CUSTOMIZE_WIPER_EQUIPMENT_CDC;
+        1: 2228:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_WIPER_EQUIPMENT_CDC) /
+        -: 2229:                         sizeof(kLog_HONDA_CUSTOMIZE_WIPER_EQUIPMENT_CDC[0]);
+        1: 2230:      b.initialValue = -1;
+        -: 2231:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2232:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2233:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2234:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2235:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2236:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2237:      b.commLossMs = 2000;
+        1: 2238:      return b;
+    =====: 2239:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE80_clEv called 1 returned 100% blocks executed 71%
+        1: 2240:    [] {
+        1: 2241:      HondaBinding b;
+call    0 returned 1
+        1: 2242:      b.propId = static_cast<int32_t>(0x2141570F);
+        1: 2243:      b.name = "HONDA_CUSTOMIZE_DPMS_ST_POS_SET";
+        1: 2244:      b.transport = Transport::CAN_SIGNAL;
+        1: 2245:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_SET;
+        1: 2246:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_SET) /
+        -: 2247:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_SET[0]);
+        1: 2248:      b.initialValue = 0;
+        -: 2249:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2250:      b.initialInt32Values = {0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2251:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2252:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2253:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2254:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2255:      return b;
+    =====: 2256:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE81_clEv called 1 returned 100% blocks executed 71%
+        1: 2257:    [] {
+        1: 2258:      HondaBinding b;
+call    0 returned 1
+        1: 2259:      b.propId = static_cast<int32_t>(0x21415710);
+        1: 2260:      b.name = "HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_SET";
+        1: 2261:      b.transport = Transport::CAN_SIGNAL;
+        1: 2262:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_SET;
+        1: 2263:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_SET) /
+        -: 2264:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_SET[0]);
+        1: 2265:      b.initialValue = 0;
+        -: 2266:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2267:      b.initialInt32Values = {0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2268:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2269:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2270:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2271:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2272:      return b;
+    =====: 2273:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE82_clEv called 1 returned 100% blocks executed 71%
+        1: 2274:    [] {
+        1: 2275:      HondaBinding b;
+call    0 returned 1
+        1: 2276:      b.propId = static_cast<int32_t>(0x21415711);
+        1: 2277:      b.name = "HONDA_CUSTOMIZE_DPMS_ST_POS";
+        1: 2278:      b.transport = Transport::CAN_SIGNAL;
+        1: 2279:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ST_POS;
+        1: 2280:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS) /
+        -: 2281:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS[0]);
+        1: 2282:      b.initialValue = -1;
+        -: 2283:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2284:      b.initialInt32Values = {-1, -1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2285:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2286:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2287:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2288:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2289:      b.commLossMs = 2000;
+        1: 2290:      return b;
+    =====: 2291:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE83_clEv called 1 returned 100% blocks executed 71%
+        1: 2292:    [] {
+        1: 2293:      HondaBinding b;
+call    0 returned 1
+        1: 2294:      b.propId = static_cast<int32_t>(0x21415713);
+        1: 2295:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU";
+        1: 2296:      b.transport = Transport::CAN_SIGNAL;
+        1: 2297:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU;
+        1: 2298:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU) /
+        -: 2299:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_MENU[0]);
+        1: 2300:      b.initialValue = -1;
+        -: 2301:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2302:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2303:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2304:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2305:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2306:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2307:      b.commLossMs = 2000;
+        1: 2308:      return b;
+    =====: 2309:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE84_clEv called 1 returned 100% blocks executed 71%
+        1: 2310:    [] {
+        1: 2311:      HondaBinding b;
+call    0 returned 1
+        1: 2312:      b.propId = static_cast<int32_t>(0x21415715);
+        1: 2313:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT";
+        1: 2314:      b.transport = Transport::CAN_SIGNAL;
+        1: 2315:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT;
+        1: 2316:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT) /
+        -: 2317:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_PNEU_SUPPORT[0]);
+        1: 2318:      b.initialValue = -1;
+        -: 2319:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2320:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2321:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2322:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2323:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2324:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2325:      b.commLossMs = 2000;
+        1: 2326:      return b;
+    =====: 2327:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE85_clEv called 1 returned 100% blocks executed 71%
+        1: 2328:    [] {
+        1: 2329:      HondaBinding b;
+call    0 returned 1
+        1: 2330:      b.propId = static_cast<int32_t>(0x21415716);
+        1: 2331:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE_SET";
+        1: 2332:      b.transport = Transport::CAN_SIGNAL;
+        1: 2333:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE_SET;
+        1: 2334:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE_SET) /
+        -: 2335:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE_SET[0]);
+        1: 2336:      b.initialValue = 0;
+        -: 2337:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2338:      b.initialInt32Values = {0, 0, 0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2339:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2340:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2341:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2342:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2343:      b.request = RequestSequence::TIMED_RETURN;
+        1: 2344:      b.requestTimeoutMs = 900;
+        1: 2345:      return b;
+    =====: 2346:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE86_clEv called 1 returned 100% blocks executed 71%
+        1: 2347:    [] {
+        1: 2348:      HondaBinding b;
+call    0 returned 1
+        1: 2349:      b.propId = static_cast<int32_t>(0x21415717);
+        1: 2350:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE";
+        1: 2351:      b.transport = Transport::CAN_SIGNAL;
+        1: 2352:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE;
+        1: 2353:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE) /
+        -: 2354:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_MODE[0]);
+        1: 2355:      b.initialValue = -1;
+        -: 2356:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2357:      b.initialInt32Values = {-1, -1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2358:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2359:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2360:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2361:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2362:      b.commLossMs = 2000;
+        1: 2363:      return b;
+    =====: 2364:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE87_clEv called 1 returned 100% blocks executed 71%
+        1: 2365:    [] {
+        1: 2366:      HondaBinding b;
+call    0 returned 1
+        1: 2367:      b.propId = static_cast<int32_t>(0x21415719);
+        1: 2368:      b.name = "HONDA_CUSTOMIZE_DPMS_DR_MASG_SEATSW";
+        1: 2369:      b.transport = Transport::CAN_SIGNAL;
+        1: 2370:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_SEATSW;
+        1: 2371:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_SEATSW) /
+        -: 2372:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_DR_MASG_SEATSW[0]);
+        1: 2373:      b.initialValue = -1;
+        -: 2374:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2375:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2376:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2377:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2378:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2379:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2380:      b.commLossMs = 2000;
+        1: 2381:      return b;
+    =====: 2382:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE88_clEv called 1 returned 100% blocks executed 71%
+        1: 2383:    [] {
+        1: 2384:      HondaBinding b;
+call    0 returned 1
+        1: 2385:      b.propId = static_cast<int32_t>(0x2141571B);
+        1: 2386:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU";
+        1: 2387:      b.transport = Transport::CAN_SIGNAL;
+        1: 2388:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU;
+        1: 2389:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU) /
+        -: 2390:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_MENU[0]);
+        1: 2391:      b.initialValue = -1;
+        -: 2392:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2393:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2394:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2395:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2396:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2397:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2398:      b.commLossMs = 2000;
+        1: 2399:      return b;
+    =====: 2400:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE89_clEv called 1 returned 100% blocks executed 71%
+        1: 2401:    [] {
+        1: 2402:      HondaBinding b;
+call    0 returned 1
+        1: 2403:      b.propId = static_cast<int32_t>(0x2141571D);
+        1: 2404:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT";
+        1: 2405:      b.transport = Transport::CAN_SIGNAL;
+        1: 2406:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT;
+        1: 2407:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT) /
+        -: 2408:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_PNEU_SUPPORT[0]);
+        1: 2409:      b.initialValue = -1;
+        -: 2410:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2411:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2412:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2413:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2414:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2415:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2416:      b.commLossMs = 2000;
+        1: 2417:      return b;
+    =====: 2418:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE90_clEv called 1 returned 100% blocks executed 71%
+        1: 2419:    [] {
+        1: 2420:      HondaBinding b;
+call    0 returned 1
+        1: 2421:      b.propId = static_cast<int32_t>(0x2141571E);
+        1: 2422:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE_SET";
+        1: 2423:      b.transport = Transport::CAN_SIGNAL;
+        1: 2424:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE_SET;
+        1: 2425:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE_SET) /
+        -: 2426:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE_SET[0]);
+        1: 2427:      b.initialValue = 0;
+        -: 2428:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2429:      b.initialInt32Values = {0, 0, 0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2430:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2431:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2432:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2433:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2434:      b.request = RequestSequence::TIMED_RETURN;
+        1: 2435:      b.requestTimeoutMs = 900;
+        1: 2436:      return b;
+    =====: 2437:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE91_clEv called 1 returned 100% blocks executed 71%
+        1: 2438:    [] {
+        1: 2439:      HondaBinding b;
+call    0 returned 1
+        1: 2440:      b.propId = static_cast<int32_t>(0x2141571F);
+        1: 2441:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE";
+        1: 2442:      b.transport = Transport::CAN_SIGNAL;
+        1: 2443:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE;
+        1: 2444:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE) /
+        -: 2445:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_MODE[0]);
+        1: 2446:      b.initialValue = -1;
+        -: 2447:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2448:      b.initialInt32Values = {-1, -1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2449:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2450:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2451:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2452:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2453:      b.commLossMs = 2000;
+        1: 2454:      return b;
+    =====: 2455:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE92_clEv called 1 returned 100% blocks executed 71%
+        1: 2456:    [] {
+        1: 2457:      HondaBinding b;
+call    0 returned 1
+        1: 2458:      b.propId = static_cast<int32_t>(0x21415721);
+        1: 2459:      b.name = "HONDA_CUSTOMIZE_DPMS_AS_MASG_SEATSW";
+        1: 2460:      b.transport = Transport::CAN_SIGNAL;
+        1: 2461:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_SEATSW;
+        1: 2462:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_SEATSW) /
+        -: 2463:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_AS_MASG_SEATSW[0]);
+        1: 2464:      b.initialValue = -1;
+        -: 2465:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2466:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2467:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2468:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2469:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2470:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2471:      b.commLossMs = 2000;
+        1: 2472:      return b;
+    =====: 2473:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE93_clEv called 1 returned 100% blocks executed 71%
+        1: 2474:    [] {
+        1: 2475:      HondaBinding b;
+call    0 returned 1
+        1: 2476:      b.propId = static_cast<int32_t>(0x21415724);
+        1: 2477:      b.name = "HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE";
+        1: 2478:      b.transport = Transport::CAN_SIGNAL;
+        1: 2479:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE;
+        1: 2480:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE) /
+        -: 2481:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ELEC_TILTLE[0]);
+        1: 2482:      b.initialValue = -1;
+        -: 2483:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2484:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2485:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2486:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2487:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2488:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2489:      b.commLossMs = 2000;
+        1: 2490:      return b;
+    =====: 2491:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE94_clEv called 1 returned 100% blocks executed 71%
+        1: 2492:    [] {
+        1: 2493:      HondaBinding b;
+call    0 returned 1
+        1: 2494:      b.propId = static_cast<int32_t>(0x21415725);
+        1: 2495:      b.name = "HONDA_CUSTOMIZE_DPMS_MANUAL_STATE";
+        1: 2496:      b.transport = Transport::CAN_SIGNAL;
+        1: 2497:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE;
+        1: 2498:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE) /
+        -: 2499:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_MANUAL_STATE[0]);
+        1: 2500:      b.initialValue = -1;
+        -: 2501:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2502:      b.initialInt32Values = {-1, -1, -1, -1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2503:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2504:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2505:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2506:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2507:      b.commLossMs = 2000;
+        1: 2508:      return b;
+    =====: 2509:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE95_clEv called 1 returned 100% blocks executed 71%
+        1: 2510:    [] {
+        1: 2511:      HondaBinding b;
+call    0 returned 1
+        1: 2512:      b.propId = static_cast<int32_t>(0x21415732);
+        1: 2513:      b.name = "HONDA_CUSTOMIZE_DPMS_ST_POS_AS";
+        1: 2514:      b.transport = Transport::CAN_SIGNAL;
+        1: 2515:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS;
+        1: 2516:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS) /
+        -: 2517:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS[0]);
+        1: 2518:      b.initialValue = -1;
+        -: 2519:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2520:      b.initialInt32Values = {-1, -1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2521:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2522:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2523:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2524:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2525:      b.commLossMs = 2000;
+        1: 2526:      return b;
+    =====: 2527:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE96_clEv called 1 returned 100% blocks executed 71%
+        1: 2528:    [] {
+        1: 2529:      HondaBinding b;
+call    0 returned 1
+        1: 2530:      b.propId = static_cast<int32_t>(0x21415734);
+        1: 2531:      b.name = "HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_AS_SET";
+        1: 2532:      b.transport = Transport::CAN_SIGNAL;
+        1: 2533:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_AS_SET;
+        1: 2534:      b.logOutputCount =
+        -: 2535:          sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_AS_SET) /
+        -: 2536:          sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_CANCEL_AS_SET[0]);
+        1: 2537:      b.initialValue = 0;
+        -: 2538:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2539:      b.initialInt32Values = {0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2540:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2541:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2542:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2543:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2544:      return b;
+    =====: 2545:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE97_clEv called 1 returned 100% blocks executed 71%
+        1: 2546:    [] {
+        1: 2547:      HondaBinding b;
+call    0 returned 1
+        1: 2548:      b.propId = static_cast<int32_t>(0x21415735);
+        1: 2549:      b.name = "HONDA_CUSTOMIZE_DPMS_ST_POS_AS_SET";
+        1: 2550:      b.transport = Transport::CAN_SIGNAL;
+        1: 2551:      b.logOutputs = kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS_SET;
+        1: 2552:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS_SET) /
+        -: 2553:                         sizeof(kLog_HONDA_CUSTOMIZE_DPMS_ST_POS_AS_SET[0]);
+        1: 2554:      b.initialValue = 0;
+        -: 2555:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2556:      b.initialInt32Values = {0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2557:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2558:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2559:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2560:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2561:      return b;
+    =====: 2562:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE98_clEv called 1 returned 100% blocks executed 71%
+        1: 2563:    [] {
+        1: 2564:      HondaBinding b;
+call    0 returned 1
+        1: 2565:      b.propId = static_cast<int32_t>(0x2141573A);
+        1: 2566:      b.name = "HONDA_LID_PDDR_STATUS";
+        1: 2567:      b.transport = Transport::CAN_SIGNAL;
+        1: 2568:      b.logOutputs = kLog_HONDA_LID_PDDR_STATUS;
+        1: 2569:      b.logOutputCount = sizeof(kLog_HONDA_LID_PDDR_STATUS) /
+        -: 2570:                         sizeof(kLog_HONDA_LID_PDDR_STATUS[0]);
+        1: 2571:      b.initialValue = -1;
+        -: 2572:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2573:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2574:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2575:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2576:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2577:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2578:      b.commLossMs = 2000;
+        1: 2579:      return b;
+    =====: 2580:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE99_clEv called 1 returned 100% blocks executed 71%
+        1: 2581:    [] {
+        1: 2582:      HondaBinding b;
+call    0 returned 1
+        1: 2583:      b.propId = static_cast<int32_t>(0x2141573D);
+        1: 2584:      b.name = "HONDA_CUSTOMIZE_LID_PDAS_STATUS";
+        1: 2585:      b.transport = Transport::IPC_OTHER;
+        1: 2586:      b.logOutputs = kLog_HONDA_CUSTOMIZE_LID_PDAS_STATUS;
+        1: 2587:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_LID_PDAS_STATUS) /
+        -: 2588:                         sizeof(kLog_HONDA_CUSTOMIZE_LID_PDAS_STATUS[0]);
+        1: 2589:      b.initialValue = -1;
+        -: 2590:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2591:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2592:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2593:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2594:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2595:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2596:      b.commLossMs = 2000;
+        1: 2597:      return b;
+    =====: 2598:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE100_clEv called 1 returned 100% blocks executed 71%
+        1: 2599:    [] {
+        1: 2600:      HondaBinding b;
+call    0 returned 1
+        1: 2601:      b.propId = static_cast<int32_t>(0x21415740);
+        1: 2602:      b.name = "HONDA_CUSTOMIZE_LID_PDRD_STATUS";
+        1: 2603:      b.transport = Transport::IPC_OTHER;
+        1: 2604:      b.logOutputs = kLog_HONDA_CUSTOMIZE_LID_PDRD_STATUS;
+        1: 2605:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_LID_PDRD_STATUS) /
+        -: 2606:                         sizeof(kLog_HONDA_CUSTOMIZE_LID_PDRD_STATUS[0]);
+        1: 2607:      b.initialValue = -1;
+        -: 2608:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2609:      b.initialInt32Values = {-1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2610:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2611:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2612:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2613:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2614:      b.commLossMs = 2000;
+        1: 2615:      return b;
+    =====: 2616:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE101_clEv called 1 returned 100% blocks executed 71%
+        1: 2617:    [] {
+        1: 2618:      HondaBinding b;
+call    0 returned 1
+        1: 2619:      b.propId = static_cast<int32_t>(0x21415743);
+        1: 2620:      b.name = "HONDA_CUSTOMIZE_LID_PDRA_STATUS";
+        1: 2621:      b.transport = Transport::IPC_OTHER;
+        1: 2622:      b.logOutputs = kLog_HONDA_CUSTOMIZE_LID_PDRA_STATUS;
+        1: 2623:      b.logOutputCount = sizeof(kLog_HONDA_CUSTOMIZE_LID_PDRA_STATUS) /
+        -: 2624:                         sizeof(kLog_HONDA_CUSTOMIZE_LID_PDRA_STATUS[0]);
+        1: 2625:      b.initialValue = -1;
+        -: 2626:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2627:      b.initialInt32Values = {-1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2628:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2629:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2630:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2631:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2632:      b.commLossMs = 2000;
+        1: 2633:      return b;
+    =====: 2634:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE102_clEv called 1 returned 100% blocks executed 71%
+        1: 2635:    [] {
+        1: 2636:      HondaBinding b;
+call    0 returned 1
+        1: 2637:      b.propId = static_cast<int32_t>(0x21415746);
+        1: 2638:      b.name = "HONDA_LID_PW_DOORLOCK_DR";
+        1: 2639:      b.transport = Transport::CAN_SIGNAL;
+        1: 2640:      b.logOutputs = kLog_HONDA_LID_PW_DOORLOCK_DR;
+        1: 2641:      b.logOutputCount = sizeof(kLog_HONDA_LID_PW_DOORLOCK_DR) /
+        -: 2642:                         sizeof(kLog_HONDA_LID_PW_DOORLOCK_DR[0]);
+        1: 2643:      b.initialValue = -1;
+        -: 2644:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2645:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2646:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2647:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2648:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2649:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2650:      b.commLossMs = 2000;
+        1: 2651:      return b;
+    =====: 2652:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE103_clEv called 1 returned 100% blocks executed 71%
+        1: 2653:    [] {
+        1: 2654:      HondaBinding b;
+call    0 returned 1
+        1: 2655:      b.propId = static_cast<int32_t>(0x21415747);
+        1: 2656:      b.name = "HONDA_LID_PW_DOORLOCK_AS";
+        1: 2657:      b.transport = Transport::CAN_SIGNAL;
+        1: 2658:      b.logOutputs = kLog_HONDA_LID_PW_DOORLOCK_AS;
+        1: 2659:      b.logOutputCount = sizeof(kLog_HONDA_LID_PW_DOORLOCK_AS) /
+        -: 2660:                         sizeof(kLog_HONDA_LID_PW_DOORLOCK_AS[0]);
+        1: 2661:      b.initialValue = -1;
+        -: 2662:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2663:      b.initialInt32Values = {-1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2664:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2665:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2666:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2667:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2668:      b.commLossMs = 2000;
+        1: 2669:      return b;
+    =====: 2670:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE104_clEv called 1 returned 100% blocks executed 71%
+        1: 2671:    [] {
+        1: 2672:      HondaBinding b;
+call    0 returned 1
+        1: 2673:      b.propId = static_cast<int32_t>(0x21415757);
+        1: 2674:      b.name = "HONDA_METER_HUD_ROTATION";
+        1: 2675:      b.transport = Transport::IPC_METER;
+        1: 2676:      b.logOutputs = kLog_HONDA_METER_HUD_ROTATION;
+        1: 2677:      b.logOutputCount = sizeof(kLog_HONDA_METER_HUD_ROTATION) /
+        -: 2678:                         sizeof(kLog_HONDA_METER_HUD_ROTATION[0]);
+        1: 2679:      b.initialValue = 0;
+        -: 2680:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2681:      b.initialInt32Values = {0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2682:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2683:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2684:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2685:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2686:      b.request = RequestSequence::HOLD_REPEAT;
+        1: 2687:      b.requestTimeoutMs = 100;
+        1: 2688:      return b;
+    =====: 2689:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE105_clEv called 1 returned 100% blocks executed 71%
+        1: 2690:    [] {
+        1: 2691:      HondaBinding b;
+call    0 returned 1
+        1: 2692:      b.propId = static_cast<int32_t>(0x21415758);
+        1: 2693:      b.name = "HONDA_METER_HUD_HEIGHT";
+        1: 2694:      b.transport = Transport::IPC_METER;
+        1: 2695:      b.logOutputs = kLog_HONDA_METER_HUD_HEIGHT;
+        1: 2696:      b.logOutputCount = sizeof(kLog_HONDA_METER_HUD_HEIGHT) /
+        -: 2697:                         sizeof(kLog_HONDA_METER_HUD_HEIGHT[0]);
+        1: 2698:      b.initialValue = 0;
+        -: 2699:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2700:      b.initialInt32Values = {0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2701:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2702:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2703:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2704:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2705:      b.request = RequestSequence::HOLD_REPEAT;
+        1: 2706:      b.requestTimeoutMs = 100;
+        1: 2707:      return b;
+    =====: 2708:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE106_clEv called 1 returned 100% blocks executed 71%
+        1: 2709:    [] {
+        1: 2710:      HondaBinding b;
+call    0 returned 1
+        1: 2711:      b.propId = static_cast<int32_t>(0x2141576C);
+        1: 2712:      b.name = "HONDA_LID_OPCL_SW_SET";
+        1: 2713:      b.transport = Transport::CAN_SIGNAL;
+        1: 2714:      b.logOutputs = kLog_HONDA_LID_OPCL_SW_SET;
+        1: 2715:      b.logOutputCount = sizeof(kLog_HONDA_LID_OPCL_SW_SET) /
+        -: 2716:                         sizeof(kLog_HONDA_LID_OPCL_SW_SET[0]);
+        1: 2717:      b.initialValue = 0;
+        -: 2718:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2719:      b.initialInt32Values = {0, 0, 0, 0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2720:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2721:      b.onInputOutOfRange = ErrorAction::RETAIN_PREVIOUS;
+        1: 2722:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2723:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2724:      b.request = RequestSequence::PUSH;
+        1: 2725:      b.requestTimeoutMs = 1000;
+        1: 2726:      b.operableSignalId =
+        -: 2727:          static_cast<int32_t>(0x2140E000); // NAVI_SW_OPR_STATUS_07CD6A26
+        1: 2728:      return b;
+    =====: 2729:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE107_clEv called 1 returned 100% blocks executed 71%
+        1: 2730:    [] {
+        1: 2731:      HondaBinding b;
+call    0 returned 1
+        1: 2732:      b.propId = static_cast<int32_t>(0x2141576F);
+        1: 2733:      b.name = "HONDA_SEAT_ADJUST_STATE_AS_GET";
+        1: 2734:      b.transport = Transport::CAN_SIGNAL;
+        1: 2735:      b.logOutputs = kLog_HONDA_SEAT_ADJUST_STATE_AS_GET;
+        1: 2736:      b.logOutputCount = sizeof(kLog_HONDA_SEAT_ADJUST_STATE_AS_GET) /
+        -: 2737:                         sizeof(kLog_HONDA_SEAT_ADJUST_STATE_AS_GET[0]);
+        1: 2738:      b.initialValue = -1;
+        -: 2739:      // Element count from Honda's reference VHAL (KHE); apps index into it.
+        1: 2740:      b.initialInt32Values = {-1, -1, -1, -1, -1};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2741:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2742:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2743:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2744:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2745:      b.commLossMs = 2000;
+        1: 2746:      return b;
+    =====: 2747:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE108_clEv called 1 returned 100% blocks executed 71%
+        1: 2748:    [] {
+        1: 2749:      HondaBinding b;
+call    0 returned 1
+        1: 2750:      b.propId = static_cast<int32_t>(0x21705760);
+        1: 2751:      b.name = "HONDA_METER_HUD_ONOFF_SET";
+        1: 2752:      b.transport = Transport::IPC_METER;
+        1: 2753:      b.logOutputs = kLog_HONDA_METER_HUD_ONOFF_SET;
+        1: 2754:      b.logOutputCount = sizeof(kLog_HONDA_METER_HUD_ONOFF_SET) /
+        -: 2755:                         sizeof(kLog_HONDA_METER_HUD_ONOFF_SET[0]);
+        1: 2756:      b.initialValue = 0;
+        1: 2757:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2758:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1: 2759:      b.powerBehavior = PowerBehavior::USE_INITIAL_VALUE;
+        1: 2760:      b.onInputOutOfRange = ErrorAction::DISCARD;
+        1: 2761:      b.onCommunicationError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2762:      b.onDeviceError = ErrorAction::REJECT_WITH_ERROR;
+        1: 2763:      return b;
+    =====: 2764:    }(),
+call    0 never executed
+function _ZNK5honda3oem7modules12_GLOBAL__N_1L9kBindingsMUlvE109_clEv called 1 returned 100% blocks executed 71%
+        1: 2765:    [] {
+        1: 2766:      HondaBinding b;
+call    0 returned 1
+        1: 2767:      b.propId = static_cast<int32_t>(0x21705761);
+        1: 2768:      b.name = "HONDA_METER_HUD_ONOFF";
+        1: 2769:      b.transport = Transport::IPC_METER;
+        1: 2770:      b.logOutputs = kLog_HONDA_METER_HUD_ONOFF;
+        1: 2771:      b.logOutputCount = sizeof(kLog_HONDA_METER_HUD_ONOFF) /
+        -: 2772:                         sizeof(kLog_HONDA_METER_HUD_ONOFF[0]);
+        1: 2773:      b.initialValue = 0;
+        1: 2774:      b.initialByteValues = {0};
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1: 2775:      b.expectedByteValueCount = 1U; // payload length per KHE
+        1: 2776:      b.powerBehavior = PowerBehavior::RETAIN_PREVIOUS;
+        1: 2777:      b.onInputOutOfRange = ErrorAction::IGNORE;
+        1: 2778:      b.onCommunicationError = ErrorAction::USE_INITIAL_VALUE;
+        1: 2779:      b.onDeviceError = ErrorAction::DISCARD;
+        1: 2780:      return b;
+    =====: 2781:    }(),
+call    0 never executed
+        -: 2782:};
+        -: 2783:// GCOVR_EXCL_STOP
+        -: 2784:constexpr std::size_t kBindingCount = sizeof(kBindings) / sizeof(kBindings[0]);
+        -: 2785:
+        -: 2786:} // namespace
+        -: 2787:
+function _ZN5honda3oem7modules23HondaQuickcontrolModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 23 returned 100% blocks executed 100%
+       23: 2788:HondaQuickcontrolModule::HondaQuickcontrolModule(
+        -: 2789:    ::honda::oem::VehiclePropertyStore *propStore,
+       23: 2790:    ::honda::oem::IVehicleHardware *vehicleHal)
+       23: 2791:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 23
+       30: 2792:HondaQuickcontrolModule::~HondaQuickcontrolModule() = default;
+------------------
+_ZN5honda3oem7modules23HondaQuickcontrolModuleD0Ev:
+function _ZN5honda3oem7modules23HondaQuickcontrolModuleD0Ev called 7 returned 100% blocks executed 100%
+        7: 2792:HondaQuickcontrolModule::~HondaQuickcontrolModule() = default;
+call    0 returned 7
+call    1 returned 7
+------------------
+_ZN5honda3oem7modules23HondaQuickcontrolModuleD2Ev:
+function _ZN5honda3oem7modules23HondaQuickcontrolModuleD2Ev called 23 returned 100% blocks executed 100%
+       23: 2792:HondaQuickcontrolModule::~HondaQuickcontrolModule() = default;
+call    0 returned 23
+------------------
+        -: 2793:
+function _ZN5honda3oem7modules23HondaQuickcontrolModule17isManagedPropertyEi called 18 returned 100% blocks executed 100%
+       18: 2794:bool HondaQuickcontrolModule::isManagedProperty(int32_t propId) {
+       18: 2795:  return std::binary_search(kManagedIds, kManagedIds + kManagedIdCount, propId);
+call    0 returned 18
+        -: 2796:}
+        -: 2797:
+function _ZN5honda3oem7modules23HondaQuickcontrolModule8onCreateEv called 14 returned 100% blocks executed 100%
+       14: 2798:void HondaQuickcontrolModule::onCreate() {
+        -: 2799:  // Register this domain's property configs + initial values with the
+        -: 2800:  // VehiclePropertyStore (base initStaticConfig), then seed the Honda
+        -: 2801:  // semantics table. Registration is first-writer-wins — the base
+        -: 2802:  // skips a prop the store already holds — so domain modules must be
+        -: 2803:  // registered ahead of the honda_all_porp stopgap for this to own
+        -: 2804:  // its slice.
+       14: 2805:  initStaticConfig(kHondaConfigQuickcontrol, kHondaConfigQuickcontrolCount);
+call    0 returned 14
+       14: 2806:  seedBindings(kBindings, kBindingCount);
+call    0 returned 14
+       14: 2807:}
+        -: 2808:
+        -: 2809:VehiclePropValuePtr
+function _ZN5honda3oem7modules23HondaQuickcontrolModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 2 returned 100% blocks executed 100%
+        2: 2810:HondaQuickcontrolModule::get(const VehiclePropValue &request,
+        -: 2811:                             StatusCode *outStatus) {
+        2: 2812:  return handleGet(request, outStatus);
+call    0 returned 2
+        -: 2813:}
+        -: 2814:
+function _ZN5honda3oem7modules23HondaQuickcontrolModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 8 returned 100% blocks executed 100%
+        8: 2815:StatusCode HondaQuickcontrolModule::set(const VehiclePropValue &value) {
+        8: 2816:  return handleSet(value);
+call    0 returned 8
+        -: 2817:}
+        -: 2818:
+function _ZN5honda3oem7modules23HondaQuickcontrolModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 2 returned 100% blocks executed 100%
+        2: 2819:bool HondaQuickcontrolModule::setPropertyFromVehicle(
+        -: 2820:    const VehiclePropValue &value) {
+        2: 2821:  return handleInbound(value);
+call    0 returned 2
+        -: 2822:}
+        -: 2823:
+        -: 2824:} // namespace modules
+        -: 2825:} // namespace oem
+        -: 2826:} // namespace honda

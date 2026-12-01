@@ -1,0 +1,111 @@
+        -:    0:Source:../honda_modules/include/honda/oem/modules/HondaPowerDispatcher.h
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaPowerDispatcher.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaPowerDispatcher.gcda
+        -:    0:Runs:1
+        -:    1:/*
+        -:    2: * Copyright (c) Honda Motor Co., Ltd. All rights reserved.
+        -:    3: *
+        -:    4: * HondaPowerDispatcher.h — fans a platform power transition out to every
+        -:    5: * Honda domain module (the R12 onPowerStateChanged / R04 reset seam).
+        -:    6: *
+        -:    7: * The Panasonic FunctionStore holds the modules as OemVehicleHalCommon*
+        -:    8: * and has no power broadcast; the AOSP power state is owned by the ipc
+        -:    9: * module, whose IpcWrapper holds the dm::DomainManagerClient and exchanges
+        -:   10: * power messages with the host Power Manager (PVM) through the Domain
+        -:   11: * Manager relay. So each HondaModuleBase self-registers here at
+        -:   12: * construction, and the ipc module drives this dispatcher from the two
+        -:   13: * places it learns of a transition:
+        -:   14: *
+        -:   15: *   INBOUND (PVM → modules), from IpcWrapper::exec_cbfunc_StatusChange_Req:
+        -:   16: *   - HondaPowerDispatcher::instance().dispatchPowerMode(toHondaMode(mode))
+        -:   17: *   - SysCmm data-reset → HondaPowerDispatcher::instance().dispatchReset()
+        -:   18: *
+        -:   19: * OUTBOUND (modules → PVM) is NOT handled here. A Honda power REQUEST
+        -:   20: * (HONDA_POWER_STATE_REQ) is owned by HondaVehicleHalIpc (the subclass of
+        -:   21: * Panasonic's ipc module, see ipc/HondaVehicleHalIpc.*) and sent as the
+        -:   22: * SYS3 OemPowerModeChangeInd through the DomainManagerClient IpcWrapper
+        -:   23: * already owns — the Honda FunctionStore modules never see it. This class
+        -:   24: * is inbound-only.
+        -:   25: *
+        -:   26: * See HondaPowerDispatcher.cpp for the GVM_PowerMode → operational
+        -:   27: * mapping and README "Power / boot-shutdown".
+        -:   28: */
+        -:   29:#pragma once
+        -:   30:
+        -:   31:#include <cstdint>
+        -:   32:#include <functional>
+        -:   33:#include <mutex>
+        -:   34:#include <vector>
+        -:   35:
+        -:   36:namespace honda {
+        -:   37:namespace oem {
+        -:   38:namespace modules {
+        -:   39:
+        -:   40:class HondaModuleBase;
+        -:   41:
+        -:   42:// Platform power modes we react to. 1:1 with SS::GVM_PowerMode from the
+        -:   43:// SystemServices SS power library (inc/ss_power_modes.h) — the enum only
+        -:   44:// has four real modes + invalid. Kept as a local enum so the modules
+        -:   45:// don't depend on the host power headers; map with toHondaMode() at the
+        -:   46:// ipc-module hook (by name, so it survives the legacy renumbering
+        -:   47:// guarded by SS_SYSTEMMANAGER_LEGACY_IPC).
+        -:   48:enum class PowerMode : int32_t {
+        -:   49:    FULL_OPERATION = 0,  // SS::GVM_PowerMode::eFullOperation — available
+        -:   50:    IDLE = 1,            // SS::GVM_PowerMode::eIdle — operational (reduced)
+        -:   51:    SUSPEND_TO_RAM = 2,  // SS::GVM_PowerMode::eSuspendToRam — going down
+        -:   52:    DEEP_SLEEP = 3,      // SS::GVM_PowerMode::eDeepSleep — going down
+        -:   53:    INVALID = 4,         // SS::GVM_PowerMode::eInvalid — no gating
+        -:   54:};
+        -:   55:
+        -:   56:class HondaPowerDispatcher {
+        -:   57:public:
+        -:   58:    using PowerModeListener = std::function<void(PowerMode)>;
+        -:   59:
+        -:   60:    static HondaPowerDispatcher& instance();
+        -:   61:
+        -:   62:    // Called by HondaModuleBase ctor/dtor — do not call directly.
+        -:   63:    void registerModule(HondaModuleBase* module);
+        -:   64:    void unregisterModule(HondaModuleBase* module);
+        -:   65:
+        -:   66:    // Fan a power transition out to every registered Honda module
+        -:   67:    // (maps PowerMode → fullPower, then module->onPowerStateChanged()).
+        -:   68:    void dispatchPowerMode(PowerMode mode);
+        -:   69:    // SysCmm data-reset → module->resetAllProperties() on every module.
+        -:   70:    void dispatchReset();
+        -:   71:    // An IG1 change → module->onIg1Changed() on every module.
+        -:   72:    void dispatchIg1(bool on);
+        -:   73:    // The Meter link came up → module->resendPersistedToMeter() on every
+        -:   74:    // module.
+        -:   75:    void dispatchMeterLinkUp();
+        -:   76:
+        -:   77:    // Every later dispatchPowerMode() also calls listener with the raw
+        -:   78:    // mode, after the modules and outside the lock, so a listener may
+        -:   79:    // take its own locks. Returns the mode last dispatched (INVALID
+        -:   80:    // before the first), read under the same lock as the registration.
+        -:   81:    PowerMode addPowerModeListener(PowerModeListener listener);
+        -:   82:
+        -:   83:    // Whether a mode counts as "full power / operational" for the
+        -:   84:    // per-property SET_UNAVAILABLE / re-seed reactions.
+        -:   85:    static bool isFullPower(PowerMode mode);
+        -:   86:
+        -:   87:    // The registered module that manages propId, or nullptr. The
+        -:   88:    // propId slices are disjoint, so there is at most one.
+        -:   89:    HondaModuleBase* moduleFor(int32_t propId) const;
+        -:   90:
+        -:   91:    std::size_t registeredCount() const;
+        -:   92:
+        -:   93:private:
+function _ZN5honda3oem7modules20HondaPowerDispatcherC2Ev called 1 returned 100% blocks executed 100%
+        1:   94:    HondaPowerDispatcher() = default;
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1
+        -:   95:    mutable std::mutex mLock;
+        -:   96:    std::vector<HondaModuleBase*> mModules;
+        -:   97:    std::vector<PowerModeListener> mListeners;
+        -:   98:    PowerMode mLastMode = PowerMode::INVALID;
+        -:   99:};
+        -:  100:
+        -:  101:}  // namespace modules
+        -:  102:}  // namespace oem
+        -:  103:}  // namespace honda

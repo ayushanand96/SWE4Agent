@@ -1,0 +1,278 @@
+        -:    0:Source:../honda_modules/domains/honda_all_porp/HondaAllPorpModule.cpp
+        -:    0:Graph:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaAllPorpModule.gcno
+        -:    0:Data:/home/kpit/Desktop/Harsh/vehicle_m/tests/build/honda_modules_swe4_tests-HondaAllPorpModule.gcda
+        -:    0:Runs:1
+        -:    1:#include "HondaAllPorpModule.h"
+        -:    2:
+        -:    3:#include "DefaultConfigHondaAllPorp.h"
+        -:    4:
+        -:    5:#include <log/log.h>
+        -:    6:
+        -:    7:#include <cstdint>
+        -:    8:#include <unordered_set>
+        -:    9:#include <vector>
+        -:   10:
+        -:   11:namespace honda::oem::modules {
+        -:   12:namespace {
+        -:   13:
+function _ZN5honda3oem7modules12_GLOBAL__N_1L26isExcludedFromHondaAllPorpEi called 1696 returned 100% blocks executed 100%
+     1696:   14:    static bool isExcludedFromHondaAllPorp(const int32_t propId) {
+     1696:   15:        switch (static_cast<uint32_t>(propId)) {
+branch  0 taken 3
+branch  1 taken 1693
+        -:   16:            // HondaVehicleHalIpc-owned properties.
+        -:   17:            // These were already handled by IPC before honda_all_porp was added.
+        3:   18:            case 0x21414100:  // HONDA_POWER_STATE_REQ
+        -:   19:            case 0x21414102:  // HONDA_ICB_NOTIFICATION
+        -:   20:            case 0x21414106:  // HONDA_INTERNAL_STATE_REQ
+        -:   21:    
+        -:   22:            // BootShutdown real-domain properties.
+        -:   23:            case 0x21414103:  // HONDA_POWER_TIMER_EVENT
+        -:   24:            case 0x21414104:  // HONDA_POWER_GUIDE_DISP
+        -:   25:            case 0x21414105:  // HONDA_POWER_GUIDE_REQ
+        -:   26:            case 0x21414107:  // HONDA_INTERNAL_STATE_REPORT
+        -:   27:            case 0x214141FF:  // HONDA_POWER_STATE_REPORT
+        3:   28:                return true;
+        -:   29:    
+     1693:   30:            default:
+     1693:   31:                return false;
+        -:   32:        }
+        -:   33:    }
+        -:   34:
+function _ZN5honda3oem7modules12_GLOBAL__N_1L23isSupportedAaosAreaTypeEi called 1693 returned 100% blocks executed 75%
+     1693:   35:static bool isSupportedAaosAreaType(const int32_t propId) {
+     1693:   36:    const int32_t areaType = propId & 0x0F000000;
+        -:   37:
+     1693:   38:    switch (areaType) {
+branch  0 taken 1693
+branch  1 taken 0
+     1693:   39:        case 0x01000000:  // GLOBAL
+        -:   40:        case 0x03000000:  // WINDOW
+        -:   41:        case 0x04000000:  // MIRROR
+        -:   42:        case 0x05000000:  // SEAT
+        -:   43:        case 0x06000000:  // DOOR
+        -:   44:        case 0x07000000:  // WHEEL
+     1693:   45:            return true;
+        -:   46:
+    #####:   47:        default:
+    #####:   48:            return false;
+        -:   49:    }
+        -:   50:}
+        -:   51:
+function _ZN5honda3oem7modules12_GLOBAL__N_1L25makeSupportedHondaConfigsEPKN7android8hardware10automotive7vehicle17ConfigDeclarationEm called 1 returned 100% blocks executed 88%
+        1:   52:static std::vector<::honda::oem::ConfigDeclaration> makeSupportedHondaConfigs(
+        -:   53:        const ::honda::oem::ConfigDeclaration* configs,
+        -:   54:        const std::size_t count) {
+        1:   55:    std::vector<::honda::oem::ConfigDeclaration> filtered;
+call    0 returned 1
+        1:   56:    filtered.reserve(count);
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   57:
+     1697:   58:    for (std::size_t i = 0; i < count; ++i) {
+branch  0 taken 1696
+branch  1 taken 1 (fallthrough)
+     1696:   59:        const int32_t propId = configs[i].config.prop;
+     1696:   60:        const int32_t areaType = propId & 0x0F000000;
+        -:   61:
+     1696:   62:        if (isExcludedFromHondaAllPorp(propId)) {
+call    0 returned 1696
+branch  1 taken 3 (fallthrough)
+branch  2 taken 1693
+        -:   63:            ALOGE("HONDA_ALL_PROP_FILTER: Skipping prop 0x%08x because it is owned by HondaVehicleHalIpc",
+        -:   64:                  static_cast<uint32_t>(propId));
+        3:   65:            continue;
+        -:   66:        }
+        -:   67:
+    1693*:   68:        if (!isSupportedAaosAreaType(propId)) {
+call    0 returned 1693
+branch  1 taken 0 (fallthrough)
+branch  2 taken 1693
+        -:   69:            ALOGE("HONDA_ALL_PROP_FILTER: Skipping prop 0x%08x unsupported AAOS area 0x%08x",
+        -:   70:                  static_cast<uint32_t>(propId),
+        -:   71:                  static_cast<uint32_t>(areaType));
+    #####:   72:            continue;
+        -:   73:        }
+        -:   74:
+     1693:   75:        filtered.push_back(configs[i]);
+call    0 returned 1693
+branch  1 taken 1693 (fallthrough)
+branch  2 taken 0 (throw)
+        -:   76:    }
+        -:   77:
+        1:   78:    return filtered;
+    =====:   79:}
+call    0 never executed
+        -:   80:
+function _ZN5honda3oem7modules12_GLOBAL__N_1L23supportedAllPorpConfigsEv called 3 returned 100% blocks executed 82%
+        3:   81:static const std::vector<::honda::oem::ConfigDeclaration>& supportedAllPorpConfigs() {
+        -:   82:    static const std::vector<::honda::oem::ConfigDeclaration> kSupportedAllPorpConfigs =
+        3:   83:            makeSupportedHondaConfigs(kHondaConfigAllPorp, kHondaConfigAllPorpCount);
+branch  0 taken 1 (fallthrough)
+branch  1 taken 2
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 never executed
+branch 11 never executed
+call   12 never executed
+        -:   84:
+        3:   85:    return kSupportedAllPorpConfigs;
+        -:   86:}
+        -:   87:
+        -:   88:}  // namespace
+        -:   89:
+function _ZN5honda3oem7modules18HondaAllPorpModuleC2EPN7android8hardware10automotive7vehicle20VehiclePropertyStoreEPNS6_16IVehicleHardwareE called 18 returned 100% blocks executed 100%
+       18:   90:HondaAllPorpModule::HondaAllPorpModule(
+        -:   91:    ::honda::oem::VehiclePropertyStore* propStore,
+       18:   92:    ::honda::oem::IVehicleHardware* vehicleHal)
+       18:   93:    : HondaModuleBase(propStore, vehicleHal) {}
+call    0 returned 18
+        -:   94:
+function _ZN5honda3oem7modules18HondaAllPorpModule17isManagedPropertyEi called 39 returned 100% blocks executed 76%
+       39:   95:    bool HondaAllPorpModule::isManagedProperty(const int32_t propId) {
+function _ZZN5honda3oem7modules18HondaAllPorpModule17isManagedPropertyEiENKUlvE_clEv called 1 returned 100% blocks executed 88%
+        1:   96:        static const std::unordered_set<int32_t> kManagedProps = [] {
+        1:   97:            std::unordered_set<int32_t> props;
+call    0 returned 1
+        -:   98:    
+        1:   99:            const auto& configs = supportedAllPorpConfigs();
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0 (throw)
+        1:  100:            props.reserve(configs.size());
+call    0 returned 1
+call    1 returned 1
+branch  2 taken 1 (fallthrough)
+branch  3 taken 0 (throw)
+        -:  101:    
+     1694:  102:            for (const auto& cfg : configs) {
+call    0 returned 1
+call    1 returned 1
+call    2 returned 1693
+call    3 returned 1693
+call    4 returned 1694
+branch  5 taken 1693
+branch  6 taken 1 (fallthrough)
+     1693:  103:                props.insert(cfg.config.prop);
+call    0 returned 1693
+branch  1 taken 1693 (fallthrough)
+branch  2 taken 0 (throw)
+        -:  104:            }
+        -:  105:    
+        1:  106:            return props;
+       39:  107:        }();
+branch  0 taken 1 (fallthrough)
+branch  1 taken 38
+call    2 returned 1
+branch  3 taken 1 (fallthrough)
+branch  4 taken 0
+call    5 returned 1
+branch  6 taken 1 (fallthrough)
+branch  7 taken 0 (throw)
+call    8 returned 1
+call    9 returned 1
+branch 10 never executed
+branch 11 never executed
+call   12 never executed
+call   13 never executed
+        -:  108:    
+       39:  109:        return kManagedProps.find(propId) != kManagedProps.end();
+call    0 returned 39
+call    1 returned 39
+branch  2 taken 39 (fallthrough)
+branch  3 taken 0 (throw)
+call    4 returned 39
+        -:  110:    }
+        -:  111:
+function _ZN5honda3oem7modules18HondaAllPorpModule8onCreateEv called 2 returned 100% blocks executed 100%
+        2:  112:void HondaAllPorpModule::onCreate() {
+        -:  113:    ALOGE("HONDA_ALL_PROP_CHECK: HondaAllPorpModule::onCreate ENTER");
+        -:  114:
+        2:  115:    const auto& kSupportedAllPorpConfigs = supportedAllPorpConfigs();
+call    0 returned 2
+        -:  116:
+        -:  117:    ALOGE("HONDA_ALL_PROP_CHECK: config count before=%zu after=%zu",
+        -:  118:          kHondaConfigAllPorpCount,
+        -:  119:          kSupportedAllPorpConfigs.size());
+        -:  120:
+        2:  121:    initStaticConfig(kSupportedAllPorpConfigs.data(),
+call    0 returned 2
+call    1 returned 2
+call    2 returned 2
+        -:  122:                     kSupportedAllPorpConfigs.size());
+        -:  123:
+        -:  124:    ALOGE("HONDA_ALL_PROP_CHECK: initStaticConfig completed");
+        2:  125:}
+        -:  126:
+function _ZN5honda3oem7modules18HondaAllPorpModule3getERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueEPNS7_10StatusCodeE called 1 returned 100% blocks executed 65%
+        1:  127:VehiclePropValuePtr HondaAllPorpModule::get(const VehiclePropValue &request,
+        -:  128:                                            StatusCode *outStatus) {
+        -:  129:    ALOGV("HONDA_ALL_PROP_CHECK: get prop=0x%08x",
+        -:  130:          static_cast<uint32_t>(request.prop));
+        -:  131:
+        -:  132:    // These properties have a ConfigDeclaration and nothing else: no
+        -:  133:    // binding, no CAN signal, no value table. A read is the store, as
+        -:  134:    // OemVehicleHalBase::get() answers it, and a property the store does
+        -:  135:    // not hold is INVALID_ARG there too. handleGet() needs a binding and
+        -:  136:    // would refuse every one of them.
+        1:  137:    auto result = mPropStore->readValue(request);
+call    0 returned 1
+       1*:  138:    if (result.ok() && result.value() != nullptr) {
+call    0 returned 1
+branch  1 taken 1 (fallthrough)
+branch  2 taken 0
+call    3 returned 1
+call    4 returned 1
+branch  5 taken 0 (fallthrough)
+branch  6 taken 1
+branch  7 taken 1 (fallthrough)
+branch  8 taken 0
+call    9 returned 1
+branch 10 taken 0 (fallthrough)
+branch 11 taken 1
+    #####:  139:        if (outStatus) *outStatus = StatusCode::OK;
+branch  0 never executed
+branch  1 never executed
+    #####:  140:        return std::move(result.value());
+call    0 never executed
+call    1 never executed
+call    2 never executed
+call    3 never executed
+        -:  141:    }
+        1:  142:    if (outStatus) *outStatus = StatusCode::INVALID_ARG;
+branch  0 taken 1 (fallthrough)
+branch  1 taken 0
+        1:  143:    return nullptr;
+call    0 returned 1
+        -:  144:}
+        -:  145:
+function _ZN5honda3oem7modules18HondaAllPorpModule3setERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 1 returned 100% blocks executed 100%
+        1:  146:StatusCode HondaAllPorpModule::set(const VehiclePropValue &value) {
+        -:  147:    ALOGV("HONDA_ALL_PROP_CHECK: set prop=0x%08x",
+        -:  148:          static_cast<uint32_t>(value.prop));
+        -:  149:
+        -:  150:    // Store and notify, as OemVehicleHalBase::set() does for a property
+        -:  151:    // with no transport behind it. Nothing here reaches CAN.
+        1:  152:    return writeAndNotify(value);
+call    0 returned 1
+        -:  153:}
+        -:  154:
+function _ZN5honda3oem7modules18HondaAllPorpModule22setPropertyFromVehicleERKN4aidl7android8hardware10automotive7vehicle16VehiclePropValueE called 1 returned 100% blocks executed 100%
+        1:  155:bool HondaAllPorpModule::setPropertyFromVehicle(const VehiclePropValue &value) {
+        -:  156:    ALOGV("HONDA_ALL_PROP_CHECK: setPropertyFromVehicle prop=0x%08x",
+        -:  157:          static_cast<uint32_t>(value.prop));
+        -:  158:
+        -:  159:    // Publish the decoded value as it arrives; there is no binding to
+        -:  160:    // convert it through.
+        1:  161:    return writeAndNotify(value) == StatusCode::OK;
+call    0 returned 1
+        -:  162:}
+        -:  163:
+        -:  164:}  // namespace honda::oem::modules
